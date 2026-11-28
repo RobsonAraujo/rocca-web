@@ -53,6 +53,12 @@ export const authContent = {
       "Check your inbox: we sent you a link to confirm your email. It expires in one hour.",
     footer: "Already have an account?",
     footerLink: "Sign in",
+    consent: {
+      before: "By creating an account, you agree to our",
+      terms: "Terms of Use",
+      and: "and",
+      privacy: "Privacy Policy",
+    },
   },
   forgotPassword: {
     title: "Reset your password",

@@ -8,6 +8,8 @@ import {
   ShieldCheckIcon,
 } from "lucide-react"
 
+import { routes } from "@/config/routes"
+
 /**
  * All landing page copy lives here so marketing changes (and a future i18n
  * pass) never require touching component markup.
@@ -286,6 +288,10 @@ export const finalCta = {
 
 export const footer = {
   tagline: "Your AI investing agent.",
+  legalLinks: [
+    { label: "Privacy Policy", href: routes.privacy },
+    { label: "Terms of Use", href: routes.terms },
+  ],
   disclaimer:
     "Rocca is in development and not yet available. Nothing on this website is investment advice. Rocca is not a registered investment adviser. Investing involves risk, including possible loss of principal. Product previews are simulated. Company and brokerage names in the product preview are for illustration only; Rocca is not affiliated with or endorsed by them.",
 } as const

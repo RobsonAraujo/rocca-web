@@ -30,6 +30,18 @@ describe("SignUpForm", () => {
     expect(password).toHaveAccessibleDescription("At least 8 characters.")
   })
 
+  it("links the Terms and Privacy Policy it asks people to agree to", () => {
+    render(<SignUpForm />)
+
+    expect(screen.getByRole("link", { name: "Terms of Use" })).toHaveAttribute(
+      "href",
+      "/terms",
+    )
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" }),
+    ).toHaveAttribute("href", "/privacy")
+  })
+
   it("asks to check the inbox once the account is created", async () => {
     signUp.mockResolvedValue({
       status: "success",

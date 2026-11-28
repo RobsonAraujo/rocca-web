@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { CurrentYear } from "@/components/layout/current-year"
 import { Logo } from "@/components/layout/logo"
 import { siteConfig } from "@/config/site"
@@ -30,9 +32,18 @@ export function SiteFooter() {
           <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
             {footer.disclaimer}
           </p>
-          <p className="mt-4 text-xs text-muted-foreground">
-            © <CurrentYear /> {siteConfig.name}. All rights reserved.
-          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            <p>
+              © <CurrentYear /> {siteConfig.name}. All rights reserved.
+            </p>
+            <nav aria-label="Legal" className="flex gap-x-5">
+              {footer.legalLinks.map((link) => (
+                <Link key={link.href} href={link.href} className={navLinkClass}>
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
 
         {/* Oversized wordmark as a quiet sign-off. */}

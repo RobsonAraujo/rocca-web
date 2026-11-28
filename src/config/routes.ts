@@ -11,6 +11,8 @@ export const routes = {
   authCallback: "/auth/callback",
   authConfirm: "/auth/confirm",
   dashboard: "/dashboard",
+  privacy: "/privacy",
+  terms: "/terms",
 } as const
 
 /** Where a signed-in user lands when there's no safe `next` path. */
