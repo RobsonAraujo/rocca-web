@@ -1,7 +1,6 @@
 import Link from "next/link"
 
 import { Card, CardContent } from "@/components/ui/card"
-import { siteConfig } from "@/config/site"
 
 import {
   LEGAL_LAST_UPDATED,
@@ -23,7 +22,7 @@ function Block({ block }: { block: LegalBlock }) {
   )
 }
 
-/** A Privacy Policy or Terms of Use page: title, date, sections, contact. */
+/** A Privacy Policy or Terms of Use page: title, date and sections. */
 export function LegalDocument({
   document,
 }: {
@@ -53,20 +52,6 @@ export function LegalDocument({
               ))}
             </section>
           ))}
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold tracking-tight">Contact</h2>
-            <p>
-              {document.contact}{" "}
-              <a
-                href={`mailto:${siteConfig.contactEmail}`}
-                className={linkClass}
-              >
-                {siteConfig.contactEmail}
-              </a>
-              .
-            </p>
-          </section>
 
           <p className="border-t border-border pt-8 text-sm">
             <Link href={document.related.href} className={linkClass}>

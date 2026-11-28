@@ -6,7 +6,7 @@ import { LegalDocument } from "./legal-document"
 
 describe("LegalDocument", () => {
   it.each([privacyPolicy, termsOfUse])(
-    "renders $title with its sections, contact and the other document",
+    "renders $title with its sections and a link to the other document",
     (document) => {
       render(<LegalDocument document={document} />)
 
@@ -18,9 +18,8 @@ describe("LegalDocument", () => {
           screen.getByRole("heading", { level: 2, name: section.heading }),
         ).toBeInTheDocument()
       }
-      expect(
-        screen.getByRole("link", { name: "hello@roccainvest.com" }),
-      ).toHaveAttribute("href", "mailto:hello@roccainvest.com")
+      // No contact email until there's an inbox someone reads.
+      expect(screen.queryByText(/@roccainvest\.com/)).not.toBeInTheDocument()
       expect(
         screen.getByRole("link", { name: document.related.label }),
       ).toHaveAttribute("href", document.related.href)

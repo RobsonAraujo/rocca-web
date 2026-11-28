@@ -21,7 +21,6 @@ export type LegalDocumentContent = {
   description: string
   intro: string
   sections: readonly LegalSection[]
-  contact: string
   related: { label: string; href: string }
 }
 
@@ -99,7 +98,7 @@ export const privacyPolicy: LegalDocumentContent = {
     {
       heading: "Keeping and deleting your data",
       blocks: [
-        "We keep your data while your account is active. You can ask us to delete your account and your data at any time by emailing us, and we will, except for anything the law requires us to keep.",
+        "We keep your data while your account is active. You can ask us to delete your account and your data at any time, and we will, except for anything the law requires us to keep.",
       ],
     },
     {
@@ -119,7 +118,6 @@ export const privacyPolicy: LegalDocumentContent = {
       ],
     },
   ],
-  contact: "Questions or requests about your data? Email us at",
   related: { label: "Read our Terms of Use", href: routes.terms },
 }
 
@@ -197,6 +195,5 @@ export const termsOfUse: LegalDocumentContent = {
       ],
     },
   ],
-  contact: "Questions about these terms? Email us at",
   related: { label: "Read our Privacy Policy", href: routes.privacy },
 }
