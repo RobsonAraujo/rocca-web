@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
   completeEmailLink,
@@ -36,6 +36,7 @@ describe("signIn", () => {
     "invalid_credentials",
     "email_not_confirmed",
     "rate_limited",
+    "captcha_failed",
   ] as const)("explains %s", async (reason) => {
     const gateway = createFakeAuthGateway({
       signInWithPassword: async () => ({ ok: false, reason }),
@@ -138,6 +139,25 @@ describe("requestPasswordReset", () => {
     await expect(
       requestPasswordReset(gateway, { email: "maya@example.com" }, { siteUrl }),
     ).resolves.toEqual({ status: "sent", emailThrottled: true })
+  })
+
+  it("passes the CAPTCHA token along and explains a failed check", async () => {
+    const gateway = createFakeAuthGateway({
+      requestPasswordReset: vi.fn(async () => ({
+        ok: false as const,
+        reason: "captcha_failed" as const,
+      })),
+    })
+    await expect(
+      requestPasswordReset(
+        gateway,
+        { email: "maya@example.com", captchaToken: "turnstile-token" },
+        { siteUrl },
+      ),
+    ).resolves.toEqual({ status: "failed", error: "captcha_failed" })
+    expect(gateway.requestPasswordReset).toHaveBeenCalledWith(
+      expect.objectContaining({ captchaToken: "turnstile-token" }),
+    )
   })
 
   it("explains a per-client rate limit", async () => {

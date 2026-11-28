@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { routes } from "@/config/routes"
 import { AuthCard, authContent, SignUpForm } from "@/features/auth"
+import { getServerEnv } from "@/lib/env"
 
 export const metadata: Metadata = { title: "Create your account" }
 
@@ -17,7 +18,7 @@ export default function SignUpPage() {
         href: routes.signIn,
       }}
     >
-      <SignUpForm />
+      <SignUpForm captchaSiteKey={getServerEnv().TURNSTILE_SITE_KEY} />
     </AuthCard>
   )
 }

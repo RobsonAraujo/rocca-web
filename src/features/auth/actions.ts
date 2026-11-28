@@ -58,6 +58,7 @@ export async function signInAction(
   const parsed = signInSchema.safeParse({
     email: values.email,
     password: readText(formData, AUTH_FIELDS.password),
+    captchaToken: readText(formData, AUTH_FIELDS.captcha),
   })
   if (!parsed.success) return invalidInputState(parsed.error, values)
 
@@ -81,6 +82,7 @@ export async function signUpAction(
   const parsed = signUpSchema.safeParse({
     ...values,
     password: readText(formData, AUTH_FIELDS.password),
+    captchaToken: readText(formData, AUTH_FIELDS.captcha),
   })
   if (!parsed.success) return invalidInputState(parsed.error, values)
 
@@ -120,7 +122,10 @@ export async function forgotPasswordAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const values = { email: readText(formData, AUTH_FIELDS.email) }
-  const parsed = forgotPasswordSchema.safeParse(values)
+  const parsed = forgotPasswordSchema.safeParse({
+    ...values,
+    captchaToken: readText(formData, AUTH_FIELDS.captcha),
+  })
   if (!parsed.success) return invalidInputState(parsed.error, values)
 
   const result = await attempt("Password reset request", async () =>

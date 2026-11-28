@@ -36,6 +36,7 @@ export async function signIn(
     "invalid_credentials",
     "email_not_confirmed",
     "rate_limited",
+    "captcha_failed",
   ])
 }
 
@@ -65,6 +66,7 @@ export async function signUp(
   return explain(result.reason, [
     "weak_password",
     "rate_limited",
+    "captcha_failed",
     "signup_disabled",
   ])
 }
@@ -80,6 +82,7 @@ export async function requestPasswordReset(
     // The email template links to /auth/confirm itself; this only has to be
     // on the redirect allow-list, or Supabase silently swaps in the site URL.
     redirectTo: `${siteUrl}${routes.authConfirm}`,
+    captchaToken: input.captchaToken,
   })
   if (result.ok) return { status: "sent" }
   // Only addresses with an account get emails, so only they can be throttled:
@@ -87,7 +90,7 @@ export async function requestPasswordReset(
   if (result.reason === "email_rate_limited") {
     return { status: "sent", emailThrottled: true }
   }
-  return explain(result.reason, ["rate_limited"])
+  return explain(result.reason, ["rate_limited", "captcha_failed"])
 }
 
 /** How long after opening a reset link the visitor may set a new password. */

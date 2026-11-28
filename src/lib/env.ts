@@ -15,6 +15,10 @@ const serverEnvSchema = z
     // The publishable key (sb_publishable_...). Auth uses it with the user's
     // session cookie, so RLS applies. Not a secret, but only the server reads it.
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optional(z.string()),
+    // Cloudflare Turnstile site key (public). When set, the sign-in, sign-up
+    // and reset forms show the CAPTCHA; Supabase Auth checks the token with
+    // the secret key, which lives only in the Supabase dashboard.
+    TURNSTILE_SITE_KEY: optional(z.string()),
     // News providers, tried in this order: Massive, then Finnhub. With
     // neither, the news card shows simulated headlines.
     MASSIVE_API_KEY: optional(z.string()),

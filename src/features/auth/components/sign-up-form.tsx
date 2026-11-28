@@ -17,10 +17,11 @@ import {
 } from "../schema"
 import { initialAuthFormState } from "../types"
 
+import { CaptchaField } from "./captcha-field"
 import { AuthField, FormMessage, SubmitButton } from "./form-parts"
 import { GoogleButton } from "./google-button"
 
-export function SignUpForm() {
+export function SignUpForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
   const { next } = useAuthSearchParams()
   const [state, action, pending] = useActionState(
     signUpAction,
@@ -65,6 +66,11 @@ export function SignUpForm() {
           maxLength={PASSWORD_MAX_LENGTH}
           description={copy.fields.passwordHint}
           error={getFieldError(state, "password")}
+        />
+        <CaptchaField
+          siteKey={captchaSiteKey}
+          action="sign-up"
+          resetSignal={state}
         />
         <SubmitButton
           pending={pending}

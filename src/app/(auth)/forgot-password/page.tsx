@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { routes } from "@/config/routes"
 import { AuthCard, authContent, ForgotPasswordForm } from "@/features/auth"
+import { getServerEnv } from "@/lib/env"
 
 export const metadata: Metadata = { title: "Reset your password" }
 
@@ -17,7 +18,7 @@ export default function ForgotPasswordPage() {
         href: routes.signIn,
       }}
     >
-      <ForgotPasswordForm />
+      <ForgotPasswordForm captchaSiteKey={getServerEnv().TURNSTILE_SITE_KEY} />
     </AuthCard>
   )
 }

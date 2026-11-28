@@ -42,6 +42,13 @@ describe("getServerEnv", () => {
     ).toEqual({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x" })
   })
 
+  it("reads the CAPTCHA site key, treating an empty one as unset", () => {
+    expect(getServerEnv({ TURNSTILE_SITE_KEY: "" })).toEqual({})
+    expect(getServerEnv({ TURNSTILE_SITE_KEY: "0x4AAA" })).toEqual({
+      TURNSTILE_SITE_KEY: "0x4AAA",
+    })
+  })
+
   it("fails when a secret key is used as the publishable key", () => {
     expect(() =>
       getServerEnv({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_secret_abc" }),

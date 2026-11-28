@@ -148,7 +148,8 @@ Before using a Next API that doesn't appear in this codebase yet, read the docs 
 - No `dangerouslySetInnerHTML`. If it's unavoidable, ask (it requires sanitizing with DOMPurify, which isn't installed).
 - Errors sent to the client are generic. Details go to the server log.
 - **Rate limiting (target)** on login, sign-up, password reset, public endpoints and expensive calls (AI, email). Today the waitlist only has a honeypot. New public endpoint without rate limiting: say in the reply that it needs one before going to production.
-- **Security headers (target):** CSP, HSTS, X-Content-Type-Options and Referrer-Policy, set centrally in `next.config.ts` (`headers()`) or `proxy.ts`. Creating or changing them requires asking.
+- **Security headers (target):** CSP, HSTS, X-Content-Type-Options and Referrer-Policy, set centrally in `next.config.ts` (`headers()`) or `proxy.ts`. Creating or changing them requires asking. The CSP must allow `https://challenges.cloudflare.com` (`script-src`, `frame-src`) for the auth CAPTCHA.
+- **CAPTCHA:** public auth forms (sign-in, sign-up, password reset) carry Cloudflare Turnstile through `CaptchaField`; Supabase Auth verifies the token. A new public form that creates accounts or sends email gets it too.
 - Uploads: validate the type by content, not extension, and the size. Store them in private storage.
 - A change with security implications: **say so explicitly** in the reply.
 

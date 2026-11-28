@@ -17,8 +17,20 @@ const newPasswordSchema = z
     error: `Use at most ${PASSWORD_MAX_LENGTH} characters.`,
   })
 
+/**
+ * The Turnstile token, when the CAPTCHA is on. Supabase Auth verifies it; we
+ * only bound its size and drop it when empty.
+ */
+const captchaTokenSchema = z
+  .string()
+  .trim()
+  .max(4096)
+  .transform((token) => token || undefined)
+  .optional()
+
 export const signInSchema = z.object({
   email: emailSchema,
+  captchaToken: captchaTokenSchema,
   password: z
     .string({ error: "Enter your password." })
     .min(1, { error: "Enter your password." })
@@ -26,6 +38,7 @@ export const signInSchema = z.object({
 })
 
 export const signUpSchema = z.object({
+  captchaToken: captchaTokenSchema,
   fullName: z
     .string({ error: "Enter your name." })
     .trim()
@@ -35,7 +48,10 @@ export const signUpSchema = z.object({
   password: newPasswordSchema,
 })
 
-export const forgotPasswordSchema = z.object({ email: emailSchema })
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+  captchaToken: captchaTokenSchema,
+})
 
 export const resetPasswordSchema = z
   .object({

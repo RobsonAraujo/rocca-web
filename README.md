@@ -328,7 +328,22 @@ Configuração do Supabase de **produção** (feita pelo dono do projeto, no das
 - **Emails:** SMTP do Resend e templates, veja [E-mails (Resend)](#e-mails-resend) abaixo.
 - **Schema antes do app:** aplique a migration `0003_create_profiles.sql` com `pnpm db:migrate:prod` antes do deploy.
 
-Antes de abrir o cadastro ao público: SMTP do Resend configurado (o padrão do Supabase manda só ~2 e-mails/hora), CAPTCHA (Turnstile) configurado **no Supabase Auth** (a API pública de auth é acessível sem passar pelo nosso servidor), rate limit próprio, headers de segurança e links de Termos e Privacidade.
+Antes de abrir o cadastro ao público: SMTP do Resend configurado (o padrão do Supabase manda só ~2 e-mails/hora), CAPTCHA ligado (veja abaixo), rate limit próprio, headers de segurança e links de Termos e Privacidade.
+
+### CAPTCHA (Cloudflare Turnstile)
+
+Login, cadastro e "esqueci a senha" mostram o Turnstile quando `TURNSTILE_SITE_KEY` está definida. Quem confere o token é o **Supabase Auth**, então a proteção vale também para quem chama a API pública de auth sem passar pelo app. O login com Google não usa CAPTCHA. Na maioria das vezes o widget fica invisível; ele só aparece quando a Cloudflare precisa de um clique.
+
+Ligar em produção (nesta ordem, senão os logins falham enquanto o site não manda o token):
+
+1. **Cloudflare → Turnstile → Add widget:** nome `Rocca`, hostnames `www.roccainvest.com` e `roccainvest.com`, modo **Managed**. Guarde a **Site Key** e a **Secret Key**.
+2. **Vercel → Environment Variables (Production):** `TURNSTILE_SITE_KEY` = a Site Key. Faça o redeploy e confira que o widget carrega em `/sign-in`.
+3. **Supabase → Authentication → Attack Protection:** ligue **Enable CAPTCHA protection**, escolha **Turnstile** e cole a **Secret Key**.
+4. Teste o login. Se aparecer "We couldn't verify you're human", o passo 2 ou 3 não bateu (chave errada ou deploy antigo).
+
+Localmente o CAPTCHA fica desligado (`[auth.captcha]` no `supabase/config.toml`), para os testes não dependerem da Cloudflare. Para experimentar: `enabled = true` ali, `export SUPABASE_AUTH_CAPTCHA_SECRET=1x0000000000000000000000000000000AA` e `TURNSTILE_SITE_KEY=1x00000000000000000000AA` no `.env.local` (são as chaves de teste da Cloudflare, que sempre aprovam), depois reinicie o Supabase e o `pnpm dev`.
+
+Quando os headers de segurança (CSP) entrarem, liberem `https://challenges.cloudflare.com` em `script-src` e `frame-src`.
 
 ### E-mails (Resend)
 
@@ -412,14 +427,15 @@ security delete-generic-password -s rocca-supabase-prod -a aygzutbnbsevguzqqjth
 
 O app em produção lê as credenciais só das Environment Variables da Vercel. Projeto de prod: `aygzutbnbsevguzqqjth`.
 
-| Variável                               | Production                                 | Preview            |
-| -------------------------------------- | ------------------------------------------ | ------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`             | `https://aygzutbnbsevguzqqjth.supabase.co` | vazio (usa o mock) |
-| `SUPABASE_SECRET_KEY`                  | secret key `sb_secret_…` do projeto        | vazio (usa o mock) |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key `sb_publishable_…`         | vazio              |
-| `NEXT_PUBLIC_SITE_URL`                 | domínio de produção                        | URL do preview     |
-| `MASSIVE_API_KEY`                      | chave da Massive (notícias ao vivo)        | opcional           |
-| `FINNHUB_API_KEY`                      | chave da Finnhub (reserva das notícias)    | opcional           |
+| Variável                               | Production                                                        | Preview             |
+| -------------------------------------- | ----------------------------------------------------------------- | ------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | `https://aygzutbnbsevguzqqjth.supabase.co`                        | vazio (usa o mock)  |
+| `SUPABASE_SECRET_KEY`                  | secret key `sb_secret_…` do projeto                               | vazio (usa o mock)  |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key `sb_publishable_…`                                | vazio               |
+| `NEXT_PUBLIC_SITE_URL`                 | `https://www.roccainvest.com` (o build de produção falha sem ele) | URL do preview      |
+| `TURNSTILE_SITE_KEY`                   | Site Key do Turnstile                                             | vazio (sem CAPTCHA) |
+| `MASSIVE_API_KEY`                      | chave da Massive (notícias ao vivo)                               | opcional            |
+| `FINNHUB_API_KEY`                      | chave da Finnhub (reserva das notícias)                           | opcional            |
 
 - As duas chaves ficam em Supabase → Project Settings → API Keys. Sem a **secret**, o app não grava: a publishable é barrada pela tabela.
 - Preview sem `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_KEY` usa o mock em memória, para que deploys de PR não gravem inscrições de teste em prod. Sem Supabase, o login não funciona no Preview: o proxy trata todo mundo como deslogado.

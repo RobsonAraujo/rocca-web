@@ -11,9 +11,14 @@ import { getFieldError, getFormError, getValue } from "../form-state"
 import { useAuthSearchParams } from "../hooks/use-auth-search-params"
 import { initialAuthFormState } from "../types"
 
+import { CaptchaField } from "./captcha-field"
 import { AuthField, FormMessage, SubmitButton } from "./form-parts"
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({
+  captchaSiteKey,
+}: {
+  captchaSiteKey?: string
+}) {
   const { error: linkError } = useAuthSearchParams()
   const [state, action, pending] = useActionState(
     forgotPasswordAction,
@@ -41,6 +46,11 @@ export function ForgotPasswordForm() {
         maxLength={EMAIL_MAX_LENGTH}
         defaultValue={getValue(state, "email")}
         error={getFieldError(state, "email")}
+      />
+      <CaptchaField
+        siteKey={captchaSiteKey}
+        action="forgot-password"
+        resetSignal={state}
       />
       <SubmitButton
         pending={pending}

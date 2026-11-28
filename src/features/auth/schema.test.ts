@@ -70,6 +70,29 @@ describe("signInSchema", () => {
   })
 })
 
+describe("captcha token", () => {
+  it("is optional and dropped when empty", () => {
+    const base = { email: "maya@example.com", password: "x" }
+    expect(signInSchema.parse(base).captchaToken).toBeUndefined()
+    expect(
+      signInSchema.parse({ ...base, captchaToken: "" }).captchaToken,
+    ).toBeUndefined()
+    expect(
+      signInSchema.parse({ ...base, captchaToken: "token" }).captchaToken,
+    ).toBe("token")
+  })
+
+  it("rejects an absurdly long token", () => {
+    expect(
+      signInSchema.safeParse({
+        email: "maya@example.com",
+        password: "x",
+        captchaToken: "a".repeat(5000),
+      }).success,
+    ).toBe(false)
+  })
+})
+
 describe("resetPasswordSchema", () => {
   it("requires both passwords to match", () => {
     const result = resetPasswordSchema.safeParse({

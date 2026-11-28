@@ -14,6 +14,8 @@ export type AuthFailure =
    * ago, or the project hit its hourly email cap.
    */
   | "email_rate_limited"
+  /** The CAPTCHA token was missing, expired or invalid. */
+  | "captcha_failed"
   | "signup_disabled"
   /** Sign-up with an email that already has an account. Never shown as such. */
   | "account_exists"
@@ -46,12 +48,14 @@ export interface AuthGateway {
   signInWithPassword(credentials: {
     email: string
     password: string
+    captchaToken?: string
   }): Promise<AuthResult>
   signUp(input: {
     email: string
     password: string
     fullName: string
     emailRedirectTo: string
+    captchaToken?: string
   }): Promise<SignUpResult>
   startOAuthSignIn(input: {
     provider: OAuthProvider
@@ -65,6 +69,7 @@ export interface AuthGateway {
   requestPasswordReset(input: {
     email: string
     redirectTo: string
+    captchaToken?: string
   }): Promise<AuthResult>
   updatePassword(password: string): Promise<AuthResult>
   signOut(): Promise<AuthResult>

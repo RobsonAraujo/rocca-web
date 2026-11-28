@@ -23,6 +23,7 @@ describe("toAuthFailure", () => {
     ["over_email_send_rate_limit", "email_rate_limited"],
     ["signup_disabled", "signup_disabled"],
     ["user_already_exists", "account_exists"],
+    ["captcha_failed", "captcha_failed"],
     ["otp_expired", "invalid_link"],
     ["flow_state_expired", "invalid_link"],
     ["same_password", "same_password"],
@@ -131,6 +132,38 @@ describe("SupabaseAuthGateway", () => {
         redirectTo: "http://localhost:3000/auth/callback",
         skipBrowserRedirect: true,
       }),
+    })
+  })
+
+  it("sends the CAPTCHA token with sign-in and password reset", async () => {
+    const signInWithPassword = vi.fn().mockResolvedValue({
+      data: { user: null, session: null },
+      error: null,
+    })
+    const resetPasswordForEmail = vi.fn().mockResolvedValue({ error: null })
+    const gateway = new SupabaseAuthGateway(
+      fakeAuth({ signInWithPassword, resetPasswordForEmail }),
+    )
+
+    await gateway.signInWithPassword({
+      email: "a@b.co",
+      password: "x",
+      captchaToken: "turnstile-token",
+    })
+    expect(signInWithPassword).toHaveBeenCalledWith({
+      email: "a@b.co",
+      password: "x",
+      options: { captchaToken: "turnstile-token" },
+    })
+
+    await gateway.requestPasswordReset({
+      email: "a@b.co",
+      redirectTo: "http://localhost:3000/auth/confirm",
+      captchaToken: "turnstile-token",
+    })
+    expect(resetPasswordForEmail).toHaveBeenCalledWith("a@b.co", {
+      redirectTo: "http://localhost:3000/auth/confirm",
+      captchaToken: "turnstile-token",
     })
   })
 

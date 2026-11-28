@@ -5,6 +5,7 @@ export type AuthErrorKey =
   | "weak_password"
   | "same_password"
   | "rate_limited"
+  | "captcha_failed"
   | "signup_disabled"
   | "link_expired"
   | "recovery_required"

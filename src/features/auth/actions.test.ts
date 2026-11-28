@@ -104,6 +104,26 @@ describe("signInAction", () => {
     })
   })
 
+  it("passes the CAPTCHA token from the form to the provider", async () => {
+    const gateway = useGateway({
+      signInWithPassword: vi.fn(async () => ({
+        ok: false as const,
+        reason: "captcha_failed" as const,
+      })),
+    })
+    const state = await signInAction(
+      initialAuthFormState,
+      formData({ email, password, "cf-turnstile-response": "turnstile-token" }),
+    )
+    expect(gateway.signInWithPassword).toHaveBeenCalledWith(
+      expect.objectContaining({ captchaToken: "turnstile-token" }),
+    )
+    expect(state).toMatchObject({
+      status: "error",
+      message: expect.stringContaining("security check"),
+    })
+  })
+
   it("opens the requested page inside the app after signing in", async () => {
     useGateway()
     await expect(

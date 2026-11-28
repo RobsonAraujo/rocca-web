@@ -15,10 +15,11 @@ import { useAuthSearchParams } from "../hooks/use-auth-search-params"
 import { PASSWORD_MAX_LENGTH } from "../schema"
 import { initialAuthFormState } from "../types"
 
+import { CaptchaField } from "./captcha-field"
 import { AuthField, FormMessage, SubmitButton } from "./form-parts"
 import { GoogleButton } from "./google-button"
 
-export function SignInForm() {
+export function SignInForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
   const { next, error: linkError } = useAuthSearchParams()
   const [state, action, pending] = useActionState(
     signInAction,
@@ -63,6 +64,11 @@ export function SignInForm() {
               {copy.signIn.forgotPassword}
             </Link>
           }
+        />
+        <CaptchaField
+          siteKey={captchaSiteKey}
+          action="sign-in"
+          resetSignal={state}
         />
         <SubmitButton
           pending={pending}

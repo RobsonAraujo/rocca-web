@@ -12,6 +12,8 @@ export const authErrorMessages: Record<AuthErrorKey, string> = {
   weak_password: "Choose a stronger password.",
   same_password: "Choose a password different from your current one.",
   rate_limited: "Too many attempts. Wait a few minutes and try again.",
+  captcha_failed:
+    "We couldn't verify you're human. Complete the security check and try again.",
   signup_disabled:
     "Sign-ups aren't open yet. Join the waitlist and we'll email you an invite.",
   link_expired: "That link expired or was already used. Request a new one.",

@@ -6,4 +6,6 @@ export const AUTH_FIELDS = {
   confirmPassword: "confirmPassword",
   /** Where to go after signing in. Untrusted: always checked on the server. */
   next: "next",
+  /** The hidden input Cloudflare Turnstile adds to the form with its token. */
+  captcha: "cf-turnstile-response",
 } as const

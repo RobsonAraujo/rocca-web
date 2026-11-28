@@ -26,6 +26,7 @@ const FAILURES_BY_CODE: Partial<Record<string, AuthFailure>> = {
   same_password: "same_password",
   over_request_rate_limit: "rate_limited",
   over_email_send_rate_limit: "email_rate_limited",
+  captcha_failed: "captcha_failed",
   signup_disabled: "signup_disabled",
   email_provider_disabled: "signup_disabled",
   user_already_exists: "account_exists",
@@ -81,8 +82,20 @@ function toResult(error: unknown, overrides?: FailureOverrides): AuthResult {
 export class SupabaseAuthGateway implements AuthGateway {
   constructor(private readonly client: AuthSupabaseClient) {}
 
-  async signInWithPassword(credentials: { email: string; password: string }) {
-    const { error } = await this.client.auth.signInWithPassword(credentials)
+  async signInWithPassword({
+    email,
+    password,
+    captchaToken,
+  }: {
+    email: string
+    password: string
+    captchaToken?: string
+  }) {
+    const { error } = await this.client.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken },
+    })
     return toResult(error)
   }
 
@@ -91,6 +104,7 @@ export class SupabaseAuthGateway implements AuthGateway {
     password: string
     fullName: string
     emailRedirectTo: string
+    captchaToken?: string
   }): Promise<SignUpResult> {
     const { data, error } = await this.client.auth.signUp({
       email: input.email,
@@ -98,6 +112,7 @@ export class SupabaseAuthGateway implements AuthGateway {
       options: {
         data: { full_name: input.fullName },
         emailRedirectTo: input.emailRedirectTo,
+        captchaToken: input.captchaToken,
       },
     })
     if (error) return failureOrThrow(error)
@@ -143,10 +158,14 @@ export class SupabaseAuthGateway implements AuthGateway {
     return toResult(error)
   }
 
-  async requestPasswordReset(input: { email: string; redirectTo: string }) {
+  async requestPasswordReset(input: {
+    email: string
+    redirectTo: string
+    captchaToken?: string
+  }) {
     const { error } = await this.client.auth.resetPasswordForEmail(
       input.email,
-      { redirectTo: input.redirectTo },
+      { redirectTo: input.redirectTo, captchaToken: input.captchaToken },
     )
     return toResult(error)
   }
