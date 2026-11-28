@@ -34,12 +34,18 @@ describe("getServerEnv", () => {
     ).toEqual({ MASSIVE_API_KEY: "m1", FINNHUB_API_KEY: "abc123" })
   })
 
-  it("ignores the publishable key (the server never uses it)", () => {
+  it("reads the publishable key used by auth", () => {
     expect(
       getServerEnv({
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
       }),
-    ).toEqual({})
+    ).toEqual({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x" })
+  })
+
+  it("fails when a secret key is used as the publishable key", () => {
+    expect(() =>
+      getServerEnv({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_secret_abc" }),
+    ).toThrow(/holds a secret key/)
   })
 
   it("fails when only the URL is set (e.g. secret key missing in Vercel)", () => {

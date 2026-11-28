@@ -1,0 +1,28 @@
+import { render, screen } from "@testing-library/react"
+import { describe, expect, it } from "vitest"
+
+import { DashboardHome } from "./dashboard-home"
+
+describe("DashboardHome", () => {
+  it("greets the user by name", () => {
+    render(<DashboardHome name="Maya" />)
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Welcome, Maya" }),
+    ).toBeInTheDocument()
+  })
+
+  it("greets without a name when the profile has none", () => {
+    render(<DashboardHome name={null} />)
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Welcome" }),
+    ).toBeInTheDocument()
+  })
+
+  it("shows an empty state instead of simulated data", () => {
+    render(<DashboardHome name="Maya" />)
+    expect(
+      screen.getByRole("region", { name: "Nothing connected yet" }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/simulated/i)).not.toBeInTheDocument()
+  })
+})

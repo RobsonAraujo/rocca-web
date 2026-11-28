@@ -1,0 +1,13 @@
+<!-- Sign-up confirmation. The link goes to our /auth/confirm route, which
+     verifies the token on the server (works across devices, unlike PKCE). -->
+<h2>Confirm your email</h2>
+<p>Confirm this address to finish creating your Rocca account.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email"
+    >Confirm my email</a
+  >
+</p>
+<p>
+  The link expires in one hour. If you didn't create an account, you can ignore
+  this email.
+</p>

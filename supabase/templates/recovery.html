@@ -1,0 +1,14 @@
+<!-- Password reset. /auth/confirm verifies the token and opens /reset-password
+     on a short-lived recovery session. -->
+<h2>Reset your password</h2>
+<p>Someone asked to reset the password for your Rocca account.</p>
+<p>
+  <a
+    href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery"
+    >Choose a new password</a
+  >
+</p>
+<p>
+  The link expires in one hour. If you didn't ask for this, you can ignore this
+  email: your password stays the same.
+</p>

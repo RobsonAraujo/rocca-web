@@ -12,6 +12,9 @@ const serverEnvSchema = z
     NEXT_PUBLIC_SUPABASE_URL: optional(z.url()),
     // The secret key (sb_secret_...). Server only: never prefix with NEXT_PUBLIC_.
     SUPABASE_SECRET_KEY: optional(z.string()),
+    // The publishable key (sb_publishable_...). Auth uses it with the user's
+    // session cookie, so RLS applies. Not a secret, but only the server reads it.
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optional(z.string()),
     // News providers, tried in this order: Massive, then Finnhub. With
     // neither, the news card shows simulated headlines.
     MASSIVE_API_KEY: optional(z.string()),
@@ -31,6 +34,15 @@ const serverEnvSchema = z
     error:
       "SUPABASE_SECRET_KEY holds a publishable key (sb_publishable_...). Use the project's secret key (sb_secret_...).",
   })
+  .refine(
+    (env) =>
+      !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_secret_"),
+    {
+      // A secret key here would bypass RLS for every signed-in request.
+      error:
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a secret key (sb_secret_...). Use the project's publishable key (sb_publishable_...).",
+    },
+  )
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>
 

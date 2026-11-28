@@ -250,7 +250,7 @@ Local e Vercel usam **os mesmos nomes de variável**; só os valores mudam. Em d
 
 A tabela tem RLS ligado e nenhuma policy pública, e a migration `0002` ainda revoga os privilégios de `anon` e `authenticated`. Só o servidor, com a secret key (`sb_secret_…`, a antiga service role key), consegue ler e escrever. Emails duplicados são barrados por um índice único em `lower(email)`.
 
-A publishable key (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) não grava nada: a tabela a barra de propósito, e os testes de integração conferem isso. Ela fica configurada para quando surgir uma feature client-side, como o Supabase Auth. A `SUPABASE_SECRET_KEY` **nunca** leva o prefixo `NEXT_PUBLIC_`, porque esse prefixo manda o valor para o bundle do browser.
+A publishable key (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) não grava na waitlist: a tabela a barra de propósito, e os testes de integração conferem isso. Ela é a chave do login (veja abaixo), sempre usada no servidor junto com os cookies do usuário. A `SUPABASE_SECRET_KEY` **nunca** leva o prefixo `NEXT_PUBLIC_`, porque esse prefixo manda o valor para o bundle do browser.
 
 ### Banco local
 
@@ -281,6 +281,54 @@ Nova mudança de schema:
 2. `pnpm db:migrate` para aplicar e testar no app (`pnpm dev`).
 3. `pnpm db:reset`, depois `pnpm test:integration` e `pnpm test:run`, para garantir que tudo sobe do zero.
 4. Commit da migration. O deploy em prod é o passo seguinte, abaixo.
+
+### Login (Supabase Auth)
+
+E-mail + senha e Google. A decisão e as alternativas descartadas estão em [`docs/decisions/0001-auth-with-supabase.md`](docs/decisions/0001-auth-with-supabase.md).
+
+| Rota                                  | O que é                                                      |
+| ------------------------------------- | ------------------------------------------------------------ |
+| `/sign-in`, `/sign-up`                | Entrar e criar conta (formulário + Google)                   |
+| `/forgot-password`, `/reset-password` | Pedir o link de reset e escolher a nova senha                |
+| `/auth/confirm`                       | Para onde apontam os links dos e-mails (confirmação e reset) |
+| `/auth/callback`                      | Para onde o Google devolve o usuário                         |
+| `/dashboard`                          | Área logada. Sem sessão, vai para `/sign-in?next=…`          |
+
+Como funciona:
+
+- **Tudo no servidor.** Server Actions chamam o Supabase Auth com a publishable key e os cookies do visitante. Não existe cliente Supabase no browser, então os cookies de sessão são `httpOnly`.
+- **`src/proxy.ts`** renova a sessão e faz redirects otimistas. Não é autorização: cada página e action confere a sessão por `lib/auth/session.ts`.
+- **`public.profiles`** guarda o nome. Um trigger cria a linha no cadastro, cada usuário lê só a própria (RLS) e ninguém escreve pela API.
+- **Sem enumeração de contas:** cadastro com e-mail existente, "esqueci a senha" e login errado respondem igual para quem tem e quem não tem conta.
+- **Trocar a senha sem a atual** só vale numa sessão aberta pelo link do e-mail nos últimos 15 minutos.
+
+Testar local (com `pnpm db:start` e `pnpm dev` rodando):
+
+1. Abra http://localhost:3000/sign-up e crie uma conta.
+2. Abra o Mailpit em http://127.0.0.1:54424 e clique em "Confirm my email". Você cai no `/dashboard` com o seu nome.
+3. Saia, entre de novo em `/sign-in` e teste o `/forgot-password` (o e-mail de reset também chega no Mailpit).
+4. O Studio (http://127.0.0.1:54423) mostra os usuários em **Authentication → Users** e o perfil em **Table Editor → profiles**.
+
+Google local:
+
+1. No Google Cloud Console, em **APIs & Services → Credentials**, crie um **OAuth client ID** do tipo _Web application_ com o redirect URI `http://127.0.0.1:54421/auth/v1/callback`.
+2. Exporte as credenciais no shell e reinicie o Supabase local:
+   ```bash
+   export SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=…
+   export SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=…
+   pnpm db:stop && pnpm db:start
+   ```
+   Sem elas o Supabase sobe normalmente; só o botão do Google não funciona.
+
+Configuração do Supabase de **produção** (feita pelo dono do projeto, no dashboard):
+
+- **Authentication → URL Configuration:** Site URL = domínio de produção; Redirect URLs = `https://<domínio>/auth/**`.
+- **Sign In / Providers → Email:** "Confirm email" ligado, senha mínima de 8 caracteres, "Secure password change" ligado. **"Allow new users to sign up" desligado até o lançamento.**
+- **Google:** client ID e secret de um OAuth client com o redirect URI `https://aygzutbnbsevguzqqjth.supabase.co/auth/v1/callback`.
+- **Emails:** cole `supabase/templates/confirmation.html` em "Confirm signup", `recovery.html` em "Reset password" e ligue o aviso "Password changed" com `password-changed.html`.
+- **Schema antes do app:** aplique a migration `0003_create_profiles.sql` com `pnpm db:migrate:prod` antes do deploy.
+
+Antes de abrir o cadastro ao público: SMTP próprio (o padrão do Supabase manda só ~2 e-mails/hora), CAPTCHA (Turnstile) configurado **no Supabase Auth** (a API pública de auth é acessível sem passar pelo nosso servidor), rate limit próprio, headers de segurança e links de Termos e Privacidade.
 
 ### Deploy do schema em produção
 
@@ -339,7 +387,7 @@ O app em produção lê as credenciais só das Environment Variables da Vercel. 
 | `FINNHUB_API_KEY`                      | chave da Finnhub (reserva das notícias)    | opcional           |
 
 - As duas chaves ficam em Supabase → Project Settings → API Keys. Sem a **secret**, o app não grava: a publishable é barrada pela tabela.
-- Preview sem `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_KEY` usa o mock em memória, para que deploys de PR não gravem inscrições de teste em prod.
+- Preview sem `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_KEY` usa o mock em memória, para que deploys de PR não gravem inscrições de teste em prod. Sem Supabase, o login não funciona no Preview: o proxy trata todo mundo como deslogado.
 - Variáveis `NEXT_PUBLIC_*` são embutidas no build. Depois de mudar qualquer variável na Vercel, faça um redeploy.
 - Primeiro deploy de um projeto novo: **schema antes, app depois**. Rode o `pnpm db:migrate:prod`, depois configure as variáveis e faça o redeploy. Na ordem inversa, o app tenta gravar numa tabela que ainda não existe.
 
@@ -355,6 +403,8 @@ Antes de usar uma API nova do Next, consulte a documentação local em `node_mod
 ## Testes
 
 Os testes ficam ao lado do código (`*.test.ts(x)`). Unit tests não cobrem Server Components `async`: a lógica deles fica em funções puras, que são testadas diretamente.
+
+Os testes de integração (`pnpm test:integration`) também cobrem o login de ponta a ponta no Supabase local: cadastro, e-mail no Mailpit, confirmação, reset de senha, RLS e permissões. Os helpers compartilhados ficam em `test/integration/` (importados como `@test/*`).
 
 O pacote `server-only` é trocado por um stub no Vitest (veja o `vitest.config.mts`).
 

@@ -1,17 +1,11 @@
 import { z } from "zod"
 
-export const EMAIL_MAX_LENGTH = 254
+import { EMAIL_MAX_LENGTH, emailSchema } from "@/lib/validation/email"
+
+export { EMAIL_MAX_LENGTH }
 export const SOURCE_MAX_LENGTH = 64
 
-export const waitlistSchema = z.object({
-  email: z
-    .string({ error: "Enter your email address." })
-    .trim()
-    .toLowerCase()
-    .min(1, { error: "Enter your email address." })
-    .max(EMAIL_MAX_LENGTH, { error: "That email address is too long." })
-    .pipe(z.email({ error: "Enter a valid email address." })),
-})
+export const waitlistSchema = z.object({ email: emailSchema })
 
 export type WaitlistInput = z.infer<typeof waitlistSchema>
 

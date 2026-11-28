@@ -1,5 +1,13 @@
-import { createClient } from "@supabase/supabase-js"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+
+import {
+  assertLocalSupabase,
+  createAdminClient,
+  createPublishableClient,
+  createRunId,
+  isLocalSupabase,
+  localSupabase,
+} from "@test/integration/local-supabase"
 
 import { createSupabaseWaitlistRepository, WAITLIST_TABLE } from "./supabase"
 
@@ -10,43 +18,16 @@ import { createSupabaseWaitlistRepository, WAITLIST_TABLE } from "./supabase"
  * public key out.
  */
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""
-const secretKey = process.env.SUPABASE_SECRET_KEY ?? ""
-const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""
-
-// Safety net: these tests write and delete rows. Never against a real project.
-const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"])
-
-function assertLocal() {
-  const host = URL.canParse(url) ? new URL(url).hostname : ""
-  if (!LOCAL_HOSTS.has(host)) {
-    throw new Error(
-      `Integration tests only run against a local Supabase. NEXT_PUBLIC_SUPABASE_URL is "${url || "(empty)"}". Run \`pnpm db:start\` and point .env.local at it.`,
-    )
-  }
-  if (!secretKey || !publishableKey) {
-    throw new Error(
-      "Set SUPABASE_SECRET_KEY and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local (values from `pnpm db:status`).",
-    )
-  }
-}
-
-// Unique per run, so a leftover row never breaks the next run.
-const runId = Date.now().toString(36)
+const { url, secretKey } = localSupabase
+const runId = createRunId()
 const email = `it-${runId}@example.com`
 
-const clientOptions = {
-  auth: { persistSession: false, autoRefreshToken: false },
-}
-
 describe("waitlist on the local Supabase", () => {
-  beforeAll(assertLocal)
+  beforeAll(assertLocalSupabase)
 
   afterAll(async () => {
-    if (!LOCAL_HOSTS.has(URL.canParse(url) ? new URL(url).hostname : "")) {
-      return
-    }
-    const admin = createClient(url, secretKey, clientOptions)
+    if (!isLocalSupabase()) return
+    const admin = createAdminClient()
     await admin.from(WAITLIST_TABLE).delete().like("email", `it-${runId}%`)
   })
 
@@ -57,7 +38,7 @@ describe("waitlist on the local Supabase", () => {
       repository.insert({ email, source: "integration" }),
     ).resolves.toBe("created")
 
-    const admin = createClient(url, secretKey, clientOptions)
+    const admin = createAdminClient()
     const { data, error } = await admin
       .from(WAITLIST_TABLE)
       .select("email, source, created_at")
@@ -77,7 +58,7 @@ describe("waitlist on the local Supabase", () => {
   })
 
   it("keeps the public key out: no reads, no writes", async () => {
-    const anon = createClient(url, publishableKey, clientOptions)
+    const anon = createPublishableClient()
 
     const read = await anon.from(WAITLIST_TABLE).select("email").limit(1)
     expect(read.error?.code).toBe("42501")
