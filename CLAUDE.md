@@ -95,7 +95,12 @@ Other common files: `schema.ts` (Zod, shared by client and server), `types.ts`, 
 
 ## UI and styling
 
-- New shadcn primitive: `pnpm exec shadcn add <component>`. Don't hand-write what the CLI generates, and don't edit `components/ui` without a reason.
+- **Design system first.** All UI is built from the design system: shadcn/ui (`base-nova` on Base UI) in `components/ui`, plus the `globals.css` tokens.
+  1. Use what's in `components/ui` (cards are `Card`, messages are `Alert`, loading states are `Skeleton`, avatars are `Avatar`...).
+  2. Not there but shadcn has it? Add it with `pnpm exec shadcn add <component>` before writing any markup.
+  3. Only what shadcn doesn't offer is built by hand, composed from those primitives and tokens.
+  - **(debt)** `/demo` and `/preview` hand-build cards and avatars. Don't copy them.
+- Don't hand-write what the CLI generates, and don't edit `components/ui` without a reason.
 - Base UI composes with the `render` prop (`<TooltipTrigger render={children} />`), not `asChild`.
 - Classes with `cn` from `@/lib/utils`.
 - Single light theme. Colors only through `globals.css` tokens or `toneClasses` from `components/product/tone.tsx`: `attention` (needs action), `control` (autonomy and rules) and `learn` (lessons). No hex values or Tailwind palette colors (`text-emerald-600`) in components.

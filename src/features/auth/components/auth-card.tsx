@@ -1,6 +1,13 @@
 import Link from "next/link"
 
 import { LogoMark } from "@/components/layout/logo"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 
 type AuthCardProps = {
   title: string
@@ -18,12 +25,16 @@ export function AuthCard({
 }: AuthCardProps) {
   return (
     <div className="w-full max-w-sm">
-      <div className="rounded-2xl bg-card p-6 shadow-soft ring-1 ring-border sm:p-8">
-        <LogoMark className="size-10" />
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        <div className="mt-6">{children}</div>
-      </div>
+      <Card className="gap-6 shadow-soft [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+        <CardHeader>
+          <LogoMark className="mb-4 size-10" />
+          <CardTitle className="text-2xl font-semibold tracking-tight">
+            <h1>{title}</h1>
+          </CardTitle>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardContent>{children}</CardContent>
+      </Card>
       {footer && (
         <p className="mt-4 text-center text-sm text-muted-foreground">
           {footer.text}{" "}

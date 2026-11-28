@@ -1,8 +1,9 @@
 "use client"
 
-import { Loader2Icon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon, Loader2Icon } from "lucide-react"
 import { useId } from "react"
 
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -84,18 +85,22 @@ export function FormMessage({
   children?: React.ReactNode
 }) {
   if (!children) return null
+  const isError = tone === "error"
   return (
-    <p
-      role={tone === "error" ? "alert" : "status"}
-      className={cn(
-        "rounded-xl px-3 py-2.5 text-sm",
-        tone === "error"
-          ? "bg-destructive/10 text-destructive"
-          : "bg-brand/10 text-foreground",
-      )}
+    <Alert
+      variant={isError ? "destructive" : "default"}
+      // Errors interrupt; a success notice is announced politely.
+      role={isError ? "alert" : "status"}
     >
-      {children}
-    </p>
+      {isError ? (
+        <CircleAlertIcon aria-hidden />
+      ) : (
+        <CircleCheckIcon aria-hidden />
+      )}
+      <AlertDescription className={cn(!isError && "text-foreground")}>
+        {children}
+      </AlertDescription>
+    </Alert>
   )
 }
 

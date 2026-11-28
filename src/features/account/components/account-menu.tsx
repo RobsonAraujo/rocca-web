@@ -1,3 +1,6 @@
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Skeleton } from "@/components/ui/skeleton"
+
 /** Initials for the avatar: "Maya Chen" → "MC", an email → its first letter. */
 export function getInitials(label: string) {
   const words = label.split(/[\s@._-]+/).filter(Boolean)
@@ -18,13 +21,14 @@ type AccountMenuProps = {
 export function AccountMenu({ label, children }: AccountMenuProps) {
   return (
     <div className="flex items-center gap-3">
-      <span
-        aria-hidden
-        className="flex size-8 items-center justify-center rounded-full bg-brand/10 text-xs font-semibold text-brand"
-      >
-        {getInitials(label)}
-      </span>
-      <span className="hidden max-w-48 truncate text-sm font-medium sm:inline">
+      {/* Decorative: the label next to it says who is signed in. */}
+      <Avatar aria-hidden>
+        <AvatarFallback className="bg-brand/10 text-xs font-semibold text-brand">
+          {getInitials(label)}
+        </AvatarFallback>
+      </Avatar>
+      {/* Hidden on phones to save room, but still read by screen readers. */}
+      <span className="sr-only text-sm font-medium sm:not-sr-only sm:max-w-48 sm:truncate">
         {label}
       </span>
       {children}
@@ -35,8 +39,8 @@ export function AccountMenu({ label, children }: AccountMenuProps) {
 export function AccountMenuSkeleton() {
   return (
     <div className="flex items-center gap-3" aria-hidden>
-      <span className="size-8 animate-pulse rounded-full bg-muted" />
-      <span className="hidden h-4 w-24 animate-pulse rounded bg-muted sm:inline" />
+      <Skeleton className="size-8 rounded-full" />
+      <Skeleton className="hidden h-4 w-24 sm:block" />
     </div>
   )
 }
