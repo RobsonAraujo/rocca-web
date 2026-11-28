@@ -17,7 +17,35 @@
       "Bash(supabase * --db-url*)",
       "Bash(pnpm db:migrate:prod*)",
       "Bash(bash scripts/migrate-prod.sh*)",
-      "Bash(security find-generic-password*)"
+      "Bash(security find-generic-password*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Bash(rm -rf:*)",
+      "Bash(git push --force:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pnpm exec eslint --fix \"$(jq -r '.tool_input.file_path')\" 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pnpm typecheck >&2 || exit 2"
+          }
+        ]
+      }
     ]
   }
 }
