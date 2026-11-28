@@ -5,3 +5,7 @@ coverage
 node_modules
 pnpm-lock.yaml
 next-env.d.ts
+
+# Generated email HTML: the source is src/**/emails/*.ts (see templates.test.ts).
+supabase/templates/*.html
+src/features/**/emails/*.html

@@ -322,13 +322,48 @@ Google local:
 
 Configuração do Supabase de **produção** (feita pelo dono do projeto, no dashboard):
 
-- **Authentication → URL Configuration:** Site URL = domínio de produção; Redirect URLs = `https://<domínio>/auth/**`.
+- **Authentication → URL Configuration:** Site URL = `https://www.roccainvest.com`; Redirect URLs = `https://www.roccainvest.com/auth/**`.
 - **Sign In / Providers → Email:** "Confirm email" ligado, senha mínima de 8 caracteres, "Secure password change" ligado. **"Allow new users to sign up" desligado até o lançamento.**
 - **Google:** client ID e secret de um OAuth client com o redirect URI `https://aygzutbnbsevguzqqjth.supabase.co/auth/v1/callback`.
-- **Emails:** cole `supabase/templates/confirmation.html` em "Confirm signup", `recovery.html` em "Reset password" e ligue o aviso "Password changed" com `password-changed.html`.
+- **Emails:** SMTP do Resend e templates, veja [E-mails (Resend)](#e-mails-resend) abaixo.
 - **Schema antes do app:** aplique a migration `0003_create_profiles.sql` com `pnpm db:migrate:prod` antes do deploy.
 
-Antes de abrir o cadastro ao público: SMTP próprio (o padrão do Supabase manda só ~2 e-mails/hora), CAPTCHA (Turnstile) configurado **no Supabase Auth** (a API pública de auth é acessível sem passar pelo nosso servidor), rate limit próprio, headers de segurança e links de Termos e Privacidade.
+Antes de abrir o cadastro ao público: SMTP do Resend configurado (o padrão do Supabase manda só ~2 e-mails/hora), CAPTCHA (Turnstile) configurado **no Supabase Auth** (a API pública de auth é acessível sem passar pelo nosso servidor), rate limit próprio, headers de segurança e links de Termos e Privacidade.
+
+### E-mails (Resend)
+
+Os e-mails de login (confirmação, reset de senha e aviso de senha alterada) são enviados **pelo Supabase Auth**, não pelo app. Em produção, o Supabase envia pelo Resend via SMTP. Por isso o app **não precisa de variável de ambiente** para eles: a chave do Resend fica guardada no Supabase. Localmente, tudo cai no Mailpit (http://127.0.0.1:54424), com o remetente "Rocca".
+
+Configurar produção (feito pelo dono do projeto):
+
+1. **Resend → Domains:** adicione `roccainvest.com` e crie no DNS os registros que o Resend mostrar (SPF e DKIM). Espere o status "Verified". Vale adicionar também um registro DMARC.
+2. **Resend → API Keys:** crie uma chave com permissão **Sending access**, restrita a esse domínio (sugestão de nome: `supabase-auth-smtp`).
+3. **Supabase → Authentication → Emails → SMTP Settings:** ligue o SMTP próprio com:
+   - Sender email: `no-reply@roccainvest.com` e Sender name: `Rocca`
+   - Host `smtp.resend.com`, porta `465` (se não funcionar, `587`), usuário `resend` e, como senha, a API key do passo 2.
+
+   A integração com o Supabase do próprio Resend faz esse passo automaticamente.
+
+4. **Supabase → Authentication → Rate Limits:** aumente "Emails per hour" (o padrão com SMTP próprio é 30).
+5. **Supabase → Authentication → Emails → Templates:**
+   - "Confirm signup": assunto `Confirm your Rocca account`, conteúdo de `supabase/templates/confirmation.html`
+   - "Reset password": assunto `Reset your Rocca password`, conteúdo de `recovery.html`
+   - "Password changed" (em notificações; ligue-a): assunto `Your Rocca password was changed`, conteúdo de `password-changed.html`
+6. **Teste:** em Authentication → Users, use "Send password recovery" numa conta sua (o cadastro em produção fica fechado até o lançamento) e confira a caixa de entrada.
+
+Como os templates são feitos:
+
+- Todos usam o mesmo layout, [`src/lib/email/layout.ts`](src/lib/email/layout.ts): logo, cartão, botão na cor da marca e a assinatura dos fundadores com foto. As cores ficam em [`src/lib/email/theme.ts`](src/lib/email/theme.ts) (em hex, porque e-mail não entende os tokens; um teste confere que batem com o `globals.css`).
+- **Não edite os `.html` à mão.** Mude os textos em `src/features/auth/emails/content.ts` (ou o layout) e regenere com `pnpm exec vitest run src/features/auth/emails -u`. Os testes falham se o HTML commitado estiver desatualizado.
+- As imagens vêm de `{{ .SiteURL }}` (o Site URL do Supabase), então em produção são servidas pelo domínio de produção: `public/brand/rocca-mark.png` e `public/founders/*-email.jpg` (recortes de 192px das fotos originais, que ficam ao lado).
+- Por segurança, nenhum template usa dados digitados pelo usuário (como o nome do cadastro): eles poderiam injetar links num e-mail com a nossa marca.
+
+E-mail de boas-vindas (waitlist):
+
+- [`src/features/waitlist/emails/welcome.html`](src/features/waitlist/emails/welcome.html) está pronto para colar num **Broadcast** do Resend (o Resend preenche o link de descadastro, `{{{RESEND_UNSUBSCRIBE_URL}}}`). Assunto: `Welcome to Rocca`.
+- Links e imagens usam `https://www.roccainvest.com` (`PRODUCTION_SITE_URL` em `welcome.test.ts`). Se o domínio mudar, troque ali e regenere com `pnpm exec vitest run src/features/waitlist/emails -u`.
+- É e-mail de marketing: o link de descadastro já está nele, e, dependendo do país, a lei pede também um endereço físico no rodapé. Isso é texto legal, para decidir antes do primeiro envio.
+- Quando o app passar a mandar esse e-mail sozinho (ao entrar na waitlist), aí sim entra uma variável `RESEND_API_KEY` no servidor.
 
 ### Deploy do schema em produção
 
@@ -415,7 +450,7 @@ O pacote `server-only` é trocado por um stub no Vitest (veja o `vitest.config.m
 - Próximos passos:
   - Supabase real
   - Rate limit (Upstash) e Cloudflare Turnstile
-  - Email de confirmação (Resend)
+  - Envio automático do e-mail de boas-vindas pela API do Resend
   - Indicação e posição na fila
   - Analytics
   - Playwright E2E e CI

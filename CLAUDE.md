@@ -56,13 +56,17 @@ src/
   components/product/  # Product pieces used by 2+ features (tones, progress ring, order lines)
   config/site.ts       # Brand name, title, description and URL. The only source of these values.
   config/routes.ts     # Every app path. Links, redirects and the proxy read from here.
+  config/founders.ts   # Founders' names and photos (emails; later the site)
   lib/                 # Cross-cutting infra: env, utils, validation. (target: logger, rate limit)
     auth/              # Data Access Layer: getCurrentUser(), verifySession(), claims, safe redirects
     supabase/          # Supabase clients acting as the signed-in user (server, proxy)
+    email/             # The one HTML layout every email uses (brand colors as hex, founders' signature)
 test/integration/      # Shared helpers for *.integration.test.ts, imported as @test/*
 ```
 
 Hooks: a feature's hooks go in `features/<feature>/hooks/`. `src/hooks/` only exists for hooks used by 2+ features.
+
+Email HTML is generated, never edited by hand: a feature's `emails/` folder renders it with `lib/email` and a file snapshot test writes it (`supabase/templates/*.html` for auth, `features/*/emails/*.html` for Resend). Change the TS and run the tests with `-u`. No user-supplied data in emails.
 
 ### Inside a feature
 
