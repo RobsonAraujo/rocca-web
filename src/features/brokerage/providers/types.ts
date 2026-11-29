@@ -15,6 +15,21 @@ export type ConnectionLinkOptions = {
   reconnectConnectionId?: string
 }
 
+/** A verified webhook from the provider: only what tells us something changed. */
+export type ProviderWebhookEvent = {
+  /** The provider's id for this notification; retries reuse it. */
+  webhookId: string
+  /** The provider's own name for the event, kept for debugging. */
+  eventType: string
+  /** Whether it changes what the dashboard shows (connections, accounts, holdings). */
+  affectsPortfolio: boolean
+  providerUserId: string | null
+  connectionId: string | null
+  accountId: string | null
+  /** When it happened at the provider (ISO, UTC). */
+  occurredAt: string
+}
+
 /**
  * An aggregator that connects brokerages, read-only. One adapter per vendor
  * (see `snaptrade/`); the service only talks to this interface.
@@ -39,6 +54,12 @@ export interface BrokerageProvider {
   ): Promise<AccountHoldings>
   /** Deletes the connection and its accounts at the provider. Asynchronous there. */
   removeConnection(user: ProviderUser, connectionId: string): Promise<void>
+  /**
+   * Verifies a webhook's signature and reads it. Throws a
+   * `BrokerageProviderError`: "unauthorized" for a bad or missing signature,
+   * "rejected" for a body we can't read.
+   */
+  parseWebhook(rawBody: string, signature: string | null): ProviderWebhookEvent
 }
 
 export type BrokerageProviderErrorKind =

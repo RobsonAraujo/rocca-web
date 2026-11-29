@@ -19,9 +19,12 @@ const copy = brokerageContent.connection
 export function ConnectionGroup({
   connection,
   accounts,
+  syncing,
 }: {
   connection: BrokerageConnection
   accounts: readonly AccountWithHoldings[]
+  /** The portfolio is still syncing, so an empty connection may just be early. */
+  syncing: boolean
 }) {
   const titleId = `connection-${connection.id}`
 
@@ -69,6 +72,12 @@ export function ConnectionGroup({
               : copy.degradedHint(connection.brokerageName)}
           </AlertDescription>
         </Alert>
+      )}
+
+      {accounts.length === 0 && !syncing && (
+        <p className="text-sm text-muted-foreground">
+          {copy.noAccounts(connection.brokerageName)}
+        </p>
       )}
 
       {accounts.map((account) => (

@@ -8,6 +8,7 @@ import type { BrokerageProviderId } from "../types"
 import type {
   BrokerageConsent,
   BrokerageCredential,
+  BrokerageEvent,
   BrokerageRepository,
   InsertCredentialResult,
 } from "./types"
@@ -17,9 +18,13 @@ const UNIQUE_VIOLATION = "23505"
 
 export const CREDENTIALS_TABLE = "brokerage_credentials"
 export const CONSENTS_TABLE = "brokerage_consents"
+export const EVENTS_TABLE = "brokerage_webhook_events"
 
 /** Only the part of the client this repository uses, so tests can fake it. */
 export type BrokerageSupabaseClient = Pick<SupabaseClient, "from">
+
+const userIdRowSchema = z.object({ user_id: z.string() })
+const receivedAtRowSchema = z.object({ received_at: z.string() })
 
 const credentialRowSchema = z.object({
   user_id: z.string(),
@@ -103,6 +108,69 @@ export class SupabaseBrokerageRepository implements BrokerageRepository {
     })
 
     if (error) throw failure("Failed to record brokerage consent", error)
+  }
+
+  async findUserIdByProviderUserId(
+    provider: BrokerageProviderId,
+    providerUserId: string,
+  ): Promise<string | null> {
+    const { data, error } = await this.client
+      .from(CREDENTIALS_TABLE)
+      .select("user_id")
+      .eq("provider", provider)
+      .eq("provider_user_id", providerUserId)
+      .maybeSingle()
+
+    if (error) throw failure("Failed to find a brokerage user", error)
+    return data ? userIdRowSchema.parse(data).user_id : null
+  }
+
+  async insertEvent(event: BrokerageEvent): Promise<"created" | "duplicate"> {
+    const { error } = await this.client.from(EVENTS_TABLE).insert({
+      webhook_id: event.webhookId,
+      provider: event.provider,
+      event_type: event.eventType,
+      user_id: event.userId,
+      connection_id: event.connectionId,
+      account_id: event.accountId,
+      occurred_at: event.occurredAt,
+    })
+
+    if (!error) return "created"
+    if (error.code === UNIQUE_VIOLATION) return "duplicate"
+    throw failure("Failed to store a brokerage event", error)
+  }
+
+  async latestEventReceivedAt(
+    userId: string,
+    provider: BrokerageProviderId,
+  ): Promise<string | null> {
+    const { data, error } = await this.client
+      .from(EVENTS_TABLE)
+      .select("received_at")
+      .eq("user_id", userId)
+      .eq("provider", provider)
+      .order("received_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    if (error) throw failure("Failed to read brokerage events", error)
+    return data ? receivedAtRowSchema.parse(data).received_at : null
+  }
+
+  async deleteEventsBefore(
+    userId: string,
+    provider: BrokerageProviderId,
+    before: Date,
+  ): Promise<void> {
+    const { error } = await this.client
+      .from(EVENTS_TABLE)
+      .delete()
+      .eq("user_id", userId)
+      .eq("provider", provider)
+      .lt("received_at", before.toISOString())
+
+    if (error) throw failure("Failed to delete old brokerage events", error)
   }
 }
 

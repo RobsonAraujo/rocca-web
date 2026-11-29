@@ -4,7 +4,7 @@ import { vi } from "vitest"
 
 import { createSecretKey } from "@/lib/crypto/secret-box"
 
-import type { BrokerageProvider } from "./providers/types"
+import type { BrokerageProvider, ProviderWebhookEvent } from "./providers/types"
 import { InMemoryBrokerageRepository } from "./repository/in-memory"
 import type { BrokerageDeps } from "./service"
 import type {
@@ -19,6 +19,7 @@ export const portalUrl = "https://app.snaptrade.com/snapTrade/redeemToken?t=1"
 
 export const testConnection: BrokerageConnection = {
   id: testConnectionId,
+  createdAt: "2026-11-01T12:00:00.000Z",
   brokerageName: "Robinhood",
   logoUrl: null,
   disabled: false,
@@ -31,6 +32,7 @@ export const testAccount: BrokerageAccount = {
   name: "Individual",
   maskedNumber: "****8443",
   isPaper: false,
+  holdingsSynced: true,
   totalValue: { cents: 123456, currency: "USD" },
 }
 
@@ -50,6 +52,16 @@ export const testHoldings: AccountHoldings = {
   updatedAt: "2026-11-28T15:00:00.000Z",
 }
 
+export const testWebhookEvent: ProviderWebhookEvent = {
+  webhookId: "7467e5e4-4b59-4514-9d04-d05dbc10dea9",
+  eventType: "CONNECTION_ADDED",
+  affectsPortfolio: true,
+  providerUserId: "provider-user-1",
+  connectionId: testConnectionId,
+  accountId: null,
+  occurredAt: "2026-11-29T10:00:00.000Z",
+}
+
 /** A provider where every call succeeds unless a test overrides it. */
 export function createFakeProvider(
   overrides: Partial<BrokerageProvider> = {},
@@ -65,6 +77,7 @@ export function createFakeProvider(
     listAccounts: vi.fn(async () => [testAccount]),
     getAccountHoldings: vi.fn(async () => testHoldings),
     removeConnection: vi.fn(async () => {}),
+    parseWebhook: vi.fn(() => testWebhookEvent),
     ...overrides,
   }
 }
@@ -72,9 +85,11 @@ export function createFakeProvider(
 /** Service dependencies backed by memory, with a fresh encryption key. */
 export function createTestDeps(
   overrides: Partial<Omit<BrokerageDeps, "repository">> = {},
+  /** The repository's clock, for `received_at`. */
+  now?: () => Date,
 ) {
   const key = createSecretKey("v1", randomBytes(32).toString("base64"))
-  const repository = new InMemoryBrokerageRepository()
+  const repository = new InMemoryBrokerageRepository(now)
   let nextId = 0
   const deps: BrokerageDeps = {
     repository,

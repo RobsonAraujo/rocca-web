@@ -8,6 +8,7 @@ import type { BrokerageRepository } from "./types"
 
 export type {
   BrokerageConsent,
+  BrokerageEvent,
   BrokerageCredential,
   BrokerageRepository,
   InsertCredentialResult,

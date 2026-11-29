@@ -17,6 +17,22 @@ export type BrokerageConsent = {
   termsVersion: string
 }
 
+/**
+ * A provider notification, reduced to what tells the dashboard to refresh:
+ * ids, a type and a time. Never market data (docs/snaptrade-rules.md, rule 2).
+ */
+export type BrokerageEvent = {
+  /** The provider's id for the notification; a retry reuses it. */
+  webhookId: string
+  provider: BrokerageProviderId
+  eventType: string
+  userId: string
+  connectionId: string | null
+  accountId: string | null
+  /** When it happened at the provider (ISO, UTC). */
+  occurredAt: string
+}
+
 export type InsertCredentialResult = {
   /** The stored credential: ours when `created`, otherwise the one already there. */
   credential: BrokerageCredential
@@ -44,4 +60,22 @@ export interface BrokerageRepository {
   hasConsent(consent: BrokerageConsent): Promise<boolean>
   /** Appends evidence of an acceptance. Consents are never edited or removed. */
   recordConsent(consent: BrokerageConsent): Promise<void>
+  /** The user behind a provider user id (from a webhook), or null if it isn't ours. */
+  findUserIdByProviderUserId(
+    provider: BrokerageProviderId,
+    providerUserId: string,
+  ): Promise<string | null>
+  /** "duplicate" when this webhook id is already stored: the provider retried. */
+  insertEvent(event: BrokerageEvent): Promise<"created" | "duplicate">
+  /** When the user's latest event arrived (ISO), or null: the dashboard's change marker. */
+  latestEventReceivedAt(
+    userId: string,
+    provider: BrokerageProviderId,
+  ): Promise<string | null>
+  /** Drops the user's events received before `before`. */
+  deleteEventsBefore(
+    userId: string,
+    provider: BrokerageProviderId,
+    before: Date,
+  ): Promise<void>
 }

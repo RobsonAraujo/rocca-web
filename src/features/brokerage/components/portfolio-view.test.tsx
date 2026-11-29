@@ -6,6 +6,7 @@ import type { Portfolio } from "../types"
 
 import { PortfolioView } from "./portfolio-view"
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock("../actions", () => ({
   startBrokerageConnectionAction: vi.fn(),
   disconnectBrokerageAction: vi.fn(),
@@ -42,7 +43,13 @@ const portfolio: Portfolio = {
 
 describe("PortfolioView", () => {
   it("shows the total of real USD accounts, and says what's left out", () => {
-    render(<PortfolioView portfolio={portfolio} />)
+    render(
+      <PortfolioView
+        portfolio={portfolio}
+        syncing={false}
+        eventsVersion={null}
+      />,
+    )
 
     expect(screen.getByText("$11,234.56")).toBeInTheDocument()
     expect(screen.getByText(/Across 2 accounts/)).toHaveTextContent(
@@ -54,7 +61,13 @@ describe("PortfolioView", () => {
   })
 
   it("groups accounts under their brokerage, with exact values", () => {
-    render(<PortfolioView portfolio={portfolio} />)
+    render(
+      <PortfolioView
+        portfolio={portfolio}
+        syncing={false}
+        eventsVersion={null}
+      />,
+    )
 
     const robinhood = screen.getByRole("region", { name: "Robinhood" })
     const individual = within(robinhood).getByRole("article", {
@@ -75,7 +88,13 @@ describe("PortfolioView", () => {
   })
 
   it("marks accounts outside the total and ones that failed to load", () => {
-    render(<PortfolioView portfolio={portfolio} />)
+    render(
+      <PortfolioView
+        portfolio={portfolio}
+        syncing={false}
+        eventsVersion={null}
+      />,
+    )
 
     const tfsa = screen.getByRole("article", { name: /TFSA/ })
     expect(within(tfsa).getByText("Not in total")).toBeInTheDocument()
@@ -86,7 +105,13 @@ describe("PortfolioView", () => {
   })
 
   it("asks to reconnect only a broken connection", () => {
-    render(<PortfolioView portfolio={portfolio} />)
+    render(
+      <PortfolioView
+        portfolio={portfolio}
+        syncing={false}
+        eventsVersion={null}
+      />,
+    )
 
     const fidelity = screen.getByRole("region", { name: /Fidelity/ })
     expect(within(fidelity).getByText("Needs reconnect")).toBeInTheDocument()
@@ -106,16 +131,59 @@ describe("PortfolioView", () => {
     ).toBeInTheDocument()
   })
 
-  it("says accounts are on their way right after connecting", () => {
+  it("shows a loader while SnapTrade is still syncing", () => {
     render(
       <PortfolioView
         portfolio={{ connections: [testConnection], accounts: [] }}
+        syncing
+        eventsVersion={null}
+      />,
+    )
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Loading your accounts",
+    )
+    expect(
+      screen.queryByText(/didn't find any investment accounts/),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText("$0.00")).toBeInTheDocument()
+  })
+
+  it("says when a settled connection has no investment accounts", () => {
+    render(
+      <PortfolioView
+        portfolio={{ connections: [testConnection], accounts: [] }}
+        syncing={false}
+        eventsVersion={null}
+      />,
+    )
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument()
+    expect(
+      screen.getByText("We didn't find any investment accounts at Robinhood."),
+    ).toBeInTheDocument()
+  })
+
+  it("says positions are on their way for an account not synced yet", () => {
+    render(
+      <PortfolioView
+        portfolio={{
+          connections: [testConnection],
+          accounts: [
+            {
+              ...testAccount,
+              holdingsSynced: false,
+              holdings: { ...testHoldings, positions: [], cash: [] },
+            },
+          ],
+        }}
+        syncing
+        eventsVersion="2026-11-29T10:00:00.000Z"
       />,
     )
 
     expect(
-      screen.getByRole("heading", { name: "Your accounts are on their way" }),
+      screen.getByText("Loading positions from your brokerage…"),
     ).toBeInTheDocument()
-    expect(screen.getByText("$0.00")).toBeInTheDocument()
   })
 })

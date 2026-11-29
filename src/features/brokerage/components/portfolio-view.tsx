@@ -2,12 +2,6 @@ import { PlusIcon } from "lucide-react"
 import Link from "next/link"
 
 import { buttonVariants } from "@/components/ui/button"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { routes } from "@/config/routes"
 import { formatMoney } from "@/lib/money"
 
@@ -20,11 +14,23 @@ import {
 import type { Portfolio } from "../types"
 
 import { ConnectionGroup } from "./connection-group"
+import { PortfolioSync } from "./portfolio-sync"
 
 const copy = brokerageContent.portfolio
 
-/** The user's real portfolio: a total, then each brokerage and its accounts. */
-export function PortfolioView({ portfolio }: { portfolio: Portfolio }) {
+/**
+ * The user's real portfolio: a total, then each brokerage and its accounts.
+ * While SnapTrade is still syncing, a banner waits for its webhooks.
+ */
+export function PortfolioView({
+  portfolio,
+  syncing,
+  eventsVersion,
+}: {
+  portfolio: Portfolio
+  syncing: boolean
+  eventsVersion: string | null
+}) {
   const total = totalValue(portfolio)
 
   return (
@@ -54,15 +60,8 @@ export function PortfolioView({ portfolio }: { portfolio: Portfolio }) {
         </Link>
       </div>
 
-      {portfolio.accounts.length === 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h3>{copy.syncing.title}</h3>
-            </CardTitle>
-            <CardDescription>{copy.syncing.description}</CardDescription>
-          </CardHeader>
-        </Card>
+      {syncing && (
+        <PortfolioSync key={eventsVersion ?? "none"} since={eventsVersion} />
       )}
 
       {groupByConnection(portfolio).map(({ connection, accounts }) => (
@@ -70,6 +69,7 @@ export function PortfolioView({ portfolio }: { portfolio: Portfolio }) {
           key={connection.id}
           connection={connection}
           accounts={accounts}
+          syncing={syncing}
         />
       ))}
     </section>

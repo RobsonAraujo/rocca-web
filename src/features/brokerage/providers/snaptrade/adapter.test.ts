@@ -1,11 +1,15 @@
+import { createHmac } from "node:crypto"
+
 import { describe, expect, it, vi } from "vitest"
 
 import { BrokerageProviderError } from "../types"
 
 import { createProvider } from "./adapter"
 import type { SnapTradeRequest } from "./client"
+import { pythonCanonicalJson } from "./signature"
 
 const user = { providerUserId: "provider-user-1", secret: "very-secret" }
+const CONSUMER_KEY = "consumer-key"
 const accountId = "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d"
 const connectionId = "0b8f5a1c-2d3e-4f50-8a9b-c1d2e3f40516"
 
@@ -76,7 +80,7 @@ describe("SnapTrade adapter", () => {
     })
 
     await expect(
-      createProvider(request).registerUser("provider-user-1"),
+      createProvider(request, CONSUMER_KEY).registerUser("provider-user-1"),
     ).resolves.toEqual({ secret: "very-secret" })
     expect(request).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -95,7 +99,7 @@ describe("SnapTrade adapter", () => {
     })
 
     await expect(
-      createProvider(request).createConnectionLink(user, {
+      createProvider(request, CONSUMER_KEY).createConnectionLink(user, {
         redirectUrl: "http://localhost:3000/dashboard/brokerages/callback",
         reconnectConnectionId: connectionId,
       }),
@@ -121,6 +125,7 @@ describe("SnapTrade adapter", () => {
     ]) {
       const provider = createProvider(
         fakeRequest({ "/snapTrade/login": { redirectURI } }),
+        CONSUMER_KEY,
       )
       await expect(
         provider.createConnectionLink(user, { redirectUrl: "http://x.test" }),
@@ -134,6 +139,7 @@ describe("SnapTrade adapter", () => {
         "/authorizations": [
           {
             id: connectionId,
+            created_date: "2026-11-29T10:00:00.000000+00:00",
             type: "read",
             disabled: true,
             brokerage: {
@@ -148,11 +154,13 @@ describe("SnapTrade adapter", () => {
           { id: "c2" },
         ],
       }),
+      CONSUMER_KEY,
     )
 
     await expect(provider.listConnections(user)).resolves.toEqual([
       {
         id: connectionId,
+        createdAt: "2026-11-29T10:00:00.000Z",
         brokerageName: "Robinhood",
         logoUrl: "https://cdn.example.com/rh.png",
         disabled: true,
@@ -160,6 +168,7 @@ describe("SnapTrade adapter", () => {
       },
       {
         id: "c2",
+        createdAt: null,
         brokerageName: "Brokerage",
         logoUrl: null,
         disabled: false,
@@ -177,7 +186,7 @@ describe("SnapTrade adapter", () => {
       display_name: "Individual",
       masked_account_number: "****8443",
       is_paper: false,
-      sync_status: {},
+      sync_status: { positions: "2026-11-29 10:01:00.000000+00:00" },
       net_value: { amount: 84213.55, currency: "USD" },
     }
     const provider = createProvider(
@@ -194,11 +203,13 @@ describe("SnapTrade adapter", () => {
               status: undefined,
               display_name: null,
               is_paper: true,
+              sync_status: { positions: null },
               net_value: null,
             },
           ],
         },
       }),
+      CONSUMER_KEY,
     )
 
     await expect(provider.listAccounts(user)).resolves.toEqual([
@@ -208,6 +219,7 @@ describe("SnapTrade adapter", () => {
         name: "Individual",
         maskedNumber: "****8443",
         isPaper: false,
+        holdingsSynced: true,
         totalValue: { cents: 8421355, currency: "USD" },
       },
       {
@@ -216,6 +228,8 @@ describe("SnapTrade adapter", () => {
         name: null,
         maskedNumber: "****8443",
         isPaper: true,
+        // An explicit null: positions were never synced yet.
+        holdingsSynced: false,
         totalValue: null,
       },
     ])
@@ -230,10 +244,10 @@ describe("SnapTrade adapter", () => {
       [`/accounts/${accountId}/positions/all`]: positions,
     })
 
-    const holdings = await createProvider(request).getAccountHoldings(
-      user,
-      accountId,
-    )
+    const holdings = await createProvider(
+      request,
+      CONSUMER_KEY,
+    ).getAccountHoldings(user, accountId)
 
     expect(holdings.cash).toEqual([{ cents: 59647, currency: "USD" }])
     expect(holdings.updatedAt).toBe("2026-11-28T15:00:00.000Z")
@@ -287,6 +301,7 @@ describe("SnapTrade adapter", () => {
           results: [{ instrument: { kind: "stock" }, units: "12,5 secret" }],
         },
       }),
+      CONSUMER_KEY,
     )
 
     const error = await provider
@@ -303,7 +318,7 @@ describe("SnapTrade adapter", () => {
   it("encodes ids in paths", async () => {
     const request = fakeRequest({ "/connection/a%2Fb%3Fc": {} })
 
-    await createProvider(request).removeConnection(user, "a/b?c")
+    await createProvider(request, CONSUMER_KEY).removeConnection(user, "a/b?c")
 
     expect(request).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -318,7 +333,7 @@ describe("SnapTrade adapter", () => {
       "/snapTrade/deleteUser": { status: "deleted" },
     })
 
-    await createProvider(request).deleteUser("provider-user-1")
+    await createProvider(request, CONSUMER_KEY).deleteUser("provider-user-1")
 
     expect(request).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -327,5 +342,92 @@ describe("SnapTrade adapter", () => {
       }),
     )
     expect(request.mock.calls[0]?.[0]).not.toHaveProperty("user")
+  })
+})
+
+describe("SnapTrade webhooks", () => {
+  const payload = {
+    webhookId: "7467e5e4-4b59-4514-9d04-d05dbc10dea9",
+    clientId: "ROCCA-TEST",
+    eventTimestamp: "2026-11-29T10:00:00.269120+00:00",
+    userId: "provider-user-1",
+    eventType: "CONNECTION_ADDED",
+    brokerageId: "c8153291-0761-43a8-8ed0-4642103c2cb8",
+    brokerageAuthorizationId: connectionId,
+  }
+  const sign = (content: string, key = CONSUMER_KEY) =>
+    createHmac("sha256", key).update(content).digest("base64")
+  const provider = () => createProvider(fakeRequest({}), CONSUMER_KEY)
+
+  it("accepts SnapTrade's signature of the canonical payload", () => {
+    const body = JSON.stringify(payload, null, 2)
+
+    expect(
+      provider().parseWebhook(body, sign(pythonCanonicalJson(payload))),
+    ).toEqual({
+      webhookId: payload.webhookId,
+      eventType: "CONNECTION_ADDED",
+      affectsPortfolio: true,
+      providerUserId: "provider-user-1",
+      connectionId,
+      accountId: null,
+      occurredAt: "2026-11-29T10:00:00.269Z",
+    })
+  })
+
+  it("also accepts a signature of the raw body", () => {
+    const body = JSON.stringify(payload)
+
+    expect(provider().parseWebhook(body, sign(body)).webhookId).toBe(
+      payload.webhookId,
+    )
+  })
+
+  it("escapes non-ASCII text like Python before checking the signature", () => {
+    const withAccent = { ...payload, note: "Société Générale" }
+    expect(pythonCanonicalJson(withAccent)).toContain("Soci\\u00e9t\\u00e9")
+
+    const body = JSON.stringify(withAccent)
+    expect(() =>
+      provider().parseWebhook(body, sign(pythonCanonicalJson(withAccent))),
+    ).not.toThrow()
+  })
+
+  it("refuses a missing, wrong or tampered signature", () => {
+    const body = JSON.stringify(payload)
+    const tampered = JSON.stringify({ ...payload, userId: "someone-else" })
+
+    for (const [rawBody, signature] of [
+      [body, null],
+      [body, sign(body, "another-key")],
+      [tampered, sign(body)],
+      [body, "not-base64!"],
+    ] as const) {
+      expect(() => provider().parseWebhook(rawBody, signature)).toThrow(
+        expect.objectContaining({ kind: "unauthorized" }),
+      )
+    }
+  })
+
+  it("rejects a body that isn't JSON or a signed payload of the wrong shape", () => {
+    expect(() => provider().parseWebhook("<html>", sign("<html>"))).toThrow(
+      expect.objectContaining({ kind: "rejected" }),
+    )
+
+    const shapeless = JSON.stringify({ hello: "world" })
+    expect(() => provider().parseWebhook(shapeless, sign(shapeless))).toThrow(
+      expect.objectContaining({ kind: "rejected" }),
+    )
+  })
+
+  it("flags events that don't change the dashboard", () => {
+    const registered = JSON.stringify({
+      ...payload,
+      eventType: "USER_REGISTERED",
+    })
+
+    expect(
+      provider().parseWebhook(registered, sign(registered)).affectsPortfolio,
+    ).toBe(false)
   })
 })

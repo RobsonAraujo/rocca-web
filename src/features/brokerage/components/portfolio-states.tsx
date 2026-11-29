@@ -15,8 +15,26 @@ import { routes } from "@/config/routes"
 
 import { brokerageContent } from "../content"
 
-/** No brokerage yet: the way in. */
-export function PortfolioEmpty() {
+import { PortfolioSync } from "./portfolio-sync"
+
+/**
+ * No brokerage yet: the way in. Right after connecting, SnapTrade may not
+ * list the new connection yet, so `waitingFor` shows the sync banner instead.
+ */
+export function PortfolioEmpty({
+  waitingFor = null,
+}: {
+  waitingFor?: { since: string | null } | null
+}) {
+  if (waitingFor) {
+    return (
+      <PortfolioSync
+        key={waitingFor.since ?? "none"}
+        since={waitingFor.since}
+      />
+    )
+  }
+
   const copy = brokerageContent.empty
   return (
     <section aria-labelledby="portfolio-empty-title">

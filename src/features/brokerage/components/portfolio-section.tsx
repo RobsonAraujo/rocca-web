@@ -2,8 +2,10 @@ import "server-only"
 
 import { unstable_rethrow } from "next/navigation"
 
+import { CONNECT_RESULT_PARAM } from "../callback"
 import { toLogDetails } from "../errors"
 import { getPortfolioForCurrentUser } from "../get-portfolio"
+import { isSyncing } from "../portfolio-summary"
 import type { PortfolioState } from "../types"
 
 import {
@@ -16,8 +18,17 @@ import { PortfolioView } from "./portfolio-view"
 /**
  * The dashboard's portfolio, read live. Render it inside <Suspense>: it waits
  * on the provider. A failure shows a notice here instead of breaking the page.
+ * `searchParams` says the user just came back from connecting, when SnapTrade
+ * may not list the new connection yet.
  */
-export async function PortfolioSection() {
+export async function PortfolioSection({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const justConnected =
+    (await searchParams)[CONNECT_RESULT_PARAM] === "connected"
+
   let state: PortfolioState
   try {
     state = await getPortfolioForCurrentUser()
@@ -32,6 +43,18 @@ export async function PortfolioSection() {
   }
 
   if (state.status === "unavailable") return <PortfolioUnavailable />
-  if (state.status === "not_connected") return <PortfolioEmpty />
-  return <PortfolioView portfolio={state.portfolio} />
+  if (state.status === "not_connected") {
+    return (
+      <PortfolioEmpty
+        waitingFor={justConnected ? { since: state.eventsVersion } : null}
+      />
+    )
+  }
+  return (
+    <PortfolioView
+      portfolio={state.portfolio}
+      syncing={isSyncing(state.portfolio, new Date())}
+      eventsVersion={state.eventsVersion}
+    />
+  )
 }

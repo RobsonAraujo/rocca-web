@@ -11,6 +11,7 @@ import {
 
 import {
   CONSENTS_TABLE,
+  EVENTS_TABLE,
   CREDENTIALS_TABLE,
   SupabaseBrokerageRepository,
 } from "./supabase"
@@ -53,6 +54,16 @@ function credentialFor(userId: string, suffix = "a") {
   }
 }
 
+// File-level so it also cleans up users made by the second describe.
+afterAll(async () => {
+  if (!isLocalSupabase()) return
+  const admin = createAdminClient()
+  // The server can't delete these rows on purpose; the cascade does.
+  for (const id of createdUserIds) {
+    await admin.auth.admin.deleteUser(id)
+  }
+})
+
 describe("brokerage tables on the local Supabase", () => {
   let alice: { id: string; email: string }
   let bob: { id: string; email: string }
@@ -65,15 +76,6 @@ describe("brokerage tables on the local Supabase", () => {
     bob = await createUser("bob")
     aliceClient = await signedInClient(alice.email)
     repository = new SupabaseBrokerageRepository(createAdminClient())
-  })
-
-  afterAll(async () => {
-    if (!isLocalSupabase()) return
-    const admin = createAdminClient()
-    // The server can't delete these rows on purpose; the cascade does.
-    for (const id of createdUserIds) {
-      await admin.auth.admin.deleteUser(id)
-    }
   })
 
   it("stores a credential and reads it back for its owner only", async () => {
@@ -201,5 +203,122 @@ describe("brokerage tables on the local Supabase", () => {
         .eq("user_id", temp.id)
       expect(data).toEqual([])
     }
+  })
+})
+
+describe("brokerage webhook events on the local Supabase", () => {
+  let carol: { id: string; email: string }
+  let carolClient: SupabaseClient
+  let repository: SupabaseBrokerageRepository
+
+  const event = (webhookId: string) => ({
+    webhookId: `it-${runId}-${webhookId}`,
+    provider: "snaptrade" as const,
+    eventType: "CONNECTION_ADDED",
+    userId: carol.id,
+    connectionId: "a0231bd2-9b77-4732-ba78-f9c6af6a1a62",
+    accountId: null,
+    occurredAt: "2026-11-29T10:00:00.000Z",
+  })
+
+  beforeAll(async () => {
+    assertLocalSupabase()
+    carol = await createUser("carol")
+    carolClient = await signedInClient(carol.email)
+    repository = new SupabaseBrokerageRepository(createAdminClient())
+    await repository.insertCredentialIfAbsent(credentialFor(carol.id))
+  })
+
+  it("finds the user behind a provider user id", async () => {
+    await expect(
+      repository.findUserIdByProviderUserId(
+        "snaptrade",
+        credentialFor(carol.id).providerUserId,
+      ),
+    ).resolves.toBe(carol.id)
+    await expect(
+      repository.findUserIdByProviderUserId("snaptrade", "not-ours"),
+    ).resolves.toBeNull()
+  })
+
+  it("stores an event once and reports the latest arrival", async () => {
+    await expect(
+      repository.latestEventReceivedAt(carol.id, "snaptrade"),
+    ).resolves.toBeNull()
+
+    await expect(repository.insertEvent(event("one"))).resolves.toBe("created")
+    await expect(repository.insertEvent(event("one"))).resolves.toBe(
+      "duplicate",
+    )
+    const first = await repository.latestEventReceivedAt(carol.id, "snaptrade")
+    expect(first).toEqual(expect.any(String))
+
+    await repository.insertEvent(event("two"))
+    const second = await repository.latestEventReceivedAt(carol.id, "snaptrade")
+    expect(new Date(second ?? 0).getTime()).toBeGreaterThanOrEqual(
+      new Date(first ?? 0).getTime(),
+    )
+  })
+
+  it("deletes only events received before a cutoff", async () => {
+    await repository.deleteEventsBefore(carol.id, "snaptrade", new Date(0))
+    const { data: kept } = await createAdminClient()
+      .from(EVENTS_TABLE)
+      .select("webhook_id")
+      .eq("user_id", carol.id)
+    expect(kept).toHaveLength(2)
+
+    await repository.deleteEventsBefore(
+      carol.id,
+      "snaptrade",
+      new Date(Date.now() + 60_000),
+    )
+    await expect(
+      repository.latestEventReceivedAt(carol.id, "snaptrade"),
+    ).resolves.toBeNull()
+  })
+
+  it("keeps signed-in users and signed-out requests out", async () => {
+    await repository.insertEvent(event("three"))
+
+    const read = await carolClient.from(EVENTS_TABLE).select("*").limit(1)
+    expect(read.error?.code).toBe("42501")
+    const insert = await carolClient.from(EVENTS_TABLE).insert({
+      webhook_id: `it-${runId}-forged`,
+      provider: "snaptrade",
+      event_type: "CONNECTION_ADDED",
+      user_id: carol.id,
+      occurred_at: new Date().toISOString(),
+    })
+    expect(insert.error?.code).toBe("42501")
+
+    const anon = await createPublishableClient()
+      .from(EVENTS_TABLE)
+      .select("*")
+      .limit(1)
+    expect(anon.error?.code).toBe("42501")
+  })
+
+  it("never lets the server rewrite an event", async () => {
+    const { error } = await createAdminClient()
+      .from(EVENTS_TABLE)
+      .update({ event_type: "FORGED" })
+      .eq("user_id", carol.id)
+    expect(error?.code).toBe("42501")
+  })
+
+  it("deletes a user's events with the user", async () => {
+    const temp = await createUser("temp-events")
+    await repository.insertCredentialIfAbsent(credentialFor(temp.id))
+    await repository.insertEvent({ ...event("temp"), userId: temp.id })
+
+    const admin = createAdminClient()
+    await admin.auth.admin.deleteUser(temp.id)
+
+    const { data } = await admin
+      .from(EVENTS_TABLE)
+      .select("webhook_id")
+      .eq("user_id", temp.id)
+    expect(data).toEqual([])
   })
 })

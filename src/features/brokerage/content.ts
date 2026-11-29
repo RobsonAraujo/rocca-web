@@ -60,10 +60,14 @@ export const brokerageContent = {
     notCounted: (count: number) =>
       `${count} ${count === 1 ? "account isn't" : "accounts aren't"} included: paper accounts, other currencies, or no value reported.`,
     connectAnother: "Connect another brokerage",
-    syncing: {
-      title: "Your accounts are on their way",
-      description:
-        "We're loading them from your brokerage. This can take a minute.",
+    sync: {
+      loadingTitle: "Loading your accounts",
+      loadingDescription:
+        "We're getting them from your brokerage. This page updates by itself.",
+      slowTitle: "This is taking longer than usual",
+      slowDescription:
+        "Your brokerage hasn't sent everything yet. It'll show up here as soon as it does.",
+      refresh: "Refresh",
     },
     account: {
       cash: "Cash",
@@ -74,6 +78,7 @@ export const brokerageContent = {
       holdingsUnavailable:
         "We couldn't load this account's positions right now. Try again in a minute.",
       noPositions: "No positions in this account.",
+      loadingPositions: "Loading positions from your brokerage…",
     },
     table: {
       caption: (account: string) => `Positions in ${account}`,
@@ -97,7 +102,12 @@ export const brokerageContent = {
     disconnectPending: "Disconnecting…",
     disconnectLabel: (brokerage: string) => `Disconnect ${brokerage}`,
     reconnectLabel: (brokerage: string) => `Reconnect ${brokerage}`,
-    disconnected: "Disconnecting. It can take a minute to disappear.",
+    disconnected: "Disconnecting from SnapTrade…",
+    disconnectSlow:
+      "SnapTrade is still removing this connection. Refresh in a minute.",
+    refresh: "Refresh",
+    noAccounts: (brokerage: string) =>
+      `We didn't find any investment accounts at ${brokerage}.`,
     confirm: {
       title: (brokerage: string) => `Disconnect ${brokerage}?`,
       description: `${name} will stop reading these accounts, and SnapTrade will delete the connection and its account data. You can connect again at any time.`,

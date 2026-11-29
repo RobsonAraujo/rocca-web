@@ -4,9 +4,13 @@ import { PROVIDER_TERMS } from "./constants"
 import { BrokerageProviderError } from "./providers/types"
 import {
   disconnect,
+  getEventsVersion,
   getPortfolio,
   hasAcceptedCurrentTerms,
+  pruneOldEvents,
+  recordWebhookEvent,
   startConnection,
+  WEBHOOK_MAX_AGE_MS,
 } from "./service"
 import {
   createFakeProvider,
@@ -17,6 +21,7 @@ import {
   testConnectionId,
   testHoldings,
   testUserId,
+  testWebhookEvent,
 } from "./test-utils"
 
 const redirectUrl = "http://localhost:3000/dashboard/brokerages/callback"
@@ -306,5 +311,150 @@ describe("disconnect", () => {
       "not_found",
     )
     expect(deps.provider.listConnections).not.toHaveBeenCalled()
+  })
+})
+
+describe("recordWebhookEvent", () => {
+  const now = new Date("2026-11-29T10:05:00.000Z")
+
+  /** Deps where testUserId is "provider-user-1" at SnapTrade. */
+  async function depsWithUser() {
+    const deps = createTestDeps()
+    await startConnection(connectInput(), deps)
+    return deps
+  }
+
+  it("stores an event for one of our users, with ids only", async () => {
+    const deps = await depsWithUser()
+
+    await expect(
+      recordWebhookEvent(testWebhookEvent, deps, now),
+    ).resolves.toEqual({ status: "recorded", userId: testUserId })
+    expect(deps.repository.storedEvents).toEqual([
+      expect.objectContaining({
+        webhookId: testWebhookEvent.webhookId,
+        eventType: "CONNECTION_ADDED",
+        userId: testUserId,
+        connectionId: testConnectionId,
+        accountId: null,
+      }),
+    ])
+  })
+
+  it("treats a retry of the same webhook as a duplicate", async () => {
+    const deps = await depsWithUser()
+    await recordWebhookEvent(testWebhookEvent, deps, now)
+
+    await expect(
+      recordWebhookEvent(testWebhookEvent, deps, now),
+    ).resolves.toEqual({ status: "duplicate" })
+    expect(deps.repository.storedEvents).toHaveLength(1)
+  })
+
+  it("drops events for users that aren't ours", async () => {
+    const deps = await depsWithUser()
+
+    await expect(
+      recordWebhookEvent(
+        { ...testWebhookEvent, providerUserId: "someone-else" },
+        deps,
+        now,
+      ),
+    ).resolves.toEqual({ status: "ignored" })
+    await expect(
+      recordWebhookEvent(
+        { ...testWebhookEvent, providerUserId: null },
+        deps,
+        now,
+      ),
+    ).resolves.toEqual({ status: "ignored" })
+    expect(deps.repository.storedEvents).toEqual([])
+  })
+
+  it("drops events that don't change the dashboard", async () => {
+    const deps = await depsWithUser()
+
+    await expect(
+      recordWebhookEvent(
+        { ...testWebhookEvent, affectsPortfolio: false },
+        deps,
+        now,
+      ),
+    ).resolves.toEqual({ status: "ignored" })
+  })
+
+  it("drops events older than a day or from the future", async () => {
+    const deps = await depsWithUser()
+    const at = (offsetMs: number) =>
+      new Date(now.getTime() + offsetMs).toISOString()
+
+    for (const occurredAt of [
+      at(-WEBHOOK_MAX_AGE_MS - 1000),
+      at(10 * 60 * 1000),
+    ]) {
+      await expect(
+        recordWebhookEvent({ ...testWebhookEvent, occurredAt }, deps, now),
+      ).resolves.toEqual({ status: "ignored" })
+    }
+    // A retry a few hours later is still accepted.
+    await expect(
+      recordWebhookEvent(
+        { ...testWebhookEvent, occurredAt: at(-3 * 60 * 60 * 1000) },
+        deps,
+        now,
+      ),
+    ).resolves.toEqual({ status: "recorded", userId: testUserId })
+  })
+})
+
+describe("events version", () => {
+  it("is null until the first event, then the latest arrival", async () => {
+    let clock = new Date("2026-11-29T10:00:00.000Z")
+    const deps = createTestDeps({}, () => clock)
+    await startConnection(connectInput(), deps)
+
+    await expect(getEventsVersion(testUserId, deps)).resolves.toBeNull()
+
+    await recordWebhookEvent(testWebhookEvent, deps, clock)
+    await expect(getEventsVersion(testUserId, deps)).resolves.toBe(
+      "2026-11-29T10:00:00.000Z",
+    )
+
+    clock = new Date("2026-11-29T10:01:00.000Z")
+    await recordWebhookEvent(
+      { ...testWebhookEvent, webhookId: "second" },
+      deps,
+      clock,
+    )
+    await expect(getEventsVersion(testUserId, deps)).resolves.toBe(
+      "2026-11-29T10:01:00.000Z",
+    )
+  })
+
+  it("prunes events older than a week", async () => {
+    let clock = new Date("2026-11-01T10:00:00.000Z")
+    const deps = createTestDeps({}, () => clock)
+    await startConnection(connectInput(), deps)
+    await recordWebhookEvent(
+      { ...testWebhookEvent, occurredAt: clock.toISOString() },
+      deps,
+      clock,
+    )
+
+    clock = new Date("2026-11-29T10:00:00.000Z")
+    await recordWebhookEvent(
+      {
+        ...testWebhookEvent,
+        webhookId: "recent",
+        occurredAt: clock.toISOString(),
+      },
+      deps,
+      clock,
+    )
+    await pruneOldEvents(testUserId, deps, clock)
+
+    expect(
+      deps.repository.storedEvents.map(({ webhookId }) => webhookId),
+    ).toEqual(["recent"])
   })
 })

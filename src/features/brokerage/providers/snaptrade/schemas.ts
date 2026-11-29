@@ -31,6 +31,7 @@ export const loginResponseSchema = z.object({ redirectURI: z.url() })
 export const connectionsResponseSchema = z.array(
   z.object({
     id: z.string().min(1),
+    created_date: z.string().nullish(),
     disabled: z.boolean().nullish(),
     brokerage: z
       .object({
@@ -58,6 +59,11 @@ export const investmentAccountSchema = z.object({
   display_name: z.string().nullish(),
   masked_account_number: z.string(),
   is_paper: z.boolean(),
+  // `positions` is the last positions sync, or null when it never happened yet.
+  sync_status: z
+    .object({ positions: z.string().nullish() })
+    .partial()
+    .nullish(),
   // A JSON number in their spec (e.g. 84213.55): converted exactly by lib/money.
   net_value: z
     .object({
@@ -91,4 +97,16 @@ export const positionsResponseSchema = z.object({
     }),
   ),
   data_freshness: z.object({ as_of: z.string() }),
+})
+
+const webhookId = z.string().min(1).max(255)
+
+/** A webhook payload (docs.snaptrade.com/docs/webhooks). Ids aren't always UUIDs. */
+export const webhookPayloadSchema = z.object({
+  webhookId,
+  eventType: z.string().min(1).max(64),
+  eventTimestamp: z.string(),
+  userId: webhookId.nullish(),
+  brokerageAuthorizationId: webhookId.nullish(),
+  accountId: webhookId.nullish(),
 })

@@ -6,7 +6,11 @@ import {
 
 import { PROVIDER_TERMS } from "./constants"
 import { toLogDetails } from "./errors"
-import type { BrokerageProvider, ProviderUser } from "./providers/types"
+import type {
+  BrokerageProvider,
+  ProviderUser,
+  ProviderWebhookEvent,
+} from "./providers/types"
 import type { BrokerageRepository } from "./repository/types"
 import type { AccountWithHoldings, Portfolio } from "./types"
 
@@ -157,6 +161,86 @@ export async function disconnect(
 
   await deps.provider.removeConnection(user, connectionId)
   return "disconnected"
+}
+
+/**
+ * Accepts webhooks this old, a day at most. SnapTrade retries an undelivered
+ * one for hours (starting 30 minutes later), and the webhook id already makes
+ * a replay harmless, so their sample's 5-minute window would drop retries.
+ */
+export const WEBHOOK_MAX_AGE_MS = 24 * 60 * 60 * 1000
+/** Clocks drift: a little ahead is fine, far ahead is forged or broken. */
+const WEBHOOK_MAX_SKEW_MS = 5 * 60 * 1000
+
+export type RecordEventResult =
+  | { status: "recorded"; userId: string }
+  /** Already stored: the provider retried. */
+  | { status: "duplicate" }
+  /** Not for the dashboard, not one of our users, or too old: acknowledged and dropped. */
+  | { status: "ignored" }
+
+/**
+ * Stores a verified webhook so the user's open dashboard knows to refresh.
+ * Only ids and a time are kept, and only for our own users.
+ */
+export async function recordWebhookEvent(
+  event: ProviderWebhookEvent,
+  deps: BrokerageDeps,
+  now: Date,
+): Promise<RecordEventResult> {
+  const age = now.getTime() - new Date(event.occurredAt).getTime()
+  if (age > WEBHOOK_MAX_AGE_MS || age < -WEBHOOK_MAX_SKEW_MS) {
+    return { status: "ignored" }
+  }
+  if (!event.affectsPortfolio || !event.providerUserId) {
+    return { status: "ignored" }
+  }
+
+  const userId = await deps.repository.findUserIdByProviderUserId(
+    deps.provider.id,
+    event.providerUserId,
+  )
+  if (!userId) return { status: "ignored" }
+
+  const result = await deps.repository.insertEvent({
+    webhookId: event.webhookId,
+    provider: deps.provider.id,
+    eventType: event.eventType,
+    userId,
+    connectionId: event.connectionId,
+    accountId: event.accountId,
+    occurredAt: event.occurredAt,
+  })
+  return result === "created"
+    ? { status: "recorded", userId }
+    : { status: "duplicate" }
+}
+
+/** Events older than this are only noise: long past any retry. */
+export const EVENT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000
+
+export async function pruneOldEvents(
+  userId: string,
+  deps: BrokerageDeps,
+  now: Date,
+): Promise<void> {
+  await deps.repository.deleteEventsBefore(
+    userId,
+    deps.provider.id,
+    new Date(now.getTime() - EVENT_RETENTION_MS),
+  )
+}
+
+/**
+ * A marker that changes whenever a new event arrives for the user. The
+ * dashboard renders with it and polls for a different one to know when to
+ * refresh. Null until the first event.
+ */
+export async function getEventsVersion(
+  userId: string,
+  deps: BrokerageDeps,
+): Promise<string | null> {
+  return deps.repository.latestEventReceivedAt(userId, deps.provider.id)
 }
 
 async function findProviderUser(

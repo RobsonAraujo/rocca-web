@@ -70,3 +70,25 @@ export function accountName(
 ): string {
   return account.name ?? `${connection.brokerageName} account`
 }
+
+/** A new connection with no accounts yet is still syncing for this long. */
+export const NEW_CONNECTION_SYNC_MS = 10 * 60 * 1000
+
+/**
+ * Whether the provider is still filling in this portfolio: an account whose
+ * positions were never synced, or a connection made minutes ago that has no
+ * accounts yet. Older connections without accounts just have none.
+ */
+export function isSyncing(portfolio: Portfolio, now: Date): boolean {
+  if (portfolio.accounts.some((account) => !account.holdingsSynced)) {
+    return true
+  }
+  return portfolio.connections.some((connection) => {
+    if (connection.disabled || !connection.createdAt) return false
+    const hasAccounts = portfolio.accounts.some(
+      (account) => account.connectionId === connection.id,
+    )
+    const age = now.getTime() - new Date(connection.createdAt).getTime()
+    return !hasAccounts && age < NEW_CONNECTION_SYNC_MS
+  })
+}

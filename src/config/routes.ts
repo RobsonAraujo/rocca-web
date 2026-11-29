@@ -14,6 +14,10 @@ export const routes = {
   connectBrokerage: "/dashboard/brokerages/connect",
   // SnapTrade's Connection Portal sends the user back here.
   brokerageCallback: "/dashboard/brokerages/callback",
+  // The dashboard polls it for new SnapTrade events.
+  brokerageStatus: "/dashboard/brokerages/status",
+  // Public: SnapTrade posts its webhooks here (signature-checked).
+  snaptradeWebhook: "/api/webhooks/snaptrade",
   privacy: "/privacy",
   terms: "/terms",
 } as const

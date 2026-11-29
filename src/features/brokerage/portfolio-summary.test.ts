@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   accountName,
   groupByConnection,
+  isSyncing,
   sortByValue,
   totalValue,
 } from "./portfolio-summary"
@@ -92,5 +93,49 @@ describe("accountName", () => {
       "Robinhood account",
     )
     expect(accountName(account(), testConnection)).toBe("Individual")
+  })
+})
+
+describe("isSyncing", () => {
+  const now = new Date("2026-11-29T10:05:00.000Z")
+  const connection = (createdAt: string | null, disabled = false) => ({
+    ...testConnection,
+    createdAt,
+    disabled,
+  })
+
+  it("waits for an account whose positions never synced", () => {
+    expect(
+      isSyncing(
+        {
+          connections: [testConnection],
+          accounts: [account({ holdingsSynced: false })],
+        },
+        now,
+      ),
+    ).toBe(true)
+  })
+
+  it("waits for a connection made minutes ago that has no accounts yet", () => {
+    expect(
+      isSyncing(
+        { connections: [connection("2026-11-29T10:00:00.000Z")], accounts: [] },
+        now,
+      ),
+    ).toBe(true)
+  })
+
+  it("doesn't wait for old, broken or settled connections", () => {
+    for (const portfolio of [
+      { connections: [connection("2026-11-01T10:00:00.000Z")], accounts: [] },
+      { connections: [connection(null)], accounts: [] },
+      {
+        connections: [connection("2026-11-29T10:00:00.000Z", true)],
+        accounts: [],
+      },
+      { connections: [testConnection], accounts: [account()] },
+    ]) {
+      expect(isSyncing(portfolio, now)).toBe(false)
+    }
   })
 })

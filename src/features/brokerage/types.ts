@@ -13,6 +13,8 @@ export type BrokerageProviderId = (typeof BROKERAGE_PROVIDERS)[number]
 /** One login at a brokerage. A connection holds one or more accounts. */
 export type BrokerageConnection = {
   id: string
+  /** When the user connected it (ISO, UTC), if the provider says. */
+  createdAt: string | null
   brokerageName: string
   logoUrl: string | null
   /** The brokerage no longer accepts the login: the user must reconnect. */
@@ -32,6 +34,8 @@ export type BrokerageAccount = {
   /** Only the last digits, e.g. "****8443". We never get the full number. */
   maskedNumber: string
   isPaper: boolean
+  /** False until the provider's first positions sync after connecting. */
+  holdingsSynced: boolean
   /** Total market value as reported by the brokerage. */
   totalValue: Money | null
 }
@@ -84,13 +88,14 @@ export const initialConnectFormState: ConnectFormState = { status: "idle" }
 /** What the dashboard's portfolio section renders. */
 export type PortfolioState =
   | { status: "unavailable" }
-  | { status: "not_connected" }
-  | { status: "ok"; portfolio: Portfolio }
+  | { status: "not_connected"; eventsVersion: string | null }
+  | { status: "ok"; portfolio: Portfolio; eventsVersion: string | null }
 
 /** The disconnect form's state. */
 export type DisconnectFormState =
   | { status: "idle" }
-  | { status: "disconnected" }
+  /** `since`: the events version before disconnecting, to wait for the next one. */
+  | { status: "disconnected"; since: string | null }
   | { status: "error"; message: string }
 
 export const initialDisconnectFormState: DisconnectFormState = {

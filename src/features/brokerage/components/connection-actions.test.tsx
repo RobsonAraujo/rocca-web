@@ -10,6 +10,7 @@ import { testConnectionId } from "../test-utils"
 
 import { ConnectionActions } from "./connection-actions"
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock("../actions", () => ({
   startBrokerageConnectionAction: vi.fn(),
   disconnectBrokerageAction: vi.fn(),
@@ -33,6 +34,7 @@ describe("ConnectionActions", () => {
   it("asks for confirmation before disconnecting", async () => {
     vi.mocked(disconnectBrokerageAction).mockResolvedValue({
       status: "disconnected",
+      since: null,
     })
     renderActions()
 
@@ -50,7 +52,7 @@ describe("ConnectionActions", () => {
     const [, sent] = vi.mocked(disconnectBrokerageAction).mock.calls[0] ?? []
     expect(sent?.get("connectionId")).toBe(testConnectionId)
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "It can take a minute to disappear",
+      "Disconnecting from SnapTrade…",
     )
   })
 

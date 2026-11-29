@@ -33,7 +33,7 @@ Read this before changing anything that touches brokerage data. The technical de
 
 **What it says.** We "will not store, resell, or redistribute Market Data". SnapTrade's definition of Market Data includes market values and securities prices. A portfolio is full of both.
 
-**What we do.** We read the portfolio live from SnapTrade every time the user opens it, and keep none of it on our servers. The only copy is in the user's own browser, for a few minutes, so moving between pages is fast.
+**What we do.** We read the portfolio live from SnapTrade every time the user opens it, and keep none of it on our servers or in a cache. From SnapTrade's webhooks we store only that something changed (an event type, ids and a time, kept 7 days), never prices or values ([ADR 0003](decisions/0003-snaptrade-webhooks.md)).
 
 ⛔ **Storing portfolio data** (snapshots, history charts, a server cache, data for a machine-learning model) is only allowed after all three of these:
 
@@ -110,7 +110,7 @@ Until then, brokerage data stays out of prompts, analytics events, logs and erro
 2. Offer a way to reconnect.
 3. Tell the user.
 
-**What we do.** The dashboard marks a broken connection "Needs reconnect" and shows a "Reconnect" button, which repairs the same connection. Webhooks and notifying the user (by email, for example) come before launch.
+**What we do.** SnapTrade's webhooks reach `/api/webhooks/snaptrade` (signature-checked). An open dashboard refreshes on its own when one arrives, marks a broken connection "Needs reconnect" and shows a "Reconnect" button, which repairs the same connection. Telling the user by email comes before launch: it needs a job queue.
 
 ### 11. No fake endorsements, no SnapTrade branding without permission ✅
 
@@ -148,7 +148,7 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 - Transaction history no more than once per account every 24 hours.
 - No more than 1 order per second per account.
 
-**What it means for us.** Each dashboard visit makes about 2 requests plus 2 per account. That's fine for a closed beta. Before opening sign-up, we ask SnapTrade for a higher limit.
+**What it means for us.** Each dashboard visit makes about 2 requests plus 2 per account. While the page waits on SnapTrade, it asks our own server, not SnapTrade, and refreshes only when a webhook arrives. That's fine for a closed beta. Before opening sign-up, we ask SnapTrade for a higher limit.
 
 ### 14. Real users need the paid plan ⏳
 
@@ -185,7 +185,9 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 - [ ] Apply for production access and set up billing in the SnapTrade dashboard.
 - [ ] Privacy Policy names SnapTrade and says what we store.
 - [ ] The consent page text is final and reviewed.
-- [ ] Webhooks detect broken connections, and users get notified.
+- [ ] Set the production webhook URL (`https://www.roccainvest.com/api/webhooks/snaptrade`) in the SnapTrade dashboard.
+- [ ] Users get an email when a connection breaks (needs a job queue).
+- [ ] A rate limit on the public webhook endpoint.
 - [ ] Monitoring and alerting, so we can meet the 24-hour incident rule.
 - [ ] A script to delete a SnapTrade user (`DELETE /snapTrade/deleteUser`), so deletion requests can be honored (rule 8). Not built yet, on purpose.
 - [ ] Open questions sent to SnapTrade, answers recorded below.
@@ -231,6 +233,7 @@ Not sent yet. Record each answer here with the date and who answered.
 3. Are proactive alerts (for example, "your portfolio is 40% in one stock") allowed for a read-only app under the pull-based rule?
 4. Can our limit of 250 requests per minute be raised, and to what?
 5. Can we see your SOC 2 Type II report? What do you commit to telling us if SnapTrade has an incident?
+6. Does a retried webhook keep its original `eventTimestamp`? (We accept events up to 24 hours old so retries aren't dropped.)
 
 ## Sources
 

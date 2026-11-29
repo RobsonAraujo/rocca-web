@@ -23,10 +23,16 @@ export const CONNECT_FIELDS = {
 } as const
 
 /**
- * Tags the cached portfolio so a mutation (disconnect) can expire it. The
- * cache is private: it lives in the user's browser only.
+ * While the dashboard waits on SnapTrade (accounts syncing, a connection
+ * being deleted), it asks our status route for new webhook events this
+ * often, for this long. It also refreshes on its own at the fallback times,
+ * in case webhooks can't reach us (e.g. locally without a tunnel).
  */
-export const PORTFOLIO_CACHE_TAG = "brokerage-portfolio"
+export const EVENT_POLL = {
+  intervalMs: 3_000,
+  timeoutMs: 120_000,
+  fallbackRefreshAtMs: [20_000, 60_000],
+} as const
 
 /** The disconnect form's field. */
 export const DISCONNECT_FIELDS = { connectionId: "connectionId" } as const

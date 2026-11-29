@@ -1,6 +1,7 @@
 "use client"
 
 import { Loader2Icon } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useActionState, useState } from "react"
 
 import {
@@ -21,6 +22,7 @@ import {
 } from "../actions"
 import { CONNECT_FIELDS, DISCONNECT_FIELDS } from "../constants"
 import { brokerageContent } from "../content"
+import { useRefreshOnEvents } from "../hooks/use-refresh-on-events"
 import { initialConnectFormState, initialDisconnectFormState } from "../types"
 
 const copy = brokerageContent.connection
@@ -47,13 +49,32 @@ export function ConnectionActions({
     initialDisconnectFormState,
   )
   const [confirming, setConfirming] = useState(false)
+  const router = useRouter()
+  const disconnected = disconnectState.status === "disconnected"
+  // SnapTrade deletes in the background: wait for its CONNECTION_DELETED.
+  const { timedOut } = useRefreshOnEvents({
+    active: disconnected,
+    since: disconnected ? disconnectState.since : null,
+  })
 
-  // SnapTrade deletes asynchronously: the connection can stay listed briefly.
-  if (disconnectState.status === "disconnected") {
+  if (disconnected) {
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {copy.disconnected}
-      </p>
+      <div
+        role="status"
+        className="flex flex-col items-start gap-2 sm:items-end"
+      >
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          {!timedOut && (
+            <Loader2Icon className="size-4 animate-spin" aria-hidden />
+          )}
+          {timedOut ? copy.disconnectSlow : copy.disconnected}
+        </p>
+        {timedOut && (
+          <Button variant="outline" size="sm" onClick={() => router.refresh()}>
+            {copy.refresh}
+          </Button>
+        )}
+      </div>
     )
   }
 

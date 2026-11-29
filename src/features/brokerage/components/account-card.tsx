@@ -85,7 +85,9 @@ export function AccountCard({
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  {copy.noPositions}
+                  {account.holdingsSynced
+                    ? copy.noPositions
+                    : copy.loadingPositions}
                 </p>
               )}
             </>

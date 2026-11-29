@@ -31,7 +31,7 @@ Use **SnapTrade with a Commercial API key**, read-only, behind a `BrokerageProvi
 
 - **Live reads, nothing stored.**
   - The portfolio is fetched from SnapTrade on each visit, inside `<Suspense>`.
-  - It is cached with `"use cache: private"`, so it lives only in the user's browser and never in the shared server cache.
+  - ~~It is cached with `"use cache: private"`, so it lives only in the user's browser and never in the shared server cache.~~ Superseded by [0003](0003-snaptrade-webhooks.md): no cache at all. In development that cache served stale data, and webhooks now say when to refresh.
 - **Two tables.** Both have RLS on, grants revoked from `anon` and `authenticated`, and are reachable only with the secret key.
   - `brokerage_credentials` holds each user's SnapTrade user id (a random UUID, not our id) and their `userSecret`.
   - `brokerage_consents` records each acceptance of SnapTrade's End User Terms. It is append-only.

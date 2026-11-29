@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { updateTag } from "next/cache"
+import { refresh } from "next/cache"
 
 import { verifySession } from "@/lib/auth/session"
 
@@ -8,7 +8,6 @@ import {
   disconnectBrokerageAction,
   startBrokerageConnectionAction,
 } from "./actions"
-import { PORTFOLIO_CACHE_TAG } from "./constants"
 import { brokerageContent as copy } from "./content"
 import { getBrokerageDeps } from "./dependencies"
 import { BrokerageProviderError } from "./providers/types"
@@ -35,7 +34,7 @@ vi.mock("next/navigation", () => ({
     throw new RedirectSignal(url)
   }),
 }))
-vi.mock("next/cache", () => ({ updateTag: vi.fn() }))
+vi.mock("next/cache", () => ({ refresh: vi.fn() }))
 vi.mock("@/lib/auth/session", () => ({ verifySession: vi.fn() }))
 vi.mock("./dependencies", () => ({ getBrokerageDeps: vi.fn() }))
 
@@ -207,17 +206,31 @@ describe("disconnectBrokerageAction", () => {
     })
   })
 
-  it("removes the user's connection and expires the cached portfolio", async () => {
+  it("removes the user's connection, refreshes the page and says what to wait for", async () => {
     const deps = await connectedDeps()
+    await deps.repository.insertEvent({
+      webhookId: "earlier",
+      provider: "snaptrade",
+      eventType: "ACCOUNT_HOLDINGS_UPDATED",
+      userId: testUserId,
+      connectionId: testConnectionId,
+      accountId: null,
+      occurredAt: "2026-11-29T09:00:00.000Z",
+    })
+    const before = await deps.repository.latestEventReceivedAt(
+      testUserId,
+      "snaptrade",
+    )
 
     await expect(disconnect(testConnectionId)).resolves.toEqual({
       status: "disconnected",
+      since: before,
     })
     expect(deps.provider.removeConnection).toHaveBeenCalledWith(
       expect.anything(),
       testConnectionId,
     )
-    expect(updateTag).toHaveBeenCalledWith(PORTFOLIO_CACHE_TAG)
+    expect(refresh).toHaveBeenCalled()
   })
 
   it("refuses to remove a connection that isn't the user's", async () => {
@@ -227,7 +240,7 @@ describe("disconnectBrokerageAction", () => {
       disconnect("7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2918"),
     ).resolves.toEqual({ status: "error", message: copy.errors.notFound })
     expect(deps.provider.removeConnection).not.toHaveBeenCalled()
-    expect(updateTag).not.toHaveBeenCalled()
+    expect(refresh).not.toHaveBeenCalled()
   })
 
   it("hides provider failures behind a generic message", async () => {
@@ -244,6 +257,6 @@ describe("disconnectBrokerageAction", () => {
       status: "error",
       message: copy.errors.generic,
     })
-    expect(updateTag).not.toHaveBeenCalled()
+    expect(refresh).not.toHaveBeenCalled()
   })
 })
