@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useActionState } from "react"
 
+import { FormMessage, SubmitButton } from "@/components/product/form-feedback"
 import { FieldSeparator } from "@/components/ui/field"
 import { routes } from "@/config/routes"
 import { EMAIL_MAX_LENGTH } from "@/lib/validation/email"
@@ -20,7 +21,7 @@ import {
 import { initialAuthFormState } from "../types"
 
 import { CaptchaField } from "./captcha-field"
-import { AuthField, FormMessage, SubmitButton } from "./form-parts"
+import { AuthField } from "./form-parts"
 import { GoogleButton } from "./google-button"
 
 const consentLinkClass =

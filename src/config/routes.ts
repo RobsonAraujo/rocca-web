@@ -11,6 +11,9 @@ export const routes = {
   authCallback: "/auth/callback",
   authConfirm: "/auth/confirm",
   dashboard: "/dashboard",
+  connectBrokerage: "/dashboard/brokerages/connect",
+  // SnapTrade's Connection Portal sends the user back here.
+  brokerageCallback: "/dashboard/brokerages/callback",
   privacy: "/privacy",
   terms: "/terms",
 } as const

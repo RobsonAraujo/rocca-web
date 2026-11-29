@@ -2,6 +2,8 @@
 
 import { useActionState } from "react"
 
+import { FormMessage, SubmitButton } from "@/components/product/form-feedback"
+
 import { resetPasswordAction } from "../actions"
 import { AUTH_FIELDS } from "../constants"
 import { authContent as copy } from "../content"
@@ -9,7 +11,7 @@ import { getFieldError, getFormError } from "../form-state"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "../schema"
 import { initialAuthFormState } from "../types"
 
-import { AuthField, FormMessage, SubmitButton } from "./form-parts"
+import { AuthField } from "./form-parts"
 
 export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(

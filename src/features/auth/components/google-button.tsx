@@ -4,6 +4,7 @@ import { Loader2Icon } from "lucide-react"
 import Image from "next/image"
 import { useActionState } from "react"
 
+import { FormMessage } from "@/components/product/form-feedback"
 import { Button } from "@/components/ui/button"
 
 import { googleSignInAction } from "../actions"
@@ -11,8 +12,6 @@ import { AUTH_FIELDS } from "../constants"
 import { authContent as copy } from "../content"
 import { getFormError } from "../form-state"
 import { initialAuthFormState } from "../types"
-
-import { FormMessage } from "./form-parts"
 
 /** Starts "Sign in with Google". The server builds the URL and redirects. */
 export function GoogleButton({ next }: { next: string }) {

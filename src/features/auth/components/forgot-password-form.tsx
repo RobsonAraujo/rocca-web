@@ -2,6 +2,7 @@
 
 import { useActionState } from "react"
 
+import { FormMessage, SubmitButton } from "@/components/product/form-feedback"
 import { EMAIL_MAX_LENGTH } from "@/lib/validation/email"
 
 import { forgotPasswordAction } from "../actions"
@@ -12,7 +13,7 @@ import { useAuthSearchParams } from "../hooks/use-auth-search-params"
 import { initialAuthFormState } from "../types"
 
 import { CaptchaField } from "./captcha-field"
-import { AuthField, FormMessage, SubmitButton } from "./form-parts"
+import { AuthField } from "./form-parts"
 
 export function ForgotPasswordForm({
   captchaSiteKey,

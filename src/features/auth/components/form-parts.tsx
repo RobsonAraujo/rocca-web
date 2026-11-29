@@ -1,10 +1,7 @@
 "use client"
 
-import { CircleAlertIcon, CircleCheckIcon, Loader2Icon } from "lucide-react"
 import { useId } from "react"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -12,7 +9,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
 
 type AuthFieldProps = {
   name: string
@@ -73,54 +69,5 @@ export function AuthField({
       )}
       <FieldError id={errorId}>{error}</FieldError>
     </Field>
-  )
-}
-
-/** A message about the whole form: an error, or a success notice. */
-export function FormMessage({
-  tone,
-  children,
-}: {
-  tone: "error" | "success"
-  children?: React.ReactNode
-}) {
-  if (!children) return null
-  const isError = tone === "error"
-  return (
-    <Alert
-      variant={isError ? "destructive" : "default"}
-      // Errors interrupt; a success notice is announced politely.
-      role={isError ? "alert" : "status"}
-    >
-      {isError ? (
-        <CircleAlertIcon aria-hidden />
-      ) : (
-        <CircleCheckIcon aria-hidden />
-      )}
-      <AlertDescription className={cn(!isError && "text-foreground")}>
-        {children}
-      </AlertDescription>
-    </Alert>
-  )
-}
-
-export function SubmitButton({
-  pending,
-  label,
-  pendingLabel,
-}: {
-  pending: boolean
-  label: string
-  pendingLabel: string
-}) {
-  return (
-    <Button
-      type="submit"
-      disabled={pending}
-      className="h-11 w-full rounded-xl text-sm"
-    >
-      {pending && <Loader2Icon className="animate-spin" aria-hidden />}
-      {pending ? pendingLabel : label}
-    </Button>
   )
 }
