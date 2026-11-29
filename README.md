@@ -269,7 +269,7 @@ pnpm dev
 - As portas ficam na faixa **5442x** (API `54421`, banco `54422`, Studio `54423`), para rodar ao lado de outros projetos Supabase locais, que usam 5432x.
 - `.env.local` usa `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54421`, a `SECRET_KEY` local em `SUPABASE_SECRET_KEY` e a `PUBLISHABLE_KEY` local em `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. São as chaves demo fixas do CLI, sem valor fora da sua máquina.
 - Os testes de integração **recusam rodar** se `NEXT_PUBLIC_SUPABASE_URL` não for `127.0.0.1`/`localhost`, e apagam as linhas que criaram.
-- `supabase/seed.sql` fica vazio de propósito: nada de dados reais de inscritos.
+- `supabase/seed.sql` cria só dados fictícios, nunca dados reais. Hoje é uma conta já confirmada, **`dev@rocca.local` / `password123`**, que volta a cada `pnpm db:reset`, então ninguém precisa se cadastrar de novo. O seed não roda em produção: o `pnpm db:migrate:prod` faz `db push` sem `--include-seed`.
 
 Aplicar migrations no banco local:
 
@@ -304,6 +304,8 @@ Como funciona:
 - **Trocar a senha sem a atual** só vale numa sessão aberta pelo link do e-mail nos últimos 15 minutos.
 
 Testar local (com `pnpm db:start` e `pnpm dev` rodando):
+
+Para só entrar no app, use a conta do seed (`dev@rocca.local` / `password123`) em `/sign-in`. Para testar o cadastro e os emails:
 
 1. Abra http://localhost:3000/sign-up e crie uma conta.
 2. Abra o Mailpit em http://127.0.0.1:54424 e clique em "Confirm my email". Você cai no `/dashboard` com o seu nome.
@@ -407,6 +409,8 @@ Testar local (com `pnpm db:start` e `pnpm dev` rodando):
 2. No `.env.local`, preencha `SNAPTRADE_CLIENT_ID`, `SNAPTRADE_CONSUMER_KEY` e `BROKERAGE_CREDENTIALS_KEY` (gere com `openssl rand -base64 32`; essa chave é nossa, não vem do SnapTrade). Reinicie o `pnpm dev`.
 3. Entre no app, clique em **Connect a brokerage**, aceite os termos e escolha **SANDBOX** no portal. Na volta, a dashboard mostra as contas.
 4. Para ver as tabelas: `pnpm db:open studio`.
+
+O `pnpm db:reset` apaga a credencial do SnapTrade aqui, mas o usuário continua existindo lá. Cada reset deixa um usuário órfão, que pode continuar ocupando uma das 5 conexões reais da chave de teste. Se bater no limite, apague as conexões antigas no dashboard do SnapTrade.
 
 Webhooks local (**opcional**):
 

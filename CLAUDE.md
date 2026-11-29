@@ -218,7 +218,7 @@ Breaking SnapTrade's terms can switch off connections for every user. Read [docs
 - **Every new table:** RLS on and `revoke all ... from anon, authenticated` (the pattern from `0002_harden_waitlist.sql`).
 - Queries through supabase-js (`.eq()` and `.insert()` are already parameterized). Never interpolate user input into filter strings (`.or()`, `.filter()`) or build dynamic SQL by concatenation inside a Postgres function.
 - supabase-js has no transactions: a write across several tables becomes a Postgres function (created in the migration) called with `.rpc()`.
-- `supabase/seed.sql` stays empty: no real data.
+- `supabase/seed.sql` holds fake local data only: today, the confirmed dev account `dev@rocca.local`. Never real data. It doesn't run in production (`db push` without `--include-seed`).
 
 ## Ask before
 
