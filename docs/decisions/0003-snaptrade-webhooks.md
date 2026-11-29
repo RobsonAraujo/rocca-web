@@ -34,7 +34,7 @@ SnapTrade's launch checklist also asks us to detect broken connections through w
 
 - **No portfolio cache.** The portfolio is read live on every render, inside `<Suspense>`. The events version is read first, so an event that lands while the portfolio loads triggers one more refresh instead of being missed.
 - **No queue yet.** The handler only inserts a row, which is fast. Telling a user by email that a connection broke is slow work that needs retries, so it waits for the job queue (a CLAUDE.md target). For now, the dashboard shows "Needs reconnect".
-- **Local development.** SnapTrade needs a public URL: run a Cloudflare Tunnel (`cloudflared tunnel --url http://localhost:3000`) and set `<tunnel>/api/webhooks/snaptrade` in the SnapTrade dashboard's webhook tab.
+- **Local development: webhooks are optional.** Without them the page relies on its timed refreshes. To receive real ones, SnapTrade needs a public URL: run a Cloudflare Tunnel (`cloudflared tunnel --url http://localhost:3000`) and set `<tunnel>/api/webhooks/snaptrade` in the SnapTrade dashboard's webhook tab, for the test key. Never point the production key's webhook at a tunnel.
 
 ## Rejected alternatives
 

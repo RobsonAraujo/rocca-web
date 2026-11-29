@@ -408,12 +408,19 @@ Testar local (com `pnpm db:start` e `pnpm dev` rodando):
 3. Entre no app, clique em **Connect a brokerage**, aceite os termos e escolha **SANDBOX** no portal. Na volta, a dashboard mostra as contas.
 4. Para ver as tabelas: `pnpm db:open studio`.
 
-Webhooks local (para a tela se atualizar sozinha depois de conectar ou desconectar):
+Webhooks local (**opcional**):
+
+- **No dia a dia, não precisa.** Sem webhook, conectar, desconectar e ver o portfólio funcionam igual. A diferença é que, depois do portal ou de um disconnect, a tela só se atualiza nas tentativas automáticas (20s e 60s) ou no botão "Refresh", que aparece aos 2 minutos.
+- **Quando vale a pena:**
+  - ao mexer no código do webhook (rota, assinatura, tipos de evento): os testes usam payloads no formato da doc, e só um webhook real prova que a assinatura bate. Faça isso pelo menos uma vez antes de produção;
+  - para ver o fluxo completo, com a tela se atualizando sozinha.
+- **Cuidado depois que produção estiver no ar:** se o dashboard do SnapTrade tiver uma URL de webhook só para as duas chaves (teste e produção), não troque essa URL pelo túnel, porque produção para de receber eventos. Nesse caso, teste com webhook real usando uma conta ou chave separada no SnapTrade.
+
+Para ligar:
 
 1. Instale o túnel: `brew install cloudflared`.
 2. Com o `pnpm dev` rodando, abra outro terminal: `cloudflared tunnel --url http://localhost:3000`. Ele mostra uma URL `https://….trycloudflare.com`.
-3. No dashboard do SnapTrade, aba **Webhooks**, cadastre `https://….trycloudflare.com/api/webhooks/snaptrade`. A URL muda a cada vez que o túnel reinicia: atualize lá quando isso acontecer.
-4. Sem o túnel, tudo funciona, mas a tela só se atualiza nas tentativas automáticas (20s e 60s) ou no botão "Refresh".
+3. No dashboard do SnapTrade, com a chave de **teste**, aba **Webhooks**, cadastre `https://….trycloudflare.com/api/webhooks/snaptrade`. A URL muda a cada vez que o túnel reinicia: atualize lá quando isso acontecer.
 
 Webhooks em produção (uma vez, antes de abrir as conexões):
 
