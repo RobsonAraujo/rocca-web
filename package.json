@@ -20,6 +20,7 @@
     "db:reset": "supabase db reset",
     "db:migrate": "supabase migration up --local",
     "db:status": "supabase status",
+    "db:open": "node scripts/open-local.mjs",
     "db:migrate:prod": "bash scripts/migrate-prod.sh",
     "prepare": "husky"
   },

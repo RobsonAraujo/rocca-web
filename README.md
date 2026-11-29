@@ -23,24 +23,25 @@ pnpm dev                     # http://localhost:3000
 
 ## Scripts
 
-| Script                  | O que faz                                        |
-| ----------------------- | ------------------------------------------------ |
-| `pnpm dev`              | Servidor de desenvolvimento                      |
-| `pnpm build`            | Build de produção                                |
-| `pnpm start`            | Sobe o build de produção                         |
-| `pnpm lint`             | ESLint (`lint:fix` corrige)                      |
-| `pnpm format`           | Prettier em tudo (`format:check` só verifica)    |
-| `pnpm typecheck`        | Gera os tipos de rota do Next e roda `tsc`       |
-| `pnpm test`             | Vitest em modo watch                             |
-| `pnpm test:run`         | Vitest uma vez (CI)                              |
-| `pnpm test:coverage`    | Testes com relatório de cobertura em `coverage/` |
-| `pnpm test:integration` | Testes de integração contra o Supabase **local** |
-| `pnpm db:start`         | Sobe o Supabase local (Docker)                   |
-| `pnpm db:stop`          | Para o Supabase local                            |
-| `pnpm db:migrate`       | Aplica as migrations pendentes no banco local    |
-| `pnpm db:reset`         | Recria o banco local: migrations + `seed.sql`    |
-| `pnpm db:status`        | URLs e chaves do Supabase local                  |
-| `pnpm db:migrate:prod`  | Aplica as migrations em **prod** (só por você)   |
+| Script                  | O que faz                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm dev`              | Servidor de desenvolvimento                                                                   |
+| `pnpm build`            | Build de produção                                                                             |
+| `pnpm start`            | Sobe o build de produção                                                                      |
+| `pnpm lint`             | ESLint (`lint:fix` corrige)                                                                   |
+| `pnpm format`           | Prettier em tudo (`format:check` só verifica)                                                 |
+| `pnpm typecheck`        | Gera os tipos de rota do Next e roda `tsc`                                                    |
+| `pnpm test`             | Vitest em modo watch                                                                          |
+| `pnpm test:run`         | Vitest uma vez (CI)                                                                           |
+| `pnpm test:coverage`    | Testes com relatório de cobertura em `coverage/`                                              |
+| `pnpm test:integration` | Testes de integração contra o Supabase **local**                                              |
+| `pnpm db:start`         | Sobe o Supabase local (Docker)                                                                |
+| `pnpm db:stop`          | Para o Supabase local                                                                         |
+| `pnpm db:migrate`       | Aplica as migrations pendentes no banco local                                                 |
+| `pnpm db:reset`         | Recria o banco local: migrations + `seed.sql`                                                 |
+| `pnpm db:status`        | URLs e chaves do Supabase local                                                               |
+| `pnpm db:open`          | Abre o Studio e o Mailpit locais no navegador (`db:open studio` ou `db:open mail` abre só um) |
+| `pnpm db:migrate:prod`  | Aplica as migrations em **prod** (só por você)                                                |
 
 No pre-commit, o Husky roda o `lint-staged`, que aplica `eslint --fix` e `prettier --write` nos arquivos staged.
 
