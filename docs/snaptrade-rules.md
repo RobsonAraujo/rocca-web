@@ -94,7 +94,7 @@ Until then, brokerage data stays out of prompts, analytics events, logs and erro
 
 **What we do.** We store almost nothing (rule 2), and the [deletion runbook](#data-deletion-request) below covers the rest.
 
-**Gap:** neither SnapTrade's dashboard nor their official command-line tool can delete a SnapTrade user. It takes a signed API call, so we need a small script for it. That decision is pending.
+**Gap, to do before launch:** neither SnapTrade's dashboard nor their official command-line tool can delete a SnapTrade user. It takes a signed API call (`DELETE /snapTrade/deleteUser`, which needs only the user's `provider_user_id`, not their secret). We decided not to build that now. Before launch we need a small script, run by the repo owner, that makes this call with our production keys. Until it exists, step 2 of the [deletion runbook](#data-deletion-request) can't be done.
 
 ### 9. Users can see and remove their connections 🛠️
 
@@ -187,7 +187,7 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 - [ ] The consent page text is final and reviewed.
 - [ ] Webhooks detect broken connections, and users get notified.
 - [ ] Monitoring and alerting, so we can meet the 24-hour incident rule.
-- [ ] A way to delete a SnapTrade user (rule 8).
+- [ ] A script to delete a SnapTrade user (`DELETE /snapTrade/deleteUser`), so deletion requests can be honored (rule 8). Not built yet, on purpose.
 - [ ] Open questions sent to SnapTrade, answers recorded below.
 - [ ] A higher API limit, if needed.
 - [ ] A per-user limit on starting connections (each connected user costs money).
@@ -216,7 +216,7 @@ Start the clock the moment anyone suspects a breach. Don't wait until it's confi
 When a user, or SnapTrade, asks us to delete a user's brokerage data:
 
 1. The repo owner finds the user's `provider_user_id` in the `brokerage_credentials` table (production).
-2. Delete that user at SnapTrade. This removes their connections, accounts and holdings there. **Today this needs a signed API call; see the gap in rule 8.**
+2. Delete that user at SnapTrade. This removes their connections, accounts and holdings there. **The script for this doesn't exist yet (see the gap in rule 8). Until it does, we can't complete a deletion request.**
 3. Delete the user's row in `brokerage_credentials`.
 4. Reply to whoever asked, confirming the deletion.
 
