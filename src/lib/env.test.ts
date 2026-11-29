@@ -70,6 +70,57 @@ describe("getServerEnv", () => {
     ).toThrow(/holds a publishable key/)
   })
 
+  describe("brokerage connections", () => {
+    const supabase = {
+      NEXT_PUBLIC_SUPABASE_URL: "https://abc.supabase.co",
+      SUPABASE_SECRET_KEY: "sb_secret_abc",
+    }
+    const brokerage = {
+      SNAPTRADE_CLIENT_ID: "ROCCA-TEST",
+      SNAPTRADE_CONSUMER_KEY: "consumer-key",
+      BROKERAGE_CREDENTIALS_KEY: Buffer.alloc(32, 7).toString("base64"),
+    }
+
+    it("reads the SnapTrade keys and the encryption key together", () => {
+      expect(getServerEnv({ ...supabase, ...brokerage })).toEqual({
+        ...supabase,
+        ...brokerage,
+      })
+    })
+
+    it("fails when only some of them are set", () => {
+      expect(() =>
+        getServerEnv({
+          ...supabase,
+          SNAPTRADE_CLIENT_ID: brokerage.SNAPTRADE_CLIENT_ID,
+          SNAPTRADE_CONSUMER_KEY: brokerage.SNAPTRADE_CONSUMER_KEY,
+        }),
+      ).toThrow(/together, or none/)
+    })
+
+    it("fails without the Supabase secret key to store credentials", () => {
+      expect(() => getServerEnv(brokerage)).toThrow(
+        /need NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY/,
+      )
+    })
+
+    it("fails when the encryption key isn't 32 bytes of base64", () => {
+      for (const key of [
+        Buffer.alloc(16).toString("base64"),
+        "not base64!",
+        "a-passphrase-someone-typed-by-hand",
+      ]) {
+        expect(() =>
+          getServerEnv({
+            ...supabase,
+            ...brokerage,
+            BROKERAGE_CREDENTIALS_KEY: key,
+          }),
+        ).toThrow(/must be 32 random bytes/)
+      }
+    })
+  })
+
   it("fails on an invalid Supabase URL", () => {
     expect(() =>
       getServerEnv({

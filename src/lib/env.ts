@@ -23,6 +23,17 @@ const serverEnvSchema = z
     // neither, the news card shows simulated headlines.
     MASSIVE_API_KEY: optional(z.string()),
     FINNHUB_API_KEY: optional(z.string()),
+    // SnapTrade (brokerage connections), Commercial API key. The client id
+    // identifies us; the consumer key signs every request. Server only.
+    SNAPTRADE_CLIENT_ID: optional(z.string()),
+    SNAPTRADE_CONSUMER_KEY: optional(z.string()),
+    // Encrypts each user's SnapTrade userSecret at rest (AES-256-GCM).
+    BROKERAGE_CREDENTIALS_KEY: optional(
+      z.string().refine(isBase64Key, {
+        error:
+          "BROKERAGE_CREDENTIALS_KEY must be 32 random bytes, base64-encoded (`openssl rand -base64 32`).",
+      }),
+    ),
   })
   .refine(
     (env) =>
@@ -47,6 +58,45 @@ const serverEnvSchema = z
         "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a secret key (sb_secret_...). Use the project's publishable key (sb_publishable_...).",
     },
   )
+  .refine(
+    (env) => {
+      const set = brokerageKeys(env).filter(Boolean).length
+      return set === 0 || set === 3
+    },
+    {
+      error:
+        "Set SNAPTRADE_CLIENT_ID, SNAPTRADE_CONSUMER_KEY and BROKERAGE_CREDENTIALS_KEY together, or none (brokerage connections off).",
+    },
+  )
+  .refine(
+    (env) =>
+      !brokerageKeys(env).some(Boolean) ||
+      Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.SUPABASE_SECRET_KEY),
+    {
+      // The credentials table is reachable only with the secret key.
+      error:
+        "Brokerage connections need NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY.",
+    },
+  )
+
+function brokerageKeys(env: {
+  SNAPTRADE_CLIENT_ID?: string
+  SNAPTRADE_CONSUMER_KEY?: string
+  BROKERAGE_CREDENTIALS_KEY?: string
+}) {
+  return [
+    env.SNAPTRADE_CLIENT_ID,
+    env.SNAPTRADE_CONSUMER_KEY,
+    env.BROKERAGE_CREDENTIALS_KEY,
+  ]
+}
+
+function isBase64Key(value: string) {
+  return (
+    /^[A-Za-z0-9+/]+={0,2}$/.test(value) &&
+    Buffer.from(value, "base64").length === 32
+  )
+}
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>
 

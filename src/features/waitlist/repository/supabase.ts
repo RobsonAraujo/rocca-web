@@ -1,6 +1,8 @@
 import "server-only"
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import type { SupabaseClient } from "@supabase/supabase-js"
+
+import { createSupabaseAdminClient } from "@/lib/supabase/admin"
 
 import type { InsertResult, WaitlistEntry, WaitlistRepository } from "./types"
 
@@ -37,8 +39,7 @@ export function createSupabaseWaitlistRepository(
   url: string,
   secretKey: string,
 ): SupabaseWaitlistRepository {
-  const client = createClient(url, secretKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
-  return new SupabaseWaitlistRepository(client)
+  return new SupabaseWaitlistRepository(
+    createSupabaseAdminClient(url, secretKey),
+  )
 }
