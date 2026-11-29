@@ -463,6 +463,8 @@ O pacote `server-only` é trocado por um stub no Vitest (veja o `vitest.config.m
 
 - O texto legal do footer ("not a registered investment adviser" e o disclaimer) é **placeholder**. Revise com um advogado antes do lançamento.
 - O preview do produto é simulado e está marcado como "Simulated".
+- **MFA (step-up) obrigatório antes de trading.** A conexão com corretoras é só leitura e sai sem MFA de propósito. Qualquer ação que mexa em dinheiro, envie ordem ou peça permissão `trade` exige MFA verificado no servidor (`aal2`). Ver [ADR 0002](docs/decisions/0002-brokerage-connections-with-snaptrade.md).
+- **Regras do SnapTrade:** antes de guardar dados de corretora, mandá-los para uma IA ou fazer trading, leia [docs/snaptrade-rules.md](docs/snaptrade-rules.md). Lá também estão o checklist de lançamento e os runbooks de incidente e de exclusão de dados.
 - Próximos passos:
   - Supabase real
   - Rate limit (Upstash) e Cloudflare Turnstile

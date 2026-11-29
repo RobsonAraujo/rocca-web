@@ -1,0 +1,246 @@
+# SnapTrade: the rules we must follow
+
+Last reviewed: November 28, 2026.
+
+This is our plain-language reading of SnapTrade's [Developer Terms of Use](https://snaptrade.com/developer-terms-of-use) (updated May 22, 2026), [End User Terms](https://snaptrade.com/terms-and-conditions) (January 8, 2025), [Compliance Policy](https://snaptrade.com/compliance-policy) (September 19, 2024) and [API docs](https://docs.snaptrade.com). It is not legal advice. When a rule is unclear, we ask SnapTrade in writing and record the answer in [Open questions](#open-questions-for-snaptrade).
+
+Read this before changing anything that touches brokerage data. The technical decision is in [ADR 0002](decisions/0002-brokerage-connections-with-snaptrade.md).
+
+## In short
+
+- **What SnapTrade does for us.** It connects our users' brokerage accounts to Rocca. The user signs in to their brokerage inside SnapTrade's Connection Portal, so we never see their brokerage username or password. We get read-only access to their accounts, balances and positions.
+- **How we use it.** We have a Commercial API key. Each Rocca user gets a SnapTrade user, and we keep that user's secret on our server, encrypted.
+- **Why the rules matter.** SnapTrade monitors apps after launch, can ask for documentation and "reserves the right to shut off access to the API for non-compliance". They can also suspend access at any time, for any reason, with no service-level agreement. Breaking a rule can switch off brokerage connections for every Rocca user at once.
+
+## Status legend
+
+| Mark | Meaning                                                 |
+| ---- | ------------------------------------------------------- |
+| ✅   | We follow it today                                      |
+| 🛠️   | Being built in the first version (v1)                   |
+| ⏳   | Needed before launch                                    |
+| ⛔   | Not allowed yet. The rule says what has to happen first |
+
+## The rules
+
+### 1. Users accept SnapTrade's terms before they connect 🛠️
+
+**What it says.** We have to tell users that their connection goes through a third-party service, and get their agreement to SnapTrade's End User Terms. The agreement must use a checkbox that starts **unchecked**, followed by a **separate** "Agree and Continue" button. We must keep evidence of every acceptance.
+
+**What we do.** A consent page comes before the Connection Portal. Our server refuses to start a connection unless it has a stored acceptance of the current version of the terms. Each acceptance (who, which version, when) is saved in the `brokerage_consents` table, which the app can add to but never edit or delete.
+
+### 2. We don't store market data ✅
+
+**What it says.** We "will not store, resell, or redistribute Market Data". SnapTrade's definition of Market Data includes market values and securities prices. A portfolio is full of both.
+
+**What we do.** We read the portfolio live from SnapTrade every time the user opens it, and keep none of it on our servers. The only copy is in the user's own browser, for a few minutes, so moving between pages is fast.
+
+⛔ **Storing portfolio data** (snapshots, history charts, a server cache, data for a machine-learning model) is only allowed after all three of these:
+
+1. SnapTrade authorizes it in writing.
+2. Our Privacy Policy is updated. Today it promises we don't keep a copy of brokerage data.
+3. Users agree to it.
+
+### 3. We don't share data with third parties, AI providers included ⛔
+
+**What it says.** We may not "mine, re-sell, or re-package" users' data for third parties without written consent from **both** the user **and** SnapTrade. We may only collect data on the user's behalf.
+
+**What it means for us.** Before any brokerage data goes to an outside company, we need SnapTrade's written OK and the user's consent. That includes:
+
+- an LLM provider (for example, Rocca's AI reading a user's portfolio);
+- analytics tools;
+- error-tracking tools;
+- anyone else.
+
+Until then, brokerage data stays out of prompts, analytics events, logs and error reports.
+
+### 4. We never sell data ✅
+
+**What it says.** We may not "sell, license, or purchase any data obtained from SnapTrade".
+
+### 5. Analysis only when the user asks ✅ ⛔
+
+**What it says.** In a read-only app like ours, trade suggestions and portfolio analysis must be "pull-based": they happen because the user asked for them.
+
+**What we do.** Nothing in Rocca analyzes a portfolio on its own.
+
+⛔ **Proactive AI alerts or unprompted suggestions** about a user's portfolio need two things first:
+
+1. SnapTrade confirms in writing that they're compatible with this rule.
+2. Rocca is a registered investment adviser, if the suggestions are personalized.
+
+### 6. Data and keys are kept secure 🛠️
+
+**What it says.** API keys and users' data must be "securely stored and encrypted in transit and at rest", following secure-coding practices.
+
+**What we do.**
+
+- Our SnapTrade key and every user's secret stay on the server. They never go to the browser.
+- User secrets are encrypted (AES-256-GCM) before they reach the database.
+- All traffic uses HTTPS.
+- We never log request URLs, because SnapTrade puts the user's secret in the URL. Logs keep only the HTTP status, the error code and SnapTrade's request ID.
+
+### 7. Security incidents are reported within 24 hours ⏳
+
+**What it says.** We must tell SnapTrade "within 24 hours of any breach" of our systems. They may switch off our API access until it's fixed.
+
+**What we do.** The [incident runbook](#security-incident-24-hour-clock) below.
+
+**Gap:** we have no monitoring or alerting yet, so we might not notice an incident quickly. This has to be fixed before launch.
+
+### 8. A user's data is deleted when they or SnapTrade ask ⏳
+
+**What it says.** We must "delete all End User data passed through the SnapTrade API upon request from the applicable End User or SnapTrade".
+
+**What we do.** We store almost nothing (rule 2), and the [deletion runbook](#data-deletion-request) below covers the rest.
+
+**Gap:** neither SnapTrade's dashboard nor their official command-line tool can delete a SnapTrade user. It takes a signed API call, so we need a small script for it. That decision is pending.
+
+### 9. Users can see and remove their connections 🛠️
+
+**What it says.** SnapTrade's launch checklist requires that users can view and delete their own connections.
+
+**What we do.** The dashboard lists each connected brokerage with a "Disconnect" button. Disconnecting deletes that connection's accounts and holdings at SnapTrade too.
+
+### 10. Broken connections are handled 🛠️ ⏳
+
+**What it says.** Connections break, for example when the user changes their brokerage password or the brokerage's access expires. The launch checklist asks for three things:
+
+1. Detect broken connections through SnapTrade's notifications (webhooks).
+2. Offer a way to reconnect.
+3. Tell the user.
+
+**What we do.** In v1, the dashboard shows a "Reconnect" button on any broken connection. Webhooks and user notifications come before launch.
+
+### 11. No fake endorsements, no SnapTrade branding without permission ✅
+
+**What it says.** We can't suggest that a brokerage endorses Rocca unless there's a real agreement. We can't use SnapTrade's trademarks without their written permission.
+
+**What it means for us.** Naming SnapTrade to explain who handles the connection is expected (rule 1). Using their logo, or implying a partnership, is not.
+
+### 12. Trading ⛔
+
+**What it says (Compliance Policy):**
+
+- The user must consent to **each** order.
+- Automatic orders are only acceptable if they are "rules-based and non-stochastic" and the user agreed to them.
+- Broad authority to trade for the user is not acceptable unless we're registered with regulators.
+- Fully managed accounts are only for a registered investment adviser or a discretionary portfolio manager.
+
+**Our reading.** An order picked by an AI model on its own counts as "stochastic", meaning not decided by fixed rules. So the AI may propose orders, but the user approves every one.
+
+⛔ **Trading is not allowed until we have all of these:**
+
+1. Registration as an investment adviser (RIA).
+2. Step-up two-factor authentication (MFA) before any order. The read-only v1 ships without it, on purpose.
+3. SnapTrade's Real-time plan.
+4. Connections with trading permission. Users reconnect to grant it.
+5. Per-order confirmation, an idempotency key, an audit log and tests for the denied cases (see `CLAUDE.md`).
+
+Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robinhood, Fidelity and Vanguard are read-only.
+
+### 13. Usage limits ✅ ⏳
+
+**What it says.**
+
+- At most 250 API requests per minute, across **all** our users combined.
+- Background refreshes no more than 4 times per user per day.
+- Transaction history no more than once per account every 24 hours.
+- No more than 1 order per second per account.
+
+**What it means for us.** Each dashboard visit makes about 2 requests plus 2 per account. That's fine for a closed beta. Before opening sign-up, we ask SnapTrade for a higher limit.
+
+### 14. Real users need the paid plan ⏳
+
+**What it says.** The free plan is for testing and personal use only. Commercial use needs the paid plan: $100 a month plus $1 per connected user per month (daily data) or $2 (real-time data).
+
+**What it means for us.**
+
+- The free test key is fine while we build.
+- Before real users connect, we apply for production access and set up billing.
+- Fidelity and Schwab need extra approval from the brokerage, requested automatically at that point.
+
+## What we can do today
+
+- Let users connect brokerages read-only, through SnapTrade's portal, after they accept SnapTrade's terms.
+- Show accounts, balances and positions, read live, with the time SnapTrade last updated them.
+- Show masked account numbers. SnapTrade only ever gives us the last four digits.
+- Let users reconnect a broken connection and disconnect any connection.
+- Build and test for free with the test key: a simulated "SANDBOX" brokerage plus up to 5 real connections.
+
+## What we can't do yet, and what unlocks it
+
+| We want to                                             | Unlocked by                                                                    |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Portfolio history charts, or any stored portfolio data | SnapTrade's written authorization, an updated Privacy Policy, user consent     |
+| Train or tune a model on users' portfolios             | Same as above, plus anonymization                                              |
+| Send portfolio data to an AI provider                  | SnapTrade's written OK and user consent. Send only the fields needed           |
+| Proactive alerts or suggestions                        | SnapTrade's written confirmation, and RIA registration for personalized advice |
+| Place orders                                           | RIA registration, MFA, Real-time plan, trading connections, per-order consent  |
+| Let real users connect                                 | Production access, paid plan, the items in [Before launch](#before-launch)     |
+| Open sign-up to everyone                               | A higher rate limit, webhooks, monitoring                                      |
+
+## Before launch
+
+- [ ] Apply for production access and set up billing in the SnapTrade dashboard.
+- [ ] Privacy Policy names SnapTrade and says what we store.
+- [ ] The consent page text is final and reviewed.
+- [ ] Webhooks detect broken connections, and users get notified.
+- [ ] Monitoring and alerting, so we can meet the 24-hour incident rule.
+- [ ] A way to delete a SnapTrade user (rule 8).
+- [ ] Open questions sent to SnapTrade, answers recorded below.
+- [ ] A higher API limit, if needed.
+- [ ] A per-user limit on starting connections (each connected user costs money).
+- [ ] Lawyer review: GLBA (the FTC Safeguards Rule) and whether Brazil's LGPD applies.
+
+## Runbooks
+
+### Security incident (24-hour clock)
+
+Start the clock the moment anyone suspects a breach. Don't wait until it's confirmed.
+
+1. **Contain.**
+   - Rotate our SnapTrade key in the SnapTrade dashboard. This stops every call to SnapTrade, ours and an attacker's.
+   - If the database may be exposed, rotate the Supabase secret key too.
+2. **Tell SnapTrade** at support@snaptrade.com, within 24 hours, with:
+   - what happened;
+   - when;
+   - which users may be affected;
+   - what we've done so far.
+3. **Rotate users' SnapTrade secrets.** Do this if both the database and our encryption key (`BROKERAGE_CREDENTIALS_KEY`) may be exposed. SnapTrade has an API call that issues a new secret for a user.
+4. **Write down the timeline** as it happens: who noticed, when, and each step taken.
+5. **Check with our lawyer** whether others must be told. The FTC must be notified when a breach affects 500 or more people.
+
+### Data deletion request
+
+When a user, or SnapTrade, asks us to delete a user's brokerage data:
+
+1. The repo owner finds the user's `provider_user_id` in the `brokerage_credentials` table (production).
+2. Delete that user at SnapTrade. This removes their connections, accounts and holdings there. **Today this needs a signed API call; see the gap in rule 8.**
+3. Delete the user's row in `brokerage_credentials`.
+4. Reply to whoever asked, confirming the deletion.
+
+Deleting a whole Rocca account follows the same order: SnapTrade first, then our database. Our tables are cleaned up automatically when the account is deleted, but SnapTrade's copy is not.
+
+## Open questions for SnapTrade
+
+Not sent yet. Record each answer here with the date and who answered.
+
+1. Does a short-lived server cache of a user's portfolio count as storing Market Data?
+2. Does sending a user's portfolio to an LLM provider that processes it only on our behalf count as sharing with a third party? What consent do you need from us?
+3. Are proactive alerts (for example, "your portfolio is 40% in one stock") allowed for a read-only app under the pull-based rule?
+4. Can our limit of 250 requests per minute be raised, and to what?
+5. Can we see your SOC 2 Type II report? What do you commit to telling us if SnapTrade has an incident?
+
+## Sources
+
+- [Developer Terms of Use](https://snaptrade.com/developer-terms-of-use)
+- [End User Terms](https://snaptrade.com/terms-and-conditions)
+- [Compliance Policy](https://snaptrade.com/compliance-policy)
+- [Security](https://snaptrade.com/security)
+- [Launch guide](https://docs.snaptrade.com/docs/launch-guide.md)
+- [Rate limiting](https://docs.snaptrade.com/docs/ratelimiting.md)
+- [Billing](https://docs.snaptrade.com/docs/billing.md)
+- [Broker access guide](https://docs.snaptrade.com/docs/broker-access-guide.md)
+- [Connections](https://docs.snaptrade.com/docs/connections.md)
+- [Command-line tool](https://github.com/passiv/snaptrade-cli)

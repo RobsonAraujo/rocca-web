@@ -160,9 +160,19 @@ There's no real money in the code yet, but these rules apply from the first line
 - **Monetary values** never use a decimal `number` in calculations or storage: integer cents (or `numeric` in Postgres), formatted only at the edge (`formatUsd`). Fractional asset quantities aren't floats either.
 - **Time** in UTC (`timestamptz`). Time zones only for display.
 - **Brokerage credentials** (OAuth tokens, aggregator access tokens) are encrypted at rest, server-only, and never end up in logs or DTOs.
-- **Every action that moves money or sends an order** requires explicit user confirmation, an idempotency key, an entry in an append-only audit log (who, what, when, from where) and a test for the denied case. No automatic retries without idempotency.
+- **Every action that moves money or sends an order** requires step-up MFA verified on the server (`aal2`), explicit user confirmation, an idempotency key, an entry in an append-only audit log (who, what, when, from where) and a test for the denied case. No automatic retries without idempotency. Read-only brokerage connections ship without MFA on purpose (`docs/decisions/0002`); upgrading a connection to `trade` needs it too.
 - **AI:** LLM calls only on the server. Model output is untrusted input: validate it with Zod before using it. The model never triggers an action with side effects (order, transfer, rule change) without going through the same permission and confirmation checks as a user click. Send the model only the data it needs, and set a cost limit and per-user rate limit.
 - **Webhooks** (brokerage, payments): verify the signature, handle replays with idempotency and respond fast. Processing goes to a queue.
+
+## Brokerage data (SnapTrade terms)
+
+Breaking SnapTrade's terms can switch off connections for every user. Read [docs/snaptrade-rules.md](docs/snaptrade-rules.md) before touching brokerage code. If a task would break one of these rules, stop and say so:
+
+- **Never persist** positions, prices or market values (SnapTrade's "Market Data"): no snapshots, history, server cache or training data. The portfolio is read live. Storing it needs SnapTrade's written authorization, a Privacy Policy update and user consent first.
+- **Never send brokerage data to a third party** (LLM providers, analytics, error tracking) without written consent from the user **and** SnapTrade. Keep it out of prompts, logs and events.
+- **Analysis is pull-based:** while the app is read-only, portfolio analysis and suggestions run only when the user asks. No proactive alerts until SnapTrade confirms in writing.
+- **No connection without consent:** the server starts the Connection Portal only after a stored acceptance of SnapTrade's End User Terms (unchecked checkbox + separate "Agree and Continue" button).
+- **Never log SnapTrade request URLs:** the `userSecret` travels in the query string. Log the status, error code and `x-request-id` only.
 
 ## Performance
 
@@ -216,3 +226,4 @@ There's no real money in the code yet, but these rules apply from the first line
 - Running a destructive migration (drop, rename, type change that loses data)
 - Anything that touches production (database, Vercel)
 - Writing legal text, disclaimers, or copy about returns and risk
+- Storing brokerage data or sending it to a third party (see `docs/snaptrade-rules.md`)
