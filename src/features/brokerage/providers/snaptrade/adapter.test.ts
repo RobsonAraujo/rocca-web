@@ -57,7 +57,11 @@ const positions = {
       cash_equivalent: true,
     },
     { instrument: { kind: "cash", code: "USD" }, units: "10", price: "1" },
-    { instrument: { kind: "cfd", id: "b4", symbol: "XYZ" }, units: null },
+    {
+      instrument: { kind: "cfd", id: "b4", symbol: "XYZ" },
+      units: null,
+      currency: "not-a-currency",
+    },
   ],
   data_freshness: { as_of: "2026-11-28T15:00:00Z" },
 }

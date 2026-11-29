@@ -1,8 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { updateTag } from "next/cache"
+
 import { verifySession } from "@/lib/auth/session"
 
-import { startBrokerageConnectionAction } from "./actions"
+import {
+  disconnectBrokerageAction,
+  startBrokerageConnectionAction,
+} from "./actions"
+import { PORTFOLIO_CACHE_TAG } from "./constants"
 import { brokerageContent as copy } from "./content"
 import { getBrokerageDeps } from "./dependencies"
 import { BrokerageProviderError } from "./providers/types"
@@ -10,9 +16,10 @@ import {
   createFakeProvider,
   createTestDeps,
   portalUrl,
+  testConnectionId,
   testUserId,
 } from "./test-utils"
-import { initialConnectFormState } from "./types"
+import { initialConnectFormState, initialDisconnectFormState } from "./types"
 
 // redirect() works by throwing; the fake does the same so code after it never runs.
 const { RedirectSignal } = vi.hoisted(() => ({
@@ -28,6 +35,7 @@ vi.mock("next/navigation", () => ({
     throw new RedirectSignal(url)
   }),
 }))
+vi.mock("next/cache", () => ({ updateTag: vi.fn() }))
 vi.mock("@/lib/auth/session", () => ({ verifySession: vi.fn() }))
 vi.mock("./dependencies", () => ({ getBrokerageDeps: vi.fn() }))
 
@@ -161,5 +169,81 @@ describe("startBrokerageConnectionAction", () => {
       { kind: "unavailable", status: 503, code: null, requestId: null },
     )
     expect(JSON.stringify(logged.mock.calls)).not.toContain("very-secret")
+  })
+})
+
+describe("disconnectBrokerageAction", () => {
+  function disconnect(connectionId: string) {
+    return disconnectBrokerageAction(
+      initialDisconnectFormState,
+      formData({ connectionId }),
+    )
+  }
+
+  /** Deps where the user already connected once (so a credential exists). */
+  async function connectedDeps(
+    overrides: Parameters<typeof createTestDeps>[0] = {},
+  ) {
+    const deps = createTestDeps(overrides)
+    vi.mocked(getBrokerageDeps).mockReturnValue(deps)
+    await redirectOf(() => submit({ agree: "on" }))
+    return deps
+  }
+
+  it("refuses a signed-out request", async () => {
+    vi.mocked(verifySession).mockResolvedValue(null)
+
+    await expect(disconnect(testConnectionId)).resolves.toEqual({
+      status: "error",
+      message: copy.errors.signedOut,
+    })
+    expect(getBrokerageDeps).not.toHaveBeenCalled()
+  })
+
+  it("refuses a malformed connection id", async () => {
+    await expect(disconnect("../authorizations")).resolves.toEqual({
+      status: "error",
+      message: copy.errors.invalid,
+    })
+  })
+
+  it("removes the user's connection and expires the cached portfolio", async () => {
+    const deps = await connectedDeps()
+
+    await expect(disconnect(testConnectionId)).resolves.toEqual({
+      status: "disconnected",
+    })
+    expect(deps.provider.removeConnection).toHaveBeenCalledWith(
+      expect.anything(),
+      testConnectionId,
+    )
+    expect(updateTag).toHaveBeenCalledWith(PORTFOLIO_CACHE_TAG)
+  })
+
+  it("refuses to remove a connection that isn't the user's", async () => {
+    const deps = await connectedDeps()
+
+    await expect(
+      disconnect("7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2918"),
+    ).resolves.toEqual({ status: "error", message: copy.errors.notFound })
+    expect(deps.provider.removeConnection).not.toHaveBeenCalled()
+    expect(updateTag).not.toHaveBeenCalled()
+  })
+
+  it("hides provider failures behind a generic message", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    await connectedDeps({
+      provider: createFakeProvider({
+        removeConnection: vi.fn(async () => {
+          throw new BrokerageProviderError("unavailable", "down")
+        }),
+      }),
+    })
+
+    await expect(disconnect(testConnectionId)).resolves.toEqual({
+      status: "error",
+      message: copy.errors.generic,
+    })
+    expect(updateTag).not.toHaveBeenCalled()
   })
 })

@@ -80,3 +80,19 @@ export type ConnectFormState =
   { status: "idle" } | { status: "error"; message: string }
 
 export const initialConnectFormState: ConnectFormState = { status: "idle" }
+
+/** What the dashboard's portfolio section renders. */
+export type PortfolioState =
+  | { status: "unavailable" }
+  | { status: "not_connected" }
+  | { status: "ok"; portfolio: Portfolio }
+
+/** The disconnect form's state. */
+export type DisconnectFormState =
+  | { status: "idle" }
+  | { status: "disconnected" }
+  | { status: "error"; message: string }
+
+export const initialDisconnectFormState: DisconnectFormState = {
+  status: "idle",
+}

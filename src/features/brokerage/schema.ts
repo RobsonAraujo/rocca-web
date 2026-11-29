@@ -15,6 +15,9 @@ export const startConnectionSchema = z.object({
   reconnect: optionalField(z.uuid()),
 })
 
+/** The disconnect form: the connection must belong to the user (checked in the service). */
+export const disconnectSchema = z.object({ connectionId: z.uuid() })
+
 /** What SnapTrade's portal puts in the query string when it sends the user back. */
 export const portalReturnSchema = z.object({
   status: z.enum(["SUCCESS", "ERROR", "ABANDONED"]),

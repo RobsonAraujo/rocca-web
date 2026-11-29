@@ -47,6 +47,75 @@ export const brokerageContent = {
     unavailable: "Brokerage connections aren't available right now.",
     generic: "We couldn't reach SnapTrade. Please try again in a minute.",
   },
+  empty: {
+    title: "Connect your first brokerage",
+    description: `Link a brokerage account to see your portfolio here. ${name} can only read it: no trades, no transfers.`,
+    cta: "Connect a brokerage",
+  },
+  portfolio: {
+    title: "Your portfolio",
+    totalLabel: "Total value",
+    totalCounted: (count: number) =>
+      `Across ${count} ${count === 1 ? "account" : "accounts"}`,
+    notCounted: (count: number) =>
+      `${count} ${count === 1 ? "account isn't" : "accounts aren't"} included: paper accounts, other currencies, or no value reported.`,
+    connectAnother: "Connect another brokerage",
+    syncing: {
+      title: "Your accounts are on their way",
+      description:
+        "We're loading them from your brokerage. This can take a minute.",
+    },
+    account: {
+      cash: "Cash",
+      value: "Value",
+      updated: "Updated",
+      paper: "Paper",
+      notInTotal: "Not in total",
+      holdingsUnavailable:
+        "We couldn't load this account's positions right now. Try again in a minute.",
+      noPositions: "No positions in this account.",
+    },
+    table: {
+      caption: (account: string) => `Positions in ${account}`,
+      holding: "Holding",
+      quantity: "Quantity",
+      price: "Price",
+      value: "Value",
+      unknown: "—",
+    },
+  },
+  connection: {
+    needsReconnect: "Needs reconnect",
+    needsReconnectHint: (brokerage: string) =>
+      `${brokerage} stopped accepting the connection, so this data may be out of date. Reconnect to refresh it.`,
+    degraded: "Delayed",
+    degradedHint: (brokerage: string) =>
+      `${brokerage} is having trouble right now, so this data may be out of date.`,
+    reconnect: "Reconnect",
+    reconnectPending: "Opening SnapTrade…",
+    disconnect: "Disconnect",
+    disconnectPending: "Disconnecting…",
+    disconnectLabel: (brokerage: string) => `Disconnect ${brokerage}`,
+    reconnectLabel: (brokerage: string) => `Reconnect ${brokerage}`,
+    disconnected: "Disconnecting. It can take a minute to disappear.",
+    confirm: {
+      title: (brokerage: string) => `Disconnect ${brokerage}?`,
+      description: `${name} will stop reading these accounts, and SnapTrade will delete the connection and its account data. You can connect again at any time.`,
+      confirm: "Disconnect",
+      cancel: "Cancel",
+    },
+  },
+  loadError: {
+    title: "We couldn't load your portfolio",
+    description:
+      "Something went wrong reaching your brokerage. Please try again in a minute.",
+  },
+  toast: {
+    connected:
+      "Brokerage connected. Your accounts can take a minute to appear.",
+    failed: "We couldn't connect your brokerage. Please try again.",
+    cancelled: "Connection cancelled.",
+  },
   pageError: {
     title: "We couldn't load this page",
     description: "Something went wrong on our side. Please try again.",

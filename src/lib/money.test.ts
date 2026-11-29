@@ -4,6 +4,9 @@ import {
   decimalFromNumber,
   decimalToCents,
   decimalToString,
+  formatMoney,
+  formatQuantity,
+  formatUnitPrice,
   formatUsd,
   multiplyDecimals,
   parseDecimal,
@@ -100,5 +103,33 @@ describe("formatUsd", () => {
 
   it("refuses fractional cents", () => {
     expect(() => formatUsd(12.5)).toThrow("safe integer")
+  })
+})
+
+describe("formatMoney", () => {
+  it("formats cents in their currency", () => {
+    expect(formatMoney(123456, "USD")).toBe("$1,234.56")
+    expect(formatMoney(1200, "CAD")).toBe("CA$12.00")
+  })
+})
+
+describe("formatQuantity", () => {
+  it("keeps fractional shares exact up to 8 decimals", () => {
+    expect(formatQuantity("3.5")).toBe("3.5")
+    expect(formatQuantity("1250")).toBe("1,250")
+    expect(formatQuantity("0.00012345")).toBe("0.00012345")
+    expect(formatQuantity("0.123456789")).toBe("0.12345679")
+  })
+
+  it("refuses text that isn't a decimal", () => {
+    expect(() => formatQuantity("1e999999")).toThrow("out of range")
+  })
+})
+
+describe("formatUnitPrice", () => {
+  it("shows at least cents, and sub-cent digits when there are some", () => {
+    expect(formatUnitPrice("182.31", "USD")).toBe("$182.31")
+    expect(formatUnitPrice("4", "USD")).toBe("$4.00")
+    expect(formatUnitPrice("0.000123", "USD")).toBe("$0.000123")
   })
 })

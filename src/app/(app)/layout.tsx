@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { AppShell } from "@/components/layout/app-shell"
+import { Toaster } from "@/components/ui/sonner"
 import { routes } from "@/config/routes"
 import { AccountMenuSkeleton } from "@/features/account"
 import { CurrentAccountMenu } from "@/features/account/server"
@@ -29,6 +30,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       }
     >
       {children}
+      <Toaster theme="light" position="top-center" />
     </AppShell>
   )
 }

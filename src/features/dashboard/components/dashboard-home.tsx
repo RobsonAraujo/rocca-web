@@ -1,17 +1,18 @@
-import { LinkIcon } from "lucide-react"
-
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
 import { dashboardContent as copy } from "../content"
 
-/** The signed-in home. Real data only: nothing here is simulated. */
-export function DashboardHome({ name }: { name: string | null }) {
+/**
+ * The signed-in home: the greeting, then whatever sections the page passes
+ * in (the portfolio today). Real data only: nothing here is simulated.
+ */
+export function DashboardHome({
+  name,
+  children,
+}: {
+  name: string | null
+  children?: React.ReactNode
+}) {
   return (
     <div className="space-y-8">
       <header>
@@ -20,23 +21,7 @@ export function DashboardHome({ name }: { name: string | null }) {
         </h1>
         <p className="mt-1 text-muted-foreground">{copy.description}</p>
       </header>
-
-      <section aria-labelledby="dashboard-empty-title">
-        <Card className="[--card-spacing:--spacing(8)]">
-          <CardHeader className="justify-items-center text-center">
-            <LinkIcon
-              className="mb-2 size-6 text-muted-foreground"
-              aria-hidden
-            />
-            <CardTitle>
-              <h2 id="dashboard-empty-title">{copy.emptyState.title}</h2>
-            </CardTitle>
-            <CardDescription className="max-w-md">
-              {copy.emptyState.description}
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </section>
+      {children}
     </div>
   )
 }

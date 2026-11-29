@@ -18,10 +18,14 @@ describe("DashboardHome", () => {
     ).toBeInTheDocument()
   })
 
-  it("shows an empty state instead of simulated data", () => {
-    render(<DashboardHome name="Maya" />)
+  it("shows the sections it's given, and nothing simulated", () => {
+    render(
+      <DashboardHome name="Maya">
+        <section aria-label="Portfolio">Real data</section>
+      </DashboardHome>,
+    )
     expect(
-      screen.getByRole("region", { name: "Nothing connected yet" }),
+      screen.getByRole("region", { name: "Portfolio" }),
     ).toBeInTheDocument()
     expect(screen.queryByText(/simulated/i)).not.toBeInTheDocument()
   })

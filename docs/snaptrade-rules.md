@@ -17,13 +17,13 @@ Read this before changing anything that touches brokerage data. The technical de
 | Mark | Meaning                                                 |
 | ---- | ------------------------------------------------------- |
 | ✅   | We follow it today                                      |
-| 🛠️   | Being built in the first version (v1)                   |
+| 🛠️   | Being built                                             |
 | ⏳   | Needed before launch                                    |
 | ⛔   | Not allowed yet. The rule says what has to happen first |
 
 ## The rules
 
-### 1. Users accept SnapTrade's terms before they connect 🛠️
+### 1. Users accept SnapTrade's terms before they connect ✅
 
 **What it says.** We have to tell users that their connection goes through a third-party service, and get their agreement to SnapTrade's End User Terms. The agreement must use a checkbox that starts **unchecked**, followed by a **separate** "Agree and Continue" button. We must keep evidence of every acceptance.
 
@@ -69,7 +69,7 @@ Until then, brokerage data stays out of prompts, analytics events, logs and erro
 1. SnapTrade confirms in writing that they're compatible with this rule.
 2. Rocca is a registered investment adviser, if the suggestions are personalized.
 
-### 6. Data and keys are kept secure 🛠️
+### 6. Data and keys are kept secure ✅
 
 **What it says.** API keys and users' data must be "securely stored and encrypted in transit and at rest", following secure-coding practices.
 
@@ -96,13 +96,13 @@ Until then, brokerage data stays out of prompts, analytics events, logs and erro
 
 **Gap, to do before launch:** neither SnapTrade's dashboard nor their official command-line tool can delete a SnapTrade user. It takes a signed API call (`DELETE /snapTrade/deleteUser`, which needs only the user's `provider_user_id`, not their secret). We decided not to build that now. Before launch we need a small script, run by the repo owner, that makes this call with our production keys. Until it exists, step 2 of the [deletion runbook](#data-deletion-request) can't be done.
 
-### 9. Users can see and remove their connections 🛠️
+### 9. Users can see and remove their connections ✅
 
 **What it says.** SnapTrade's launch checklist requires that users can view and delete their own connections.
 
-**What we do.** The dashboard lists each connected brokerage with a "Disconnect" button. Disconnecting deletes that connection's accounts and holdings at SnapTrade too.
+**What we do.** The dashboard lists each connected brokerage with a "Disconnect" button, behind a confirmation. Disconnecting deletes that connection's accounts and holdings at SnapTrade too. SnapTrade does it in the background, so the connection can stay listed for a minute.
 
-### 10. Broken connections are handled 🛠️ ⏳
+### 10. Broken connections are handled ✅ ⏳
 
 **What it says.** Connections break, for example when the user changes their brokerage password or the brokerage's access expires. The launch checklist asks for three things:
 
@@ -110,7 +110,7 @@ Until then, brokerage data stays out of prompts, analytics events, logs and erro
 2. Offer a way to reconnect.
 3. Tell the user.
 
-**What we do.** In v1, the dashboard shows a "Reconnect" button on any broken connection. Webhooks and user notifications come before launch.
+**What we do.** The dashboard marks a broken connection "Needs reconnect" and shows a "Reconnect" button, which repairs the same connection. Webhooks and notifying the user (by email, for example) come before launch.
 
 ### 11. No fake endorsements, no SnapTrade branding without permission ✅
 
@@ -162,8 +162,8 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 
 ## What we can do today
 
-- Let users connect brokerages read-only, through SnapTrade's portal, after they accept SnapTrade's terms.
-- Show accounts, balances and positions, read live, with the time SnapTrade last updated them.
+- Let users connect brokerages read-only, through SnapTrade's portal, after they accept SnapTrade's terms (`/dashboard/brokerages/connect`).
+- Show accounts, cash and positions on the dashboard, read live, with the time SnapTrade last updated them, plus a total of the real US-dollar accounts.
 - Show masked account numbers. SnapTrade only ever gives us the last four digits.
 - Let users reconnect a broken connection and disconnect any connection.
 - Build and test for free with the test key: a simulated "SANDBOX" brokerage plus up to 5 real connections.

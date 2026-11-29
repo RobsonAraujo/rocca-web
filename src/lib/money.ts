@@ -94,17 +94,45 @@ export function decimalToString(value: Decimal): string {
   return `${negative ? "-" : ""}${integerPart}${fractionPart ? `.${fractionPart}` : ""}`
 }
 
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-})
+/** A numeric string is formatted by `Intl` as the exact decimal it spells. */
+function exact(value: string) {
+  return value as Intl.StringNumericLiteral
+}
 
-/** "$1,234.56". Formats the exact decimal, so no float rounding sneaks in. */
-export function formatUsd(cents: Cents): string {
+function centsToString(cents: Cents) {
   if (!Number.isSafeInteger(cents)) {
     throw new Error("Cents must be a safe integer")
   }
-  // A numeric string is formatted as the exact decimal it spells.
-  const exact = decimalToString({ coefficient: BigInt(cents), scale: 2 })
-  return usd.format(exact as Intl.StringNumericLiteral)
+  return decimalToString({ coefficient: BigInt(cents), scale: 2 })
+}
+
+/** "$1,234.56". */
+export function formatUsd(cents: Cents): string {
+  return formatMoney(cents, "USD")
+}
+
+/** "$1,234.56", "CA$12.00": an amount in the minor units of its currency. */
+export function formatMoney(cents: Cents, currency: string): string {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
+    exact(centsToString(cents)),
+  )
+}
+
+/** A quantity of shares or coins, exact up to 8 decimals: "3.5", "0.00012345". */
+export function formatQuantity(value: string): string {
+  parseDecimal(value)
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(
+    exact(value),
+  )
+}
+
+/** A price per share: at least cents, more when it has them ("$0.000123"). */
+export function formatUnitPrice(value: string, currency: string): string {
+  parseDecimal(value)
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 8,
+  }).format(exact(value))
 }

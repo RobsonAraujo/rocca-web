@@ -381,6 +381,32 @@ E-mail de boas-vindas (waitlist):
 - É e-mail de marketing: o link de descadastro já está nele, e, dependendo do país, a lei pede também um endereço físico no rodapé. Isso é texto legal, para decidir antes do primeiro envio.
 - Quando o app passar a mandar esse e-mail sozinho (ao entrar na waitlist), aí sim entra uma variável `RESEND_API_KEY` no servidor.
 
+### Conexão com corretoras (SnapTrade)
+
+Conexão **só leitura** pelo SnapTrade (Commercial API key). A decisão está em [`docs/decisions/0002-brokerage-connections-with-snaptrade.md`](docs/decisions/0002-brokerage-connections-with-snaptrade.md) e as regras dos termos deles, em [`docs/snaptrade-rules.md`](docs/snaptrade-rules.md): leia antes de mexer nesse código.
+
+| Rota                             | O que é                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `/dashboard/brokerages/connect`  | Explica a conexão e pede o aceite dos termos do SnapTrade (checkbox + "Agree and Continue") |
+| `/dashboard/brokerages/callback` | Para onde o portal do SnapTrade devolve o usuário; segue para `/dashboard?brokerage=…`      |
+| `/dashboard`                     | O portfólio: total, corretoras, contas e posições, lidos ao vivo                            |
+
+Como funciona:
+
+- **Nada do portfólio fica no nosso banco.** Os termos do SnapTrade proíbem guardar preços e valor de mercado, então o portfólio é lido a cada visita e fica em cache só no navegador do usuário por alguns minutos (`"use cache: private"`).
+- **Duas tabelas, só para o servidor** (secret key; RLS ligado, nada para `anon`/`authenticated`): `brokerage_credentials` guarda o id do usuário no SnapTrade e o segredo dele **criptografado** (AES-256-GCM, chave em `BROKERAGE_CREDENTIALS_KEY`); `brokerage_consents` guarda cada aceite dos termos e não pode ser editada nem apagada pelo app.
+- **Cliente próprio, sem SDK** (`features/brokerage/providers/snaptrade/`): requisições assinadas com HMAC, toda resposta validada com Zod. O segredo do usuário vai na URL das requisições, então **URLs nunca vão para o log**.
+- **Limite do SnapTrade:** 250 requisições por minuto somando todos os usuários. Cada visita à dashboard faz 2 + 2 por conta.
+
+Testar local (com `pnpm db:start` e `pnpm dev` rodando):
+
+1. No [dashboard do SnapTrade](https://dashboard.snaptrade.com), crie uma chave de **teste** (grátis, com a corretora simulada SANDBOX e até 5 conexões reais).
+2. No `.env.local`, preencha `SNAPTRADE_CLIENT_ID`, `SNAPTRADE_CONSUMER_KEY` e `BROKERAGE_CREDENTIALS_KEY` (gere com `openssl rand -base64 32`; essa chave é nossa, não vem do SnapTrade). Reinicie o `pnpm dev`.
+3. Entre no app, clique em **Connect a brokerage**, aceite os termos e escolha **SANDBOX** no portal. Na volta, a dashboard mostra as contas.
+4. Para ver as tabelas: `pnpm db:open studio`.
+
+Apagar a conta de um usuário: apague o usuário no SnapTrade **antes** de apagar no Supabase (ver o runbook em [`docs/snaptrade-rules.md`](docs/snaptrade-rules.md)).
+
 ### Deploy do schema em produção
 
 **Feito por uma pessoa, depois de validar localmente.** Pré-requisito: `supabase login` com a conta dona do projeto de prod.
@@ -467,6 +493,7 @@ O pacote `server-only` é trocado por um stub no Vitest (veja o `vitest.config.m
 - **MFA (step-up) obrigatório antes de trading.** A conexão com corretoras é só leitura e sai sem MFA de propósito. Qualquer ação que mexa em dinheiro, envie ordem ou peça permissão `trade` exige MFA verificado no servidor (`aal2`). Ver [ADR 0002](docs/decisions/0002-brokerage-connections-with-snaptrade.md).
 - **Regras do SnapTrade:** antes de guardar dados de corretora, mandá-los para uma IA ou fazer trading, leia [docs/snaptrade-rules.md](docs/snaptrade-rules.md). Lá também estão o checklist de lançamento e os runbooks de incidente e de exclusão de dados.
 - **Script para apagar um usuário no SnapTrade (antes do lançamento).** Nem o dashboard nem a CLI do SnapTrade apagam um usuário: precisa de uma chamada assinada a `DELETE /snapTrade/deleteUser`. Sem esse script, não conseguimos atender um pedido de exclusão de dados, que os termos deles exigem. Não foi feito de propósito; ver a regra 8 em [docs/snaptrade-rules.md](docs/snaptrade-rules.md).
+- **Antes de abrir as conexões em produção:** rate limit por usuário na action de conectar (cada usuário conectado custa US$1–2/mês), webhooks do SnapTrade para detectar conexão quebrada e avisar o usuário (precisa da decisão de fila), monitoramento para cumprir o aviso de incidente em 24h e a Política de Privacidade citando o SnapTrade.
 - Próximos passos:
   - Supabase real
   - Rate limit (Upstash) e Cloudflare Turnstile

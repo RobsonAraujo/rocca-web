@@ -5,7 +5,13 @@ import { portalReturnSchema } from "./schema"
 /** The query param the dashboard reads to tell the user how connecting went. */
 export const CONNECT_RESULT_PARAM = "brokerage"
 
-export type ConnectResult = "connected" | "failed" | "cancelled"
+export const CONNECT_RESULTS = ["connected", "failed", "cancelled"] as const
+
+export type ConnectResult = (typeof CONNECT_RESULTS)[number]
+
+export function isConnectResult(value: unknown): value is ConnectResult {
+  return CONNECT_RESULTS.some((result) => result === value)
+}
 
 const RESULT_FOR_STATUS = {
   SUCCESS: "connected",

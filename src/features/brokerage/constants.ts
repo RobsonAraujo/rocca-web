@@ -21,3 +21,12 @@ export const CONNECT_FIELDS = {
   agree: "agree",
   reconnect: "reconnect",
 } as const
+
+/**
+ * Tags the cached portfolio so a mutation (disconnect) can expire it. The
+ * cache is private: it lives in the user's browser only.
+ */
+export const PORTFOLIO_CACHE_TAG = "brokerage-portfolio"
+
+/** The disconnect form's field. */
+export const DISCONNECT_FIELDS = { connectionId: "connectionId" } as const

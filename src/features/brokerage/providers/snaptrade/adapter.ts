@@ -234,7 +234,7 @@ function toPosition(position: SnapTradePosition): BrokeragePosition {
     quantity: units ?? null,
     price: price ?? null,
     marketValueCents,
-    currency: position.currency ?? instrument.currency ?? null,
+    currency: toCurrency(position.currency ?? instrument.currency),
   }
 }
 
@@ -242,8 +242,14 @@ function toMoney(
   amount: number | null | undefined,
   currency: string | null | undefined,
 ): Money | null {
-  if (amount == null || !currency) return null
-  return { cents: decimalToCents(decimalFromNumber(amount)), currency }
+  const code = toCurrency(currency)
+  if (amount == null || !code) return null
+  return { cents: decimalToCents(decimalFromNumber(amount)), currency: code }
+}
+
+/** An ISO 4217 code, or null: `Intl` throws on a malformed one when formatting. */
+function toCurrency(value: string | null | undefined): string | null {
+  return value && /^[A-Z]{3}$/.test(value) ? value : null
 }
 
 function toIsoDate(value: string, operation: string): string {

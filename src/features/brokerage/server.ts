@@ -10,6 +10,8 @@ import { toLogDetails } from "./errors"
 import { currentTermsFor, hasAcceptedCurrentTerms } from "./service"
 import type { ConnectBrokerageState } from "./types"
 
+export { PortfolioSection } from "./components/portfolio-section"
+
 /* What app/ calls on the server. Client-safe pieces are in ./index.ts. */
 
 /** For the connect page: whether connections are on and the terms were accepted. */
