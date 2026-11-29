@@ -5,6 +5,8 @@ const name = siteConfig.name
 export const dashboardContent = {
   metadataTitle: "Dashboard",
   greeting: (name: string | null) => (name ? `Welcome, ${name}` : "Welcome"),
+  subtitle: "Your portfolio at a glance.",
+  loading: "Loading your dashboard…",
   // The agent's card. It states what's true today and invents no advice:
   // there's no AI yet, and portfolio analysis must stay pull-based
   // (docs/snaptrade-rules.md).

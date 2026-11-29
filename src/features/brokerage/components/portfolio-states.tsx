@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils"
 
 import { brokerageContent } from "../content"
 
+import { portfolioGrid, portfolioRail } from "./portfolio-layout"
 import { PortfolioSync } from "./portfolio-sync"
 
 /**
@@ -47,64 +48,65 @@ export function PortfolioEmpty({
     { label: copy.steps.ask, done: false, soon: true },
   ]
 
+  // Phones: welcome, steps, then the button in the thumb zone. Wide
+  // screens: the welcome and its button on the left, the steps beside them.
   return (
     <section
       aria-labelledby="portfolio-empty-title"
-      className="mx-auto grid w-full max-w-xl gap-4"
+      className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-x-12 lg:gap-y-8"
     >
-      <Card>
-        <CardHeader className="gap-4">
-          <IconTile icon={LandmarkIcon} tone="brand" size="lg" />
-          <div className="grid gap-2">
-            <CardTitle className="text-section">
-              <h2 id="portfolio-empty-title">{copy.title}</h2>
-            </CardTitle>
-            <p className="text-base text-pretty text-muted-foreground">
-              {copy.description}
-            </p>
-          </div>
+      <div className="grid content-end gap-4 lg:col-start-1 lg:row-start-1">
+        <IconTile icon={LandmarkIcon} tone="brand" size="lg" />
+        <div className="grid gap-2">
+          <h2 id="portfolio-empty-title" className="text-section text-balance">
+            {copy.title}
+          </h2>
+          <p className="max-w-lg text-base text-pretty text-muted-foreground">
+            {copy.description}
+          </p>
+        </div>
+      </div>
+
+      <Card className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <CardHeader>
+          <CardTitle className="text-eyebrow text-muted-foreground uppercase">
+            <h3>{copy.stepsTitle}</h3>
+          </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-5">
-          <div className="grid gap-2">
-            <h3 className="text-eyebrow text-muted-foreground uppercase">
-              {copy.stepsTitle}
-            </h3>
-            <ol className="divide-y rounded-xl border">
-              {steps.map((step) => (
-                <li
-                  key={step.label}
-                  className="flex min-h-13 items-center gap-3 px-4 py-3"
-                >
-                  {step.done ? (
-                    <CircleCheckIcon
-                      aria-hidden
-                      className="size-5 shrink-0 text-brand"
-                    />
-                  ) : (
-                    <CircleIcon
-                      aria-hidden
-                      className="size-5 shrink-0 text-border"
-                    />
+          <ol className="divide-y rounded-xl border">
+            {steps.map((step) => (
+              <li
+                key={step.label}
+                className="flex min-h-13 items-center gap-3 px-4 py-3 text-sm"
+              >
+                {step.done ? (
+                  <CircleCheckIcon
+                    aria-hidden
+                    className="size-5 shrink-0 text-brand"
+                  />
+                ) : (
+                  <CircleIcon
+                    aria-hidden
+                    className="size-5 shrink-0 text-border"
+                  />
+                )}
+                <span
+                  className={cn(
+                    "flex-1",
+                    step.done
+                      ? "text-muted-foreground line-through decoration-border"
+                      : !step.soon && "font-medium",
+                    step.soon && "text-muted-foreground",
                   )}
-                  <span
-                    className={cn(
-                      "flex-1",
-                      step.done
-                        ? "text-muted-foreground line-through decoration-border"
-                        : !step.soon && "font-medium",
-                      step.soon && "text-muted-foreground",
-                    )}
-                  >
-                    {step.label}
-                    {step.done && (
-                      <span className="sr-only"> ({copy.done})</span>
-                    )}
-                  </span>
-                  {step.soon && <Badge variant="secondary">{copy.soon}</Badge>}
-                </li>
-              ))}
-            </ol>
-          </div>
+                >
+                  {step.label}
+                  {step.done && <span className="sr-only"> ({copy.done})</span>}
+                </span>
+                {step.soon && <Badge variant="secondary">{copy.soon}</Badge>}
+              </li>
+            ))}
+          </ol>
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
             <ShieldCheckIcon
               aria-hidden
@@ -116,10 +118,13 @@ export function PortfolioEmpty({
       </Card>
 
       {/* On a phone the next step sits in the thumb zone, above the home bar. */}
-      <div className="sticky bottom-0 -mx-4 bg-linear-to-t from-canvas from-70% to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:bg-none sm:p-0">
+      <div className="sticky bottom-0 -mx-4 bg-linear-to-t from-canvas from-70% to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:bg-none sm:p-0 lg:col-start-1 lg:row-start-2 lg:self-start">
         <Link
           href={routes.connectBrokerage}
-          className={buttonVariants({ size: "lg", className: "w-full" })}
+          className={buttonVariants({
+            size: "lg",
+            className: "w-full sm:w-auto",
+          })}
         >
           {copy.cta}
           <ArrowRightIcon aria-hidden />
@@ -158,20 +163,15 @@ export function PortfolioLoadError() {
 
 export function PortfolioSkeleton() {
   return (
-    <div
-      className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8"
-      aria-busy="true"
-      aria-live="polite"
-    >
-      <span className="sr-only">Loading your portfolio…</span>
-      <div className="grid content-start gap-3">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-14 w-64 max-w-full" />
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="mt-7 h-56 rounded-2xl" />
-        <Skeleton className="h-72 rounded-2xl" />
+    <div className={portfolioGrid} aria-busy="true" aria-live="polite">
+      <span className="sr-only">{brokerageContent.loading}</span>
+      <Skeleton className="h-64 rounded-xl" />
+      <div className={portfolioRail}>
+        <Skeleton className="h-60 rounded-xl" />
+        <Skeleton className="h-52 rounded-xl" />
       </div>
-      <Skeleton className="h-56 rounded-2xl" />
+      <Skeleton className="h-96 rounded-xl" />
+      <Skeleton className="h-64 rounded-xl" />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  addDecimals,
   decimalFromNumber,
   decimalToCents,
   decimalToString,
@@ -83,6 +84,24 @@ describe("decimalToCents", () => {
 
   it("refuses amounts beyond a safe integer", () => {
     expect(() => cents("1e20")).toThrow("Amount out of range")
+  })
+})
+
+describe("addDecimals", () => {
+  it("adds fractional quantities exactly, whatever their scales", () => {
+    const sum = addDecimals(parseDecimal("0.1"), parseDecimal("0.2"))
+    expect(decimalToString(sum)).toBe("0.3")
+    expect(
+      decimalToString(
+        addDecimals(parseDecimal("3.5"), parseDecimal("0.00012345")),
+      ),
+    ).toBe("3.50012345")
+  })
+
+  it("handles whole numbers and negatives", () => {
+    expect(
+      decimalToString(addDecimals(parseDecimal("10"), parseDecimal("-2.5"))),
+    ).toBe("7.5")
   })
 })
 

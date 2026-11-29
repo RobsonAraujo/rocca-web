@@ -387,13 +387,13 @@ E-mail de boas-vindas (waitlist):
 
 Conexão **só leitura** pelo SnapTrade (Commercial API key). A decisão está em [`docs/decisions/0002-brokerage-connections-with-snaptrade.md`](docs/decisions/0002-brokerage-connections-with-snaptrade.md) e as regras dos termos deles, em [`docs/snaptrade-rules.md`](docs/snaptrade-rules.md): leia antes de mexer nesse código.
 
-| Rota                             | O que é                                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------------------------- |
-| `/dashboard/brokerages/connect`  | Explica a conexão e pede o aceite dos termos do SnapTrade (checkbox + "Agree and Continue") |
-| `/dashboard/brokerages/callback` | Para onde o portal do SnapTrade devolve o usuário; segue para `/dashboard?brokerage=…`      |
-| `/dashboard`                     | O portfólio: total, corretoras, contas e posições, lidos ao vivo                            |
-| `/dashboard/brokerages/status`   | A dashboard consulta enquanto espera o SnapTrade (só lê o nosso banco)                      |
-| `/api/webhooks/snaptrade`        | Pública: o SnapTrade manda os webhooks aqui (assinatura conferida)                          |
+| Rota                             | O que é                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/dashboard/brokerages/connect`  | Explica a conexão e pede o aceite dos termos do SnapTrade (checkbox + "Agree and Continue")                                                 |
+| `/dashboard/brokerages/callback` | Para onde o portal do SnapTrade devolve o usuário; segue para `/dashboard?brokerage=…`                                                      |
+| `/dashboard`                     | O portfólio lido ao vivo: total, alocação por tipo, posições consolidadas de todas as contas (com filtro e busca) e as contas por corretora |
+| `/dashboard/brokerages/status`   | A dashboard consulta enquanto espera o SnapTrade (só lê o nosso banco)                                                                      |
+| `/api/webhooks/snaptrade`        | Pública: o SnapTrade manda os webhooks aqui (assinatura conferida)                                                                          |
 
 Como funciona:
 

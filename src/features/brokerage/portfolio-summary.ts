@@ -92,3 +92,27 @@ export function isSyncing(portfolio: Portfolio, now: Date): boolean {
     return !hasAccounts && age < NEW_CONNECTION_SYNC_MS
   })
 }
+
+/**
+ * When the stalest account in the total was last read from its brokerage
+ * (ISO, UTC): the honest "as of" for the whole total. Null when none says.
+ */
+export function oldestHoldingsUpdate(portfolio: Portfolio): string | null {
+  let oldest: string | null = null
+  for (const account of portfolio.accounts) {
+    const updatedAt = account.holdings?.updatedAt
+    if (!isInTotal(account) || !updatedAt) continue
+    if (oldest === null || Date.parse(updatedAt) < Date.parse(oldest)) {
+      oldest = updatedAt
+    }
+  }
+  return oldest
+}
+
+/** Positions across every connected account, as each account row counts them. */
+export function holdingsCount(portfolio: Portfolio): number {
+  return portfolio.accounts.reduce(
+    (count, account) => count + (account.holdings?.positions.length ?? 0),
+    0,
+  )
+}

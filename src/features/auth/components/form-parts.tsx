@@ -7,6 +7,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
@@ -69,5 +70,17 @@ export function AuthField({
       )}
       <FieldError id={errorId}>{error}</FieldError>
     </Field>
+  )
+}
+
+/**
+ * The "or" between Google and the email form. Its label sits on the same
+ * surface as the form: the page on a phone, the card from tablets up.
+ */
+export function AuthDivider({ children }: { children: React.ReactNode }) {
+  return (
+    <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-canvas sm:*:data-[slot=field-separator-content]:bg-card">
+      {children}
+    </FieldSeparator>
   )
 }

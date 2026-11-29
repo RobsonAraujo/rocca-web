@@ -21,7 +21,7 @@ export const ALLOCATION_CATEGORIES = [
 
 export type AllocationCategory = (typeof ALLOCATION_CATEGORIES)[number]
 
-const CATEGORY_OF_KIND: Record<PositionKind, AllocationCategory> = {
+export const CATEGORY_OF_KIND: Record<PositionKind, AllocationCategory> = {
   stock: "stocks",
   etf: "funds",
   fund: "funds",

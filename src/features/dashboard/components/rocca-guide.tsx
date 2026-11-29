@@ -23,32 +23,33 @@ export function RoccaGuide() {
           tone="control"
           title={copy.title}
           titleId="rocca-guide-title"
-          description={
+          action={
             <Badge
               aria-label={copy.modeLabel}
-              className={cn(
-                "mt-1 h-6 gap-2 px-2.5 text-xs",
-                toneClasses.control.tile,
-              )}
+              className={cn("h-6 gap-1.5 px-2.5", toneClasses.control.tile)}
             >
               <span
                 aria-hidden
-                className="size-2 rounded-full bg-control ring-4 ring-control/15"
+                className="size-1.5 rounded-full bg-control ring-3 ring-control/20"
               />
               {copy.mode}
             </Badge>
           }
         />
-        <CardContent className="grid gap-2">
-          <p className="text-base leading-relaxed">{copy.body}</p>
-          <p className="text-sm text-muted-foreground">{copy.next}</p>
+        <CardContent className="grid gap-1.5">
+          <p className="text-sm leading-relaxed">{copy.body}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {copy.next}
+          </p>
         </CardContent>
-        <CardFooter className="justify-between gap-3">
+        <CardFooter className="justify-between gap-3 py-3.5">
           <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <MessageCircleIcon aria-hidden className="size-4" />
             {copy.ask}
           </span>
-          <Badge variant="secondary">{copy.soon}</Badge>
+          <Badge variant="outline" className="text-muted-foreground">
+            {copy.soon}
+          </Badge>
         </CardFooter>
       </Card>
     </section>

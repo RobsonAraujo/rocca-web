@@ -46,16 +46,16 @@ export function AccountRow({
           <>
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="flex min-w-0 items-center gap-2">
-                <span id={titleId} className="truncate font-medium">
+                <span id={titleId} className="truncate text-sm font-medium">
                   {name}
                 </span>
                 <AccountBadges account={account} />
               </span>
-              <span className="truncate text-sm text-muted-foreground">
+              <span className="truncate text-xs text-muted-foreground">
                 {account.maskedNumber} · {rowStatus(account)}
               </span>
             </span>
-            <span className="text-base font-medium tabular-nums">
+            <span className="text-sm font-medium tabular-nums">
               {account.totalValue
                 ? formatMoney(
                     account.totalValue.cents,

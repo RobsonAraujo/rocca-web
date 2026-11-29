@@ -83,19 +83,83 @@ describe("PortfolioView", () => {
     const allocation = screen.getByRole("region", {
       name: "Where your money is",
     })
-    const [stocks, cash] = within(allocation).getAllByRole("listitem")
+    const list = within(allocation).getByRole("list", {
+      name: "Your money by type of investment",
+    })
+    const [stocks, cash] = within(list).getAllByRole("listitem")
     expect(stocks).toHaveTextContent(/Stocks.*\$638.*52%/)
     expect(cash).toHaveTextContent(/Cash, not invested.*\$596.*48%/)
-    expect(
-      within(allocation).getByRole("img", {
-        name: /Stocks 52%, Cash, not invested 48%/,
-      }),
-    ).toBeInTheDocument()
     expect(
       within(allocation).getByRole("button", {
         name: "What does “Stocks” mean?",
       }),
     ).toBeInTheDocument()
+  })
+
+  it("counts brokerages, accounts and holdings under the total", () => {
+    renderView()
+
+    const glance = screen.getByLabelText("Portfolio at a glance")
+    expect(glance).toHaveTextContent(/Brokerages\s*2/)
+    expect(glance).toHaveTextContent(/Accounts\s*3/)
+    expect(glance).toHaveTextContent(/Holdings\s*1/)
+    expect(
+      screen.getByRole("region", { name: "Your portfolio" }),
+    ).toHaveTextContent(/Updated/)
+  })
+
+  it("lists every holding in the total in one table, and says what it leaves out", () => {
+    renderView()
+
+    const holdings = screen.getByRole("region", { name: "Holdings" })
+    expect(holdings).toHaveTextContent("1 position across 2 accounts")
+    const table = within(holdings).getByRole("table", {
+      name: "Every holding across the accounts in your total",
+    })
+    const [, apple, cash] = within(table).getAllByRole("row")
+    expect(apple).toHaveTextContent("AAPL")
+    expect(apple).toHaveTextContent("Apple Inc. · Individual")
+    expect(apple).toHaveTextContent("$638.09")
+    expect(apple).toHaveTextContent("52%")
+    expect(cash).toHaveTextContent("Cash, not invested")
+    expect(cash).toHaveTextContent("$596.47")
+    expect(holdings).toHaveTextContent(
+      "One account isn't in your total (paper or another currency)",
+    )
+  })
+
+  it("says why holdings are empty when every account is outside the total", () => {
+    renderView({
+      portfolio: {
+        connections: [testConnection],
+        accounts: [
+          { ...testAccount, isPaper: true, holdings: testHoldings },
+          { ...testAccount, id: "ira", isPaper: true, holdings: testHoldings },
+        ],
+      },
+    })
+
+    const holdings = screen.getByRole("region", { name: "Holdings" })
+    expect(holdings).toHaveTextContent(
+      "2 accounts aren't in your total (paper or another currency)",
+    )
+    expect(holdings).not.toHaveTextContent(/No positions yet|0 positions/)
+    expect(within(holdings).queryByRole("table")).not.toBeInTheDocument()
+    expect(screen.getByLabelText("Portfolio at a glance")).toHaveTextContent(
+      /Holdings\s*2/,
+    )
+  })
+
+  it("points to a broken connection from the top of the page", () => {
+    renderView()
+
+    expect(
+      screen.getByText("Fidelity needs to be reconnected"),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Review" })).toHaveAttribute(
+      "href",
+      "#accounts",
+    )
   })
 
   it("lists accounts under their brokerage as rows, with exact values", () => {

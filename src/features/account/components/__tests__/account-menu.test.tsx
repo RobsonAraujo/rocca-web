@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
+
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 
 import { AccountMenu, getInitials } from "../account-menu"
 
@@ -16,13 +19,21 @@ describe("getInitials", () => {
 })
 
 describe("AccountMenu", () => {
-  it("shows who is signed in, with the actions it's given", () => {
+  it("shows who is signed in, and opens the actions it's given", async () => {
     render(
       <AccountMenu label="Maya Chen">
-        <button type="submit">Sign out</button>
+        <DropdownMenuItem>Sign out</DropdownMenuItem>
       </AccountMenu>,
     )
-    expect(screen.getByText("Maya Chen")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument()
+
+    const trigger = screen.getByRole("button", { name: "Maya Chen" })
+    expect(screen.queryByRole("menuitem")).not.toBeInTheDocument()
+
+    await userEvent.click(trigger)
+
+    const menu = await screen.findByRole("menu")
+    expect(menu).toHaveTextContent("Signed in as")
+    expect(menu).toHaveTextContent("Maya Chen")
+    expect(screen.getByRole("menuitem", { name: "Sign out" })).toBeVisible()
   })
 })

@@ -62,6 +62,14 @@ export function multiplyDecimals(a: Decimal, b: Decimal): Decimal {
   }
 }
 
+/** Exact sum: the result keeps the larger scale, so "0.1" + "0.25" is "0.35". */
+export function addDecimals(a: Decimal, b: Decimal): Decimal {
+  const scale = Math.max(a.scale, b.scale)
+  const align = (value: Decimal) =>
+    value.coefficient * TEN ** BigInt(scale - value.scale)
+  return { coefficient: align(a) + align(b), scale }
+}
+
 /** Rounds to the nearest cent, halves away from zero (like `Intl.NumberFormat`). */
 export function decimalToCents(value: Decimal): Cents {
   const numerator = value.coefficient * HUNDRED

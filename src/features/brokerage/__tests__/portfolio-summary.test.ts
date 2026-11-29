@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest"
 import {
   accountName,
   groupByConnection,
+  holdingsCount,
   isSyncing,
+  oldestHoldingsUpdate,
   sortByValue,
   totalValue,
 } from "../portfolio-summary"
@@ -141,5 +143,47 @@ describe("isSyncing", () => {
     ]) {
       expect(isSyncing(portfolio, now)).toBe(false)
     }
+  })
+})
+
+describe("oldestHoldingsUpdate", () => {
+  it("dates the total by its stalest account, ignoring ones outside it", () => {
+    const at = (
+      updatedAt: string,
+      overrides: Partial<AccountWithHoldings> = {},
+    ) => account({ holdings: { ...testHoldings, updatedAt }, ...overrides })
+
+    expect(
+      oldestHoldingsUpdate({
+        connections: [testConnection],
+        accounts: [
+          at("2026-11-28T15:00:00.000Z"),
+          at("2026-11-28T09:30:00.000Z", { id: "older" }),
+          at("2026-11-01T00:00:00.000Z", { id: "paper", isPaper: true }),
+          account({ id: "broken", holdings: null }),
+        ],
+      }),
+    ).toBe("2026-11-28T09:30:00.000Z")
+  })
+
+  it("has no date when no account in the total has holdings", () => {
+    expect(
+      oldestHoldingsUpdate({ connections: [testConnection], accounts: [] }),
+    ).toBeNull()
+  })
+})
+
+describe("holdingsCount", () => {
+  it("adds up positions in every account, paper ones included", () => {
+    expect(
+      holdingsCount({
+        connections: [testConnection],
+        accounts: [
+          account(),
+          account({ id: "paper", isPaper: true }),
+          account({ id: "broken", holdings: null }),
+        ],
+      }),
+    ).toBe(2)
   })
 })

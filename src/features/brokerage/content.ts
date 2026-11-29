@@ -47,6 +47,7 @@ export const brokerageContent = {
     unavailable: "Brokerage connections aren't available right now.",
     generic: "We couldn't reach SnapTrade. Please try again in a minute.",
   },
+  loading: "Loading your portfolio…",
   empty: {
     title: "See all your investments in one place",
     description: `Link a brokerage account to see your portfolio here. ${name} can only read it: no trades, no transfers.`,
@@ -72,6 +73,13 @@ export const brokerageContent = {
     notCountedTip:
       "Paper accounts, accounts in other currencies, and accounts with no reported value aren't added to this total.",
     liveNote: `Read live from your brokerage each time you open ${name}. ${name} doesn't keep a copy.`,
+    updated: "Updated",
+    stats: {
+      label: "Portfolio at a glance",
+      brokerages: "Brokerages",
+      accounts: "Accounts",
+      holdings: "Holdings",
+    },
     connectAnother: "Connect another brokerage",
     allocation: {
       title: "Where your money is",
@@ -109,6 +117,47 @@ export const brokerageContent = {
     accounts: {
       title: "Your accounts",
       description: "Select an account to see what's in it.",
+    },
+    table: {
+      title: "Holdings",
+      description: (positions: number, accounts: number) =>
+        `${positions} ${positions === 1 ? "position" : "positions"} across ${accounts} ${accounts === 1 ? "account" : "accounts"}`,
+      empty:
+        "No positions yet. Cash shows up here too once your brokerage sends it.",
+      filterLabel: "Filter holdings by type",
+      all: "All",
+      filters: {
+        stocks: "Stocks",
+        funds: "ETFs & funds",
+        bonds: "Bonds",
+        crypto: "Crypto",
+        other: "Other",
+        cash: "Cash",
+      },
+      searchLabel: "Search holdings",
+      searchPlaceholder: "Search by symbol or name",
+      caption: "Every holding across the accounts in your total",
+      columns: {
+        asset: "Asset",
+        type: "Type",
+        quantity: "Quantity",
+        price: "Price",
+        value: "Value",
+        weight: "Weight",
+      },
+      sortBy: (column: string) => `Sort by ${column}`,
+      cashKind: "Cash",
+      accountsCount: (count: number) => `${count} accounts`,
+      showAll: (count: number) => `Show all ${count}`,
+      showFewer: "Show fewer",
+      noMatches: "No holdings match that search.",
+      clear: "Clear search and filter",
+      excluded: (count: number) =>
+        `${count === 1 ? "One account isn't" : `${count} accounts aren't`} in your total (paper or another currency), so ${count === 1 ? "its positions aren't" : "their positions aren't"} listed here. You'll find them under Your accounts.`,
+      missing: (count: number) =>
+        count === 1
+          ? "One account's positions couldn't load, so they aren't listed."
+          : `${count} accounts' positions couldn't load, so they aren't listed.`,
     },
     sync: {
       loadingTitle: "Loading your accounts",
@@ -153,6 +202,14 @@ export const brokerageContent = {
         `${quantity} ${unit}${quantity === "1" ? "" : "s"}`,
       at: (price: string) => `at ${price}`,
     },
+  },
+  alerts: {
+    reconnect: (brokerages: readonly string[]) =>
+      brokerages.length === 1
+        ? `${brokerages[0]} needs to be reconnected`
+        : `${brokerages.length} brokerages need to be reconnected`,
+    reconnectHint: "Until then, their accounts may be out of date.",
+    review: "Review",
   },
   connection: {
     needsReconnect: "Needs reconnect",

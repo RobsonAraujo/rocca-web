@@ -34,22 +34,25 @@ export function ConnectionGroup({
   const { brokerageName } = connection
 
   return (
-    <section aria-labelledby={titleId} className="grid gap-3">
+    <section
+      aria-labelledby={titleId}
+      className="grid gap-3 px-(--card-spacing) py-4"
+    >
       <div className="flex items-center gap-3">
-        <Avatar className="size-10 rounded-xl after:rounded-xl">
+        <Avatar className="size-9 rounded-[0.625rem] after:rounded-[0.625rem]">
           {connection.logoUrl && (
             <AvatarImage
               src={connection.logoUrl}
               alt=""
-              className="rounded-xl"
+              className="rounded-[0.625rem]"
             />
           )}
-          <AvatarFallback className="rounded-xl text-xs font-semibold">
+          <AvatarFallback className="rounded-[0.625rem] text-xs font-semibold">
             {brokerageName.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 id={titleId} className="truncate text-base font-medium">
+          <h3 id={titleId} className="truncate text-sm font-semibold">
             {brokerageName}
           </h3>
           {connection.disabled ? (
@@ -99,7 +102,7 @@ export function ConnectionGroup({
       )}
 
       {accounts.length > 0 && (
-        <ul className="grid gap-2">
+        <ul className="-mx-2 grid gap-0.5">
           {accounts.map((account) => (
             <li key={account.id}>
               <AccountRow

@@ -197,3 +197,9 @@ export const termsOfUse: LegalDocumentContent = {
   ],
   related: { label: "Read our Privacy Policy", href: routes.privacy },
 }
+
+/** The legal pages, for the footers of the app and auth pages. */
+export const legalLinks = [
+  { label: privacyPolicy.title, href: routes.privacy },
+  { label: termsOfUse.title, href: routes.terms },
+] as const
