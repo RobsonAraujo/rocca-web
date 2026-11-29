@@ -107,7 +107,8 @@ Other common files: `schema.ts` (Zod, shared by client and server), `types.ts`, 
   - **(debt)** `/demo` and `/preview` hand-build cards and avatars. Don't copy them.
 - Don't hand-write what the CLI generates, and don't edit `components/ui` without a reason.
 - Base UI composes with the `render` prop (`<TooltipTrigger render={children} />`), not `asChild`.
-- Classes with `cn` from `@/lib/utils`.
+- Classes with `cn` from `@/lib/utils`. The shadcn registry imports it from the bare `cn` package: after `pnpm exec shadcn add`, change that import to `@/lib/utils`, whose `cn` knows our type scale (otherwise `text-eyebrow` merges as a color and drops `text-muted-foreground`).
+- Type scale tokens: `text-display` (money), `text-title` (page titles), `text-section`, `text-card-title`, `text-eyebrow` (with `uppercase`). Body stays on `text-base`/`text-sm`. A new size goes in `globals.css` and `TYPE_SCALE` in `lib/utils.ts`.
 - Single light theme. Colors only through `globals.css` tokens or `toneClasses` from `components/product/tone.tsx`: `attention` (needs action), `control` (autonomy and rules) and `learn` (lessons). No hex values or Tailwind palette colors (`text-emerald-600`) in components.
 - Don't remove the `@custom-variant dark` from `globals.css`: it keeps shadcn's `dark:` classes switched off.
 - Accessibility: semantic HTML, a label on every input, visible focus, minimum 4.5:1 contrast, and everything usable from the keyboard. Icon-only buttons get an `aria-label`.

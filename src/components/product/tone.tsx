@@ -1,3 +1,4 @@
+import { cva, type VariantProps } from "class-variance-authority"
 import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -18,7 +19,8 @@ export const toneClasses: Record<
   { tile: string; ring: string; text: string; soft: string; solid: string }
 > = {
   brand: {
-    tile: "bg-brand/10 text-brand",
+    // brand-50 rather than brand/10: the tint keeps the icon/text at 4.8:1.
+    tile: "bg-brand-50 text-brand",
     ring: "ring-brand/20",
     text: "text-brand",
     soft: "bg-brand/[0.06]",
@@ -47,26 +49,41 @@ export const toneClasses: Record<
   },
 }
 
+const iconTileVariants = cva("grid shrink-0 place-items-center", {
+  variants: {
+    size: {
+      // Rows and compact widgets.
+      sm: "size-9 rounded-[0.625rem] [&>svg]:size-[1.125rem]",
+      // Card and section headers.
+      md: "size-11 rounded-xl [&>svg]:size-[1.375rem]",
+      // Empty states and welcomes.
+      lg: "size-16 rounded-2xl [&>svg]:size-8",
+    },
+  },
+  defaultVariants: { size: "sm" },
+})
+
 /** Icon on a soft square of its tone: the identity mark of a widget. */
 export function IconTile({
   icon: Icon,
   tone,
+  size,
   className,
 }: {
   icon: LucideIcon
   tone: Tone
   className?: string
-}) {
+} & VariantProps<typeof iconTileVariants>) {
   return (
     <span
       aria-hidden
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-xl",
+        iconTileVariants({ size }),
         toneClasses[tone].tile,
         className,
       )}
     >
-      <Icon className="size-[1.125rem]" />
+      <Icon strokeWidth={1.75} />
     </span>
   )
 }

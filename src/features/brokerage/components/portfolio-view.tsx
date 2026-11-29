@@ -1,77 +1,62 @@
-import { PlusIcon } from "lucide-react"
-import Link from "next/link"
+import { LockIcon } from "lucide-react"
 
-import { buttonVariants } from "@/components/ui/button"
-import { routes } from "@/config/routes"
-import { formatMoney } from "@/lib/money"
+import { cn } from "@/lib/utils"
 
 import { brokerageContent } from "../content"
-import {
-  groupByConnection,
-  TOTAL_CURRENCY,
-  totalValue,
-} from "../portfolio-summary"
 import type { Portfolio } from "../types"
 
-import { ConnectionGroup } from "./connection-group"
+import { AccountsCard } from "./accounts-card"
+import { AllocationCard } from "./allocation-card"
 import { PortfolioSync } from "./portfolio-sync"
+import { PortfolioTotal } from "./portfolio-total"
 
 const copy = brokerageContent.portfolio
 
 /**
- * The user's real portfolio: a total, then each brokerage and its accounts.
- * While SnapTrade is still syncing, a banner waits for its webhooks.
+ * The user's real portfolio, one question at a time: how much (the total),
+ * where it is (by type), then each brokerage and its accounts. `aside` is
+ * a column the page fills (e.g. the agent's card): beside the total on wide
+ * screens, right under it on a phone. While SnapTrade is still syncing, a
+ * notice waits for its webhooks.
  */
 export function PortfolioView({
   portfolio,
   syncing,
   eventsVersion,
+  aside,
 }: {
   portfolio: Portfolio
   syncing: boolean
   eventsVersion: string | null
+  aside?: React.ReactNode
 }) {
-  const total = totalValue(portfolio)
-
   return (
-    <section aria-labelledby="portfolio-title" className="space-y-8">
-      <h2 id="portfolio-title" className="sr-only">
-        {copy.title}
-      </h2>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">
-            {copy.totalLabel}
-          </p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
-            {formatMoney(total.cents, TOTAL_CURRENCY)}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {copy.totalCounted(total.counted)}
-            {total.notCounted > 0 && <>. {copy.notCounted(total.notCounted)}</>}
-          </p>
-        </div>
-        <Link
-          href={routes.connectBrokerage}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          <PlusIcon aria-hidden />
-          {copy.connectAnother}
-        </Link>
-      </div>
+    <section
+      aria-label={copy.title}
+      className={cn(
+        "grid gap-6 lg:gap-x-8 lg:gap-y-10",
+        aside && "lg:grid-cols-[minmax(0,1fr)_20rem]",
+      )}
+    >
+      <PortfolioTotal portfolio={portfolio} />
 
-      {syncing && (
-        <PortfolioSync key={eventsVersion ?? "none"} since={eventsVersion} />
+      {aside && (
+        <div className="grid content-start gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          {aside}
+        </div>
       )}
 
-      {groupByConnection(portfolio).map(({ connection, accounts }) => (
-        <ConnectionGroup
-          key={connection.id}
-          connection={connection}
-          accounts={accounts}
-          syncing={syncing}
-        />
-      ))}
+      <div className="grid min-w-0 content-start gap-6">
+        {syncing && (
+          <PortfolioSync key={eventsVersion ?? "none"} since={eventsVersion} />
+        )}
+        <AllocationCard portfolio={portfolio} />
+        <AccountsCard portfolio={portfolio} syncing={syncing} />
+        <p className="flex items-start gap-2 text-sm text-muted-foreground">
+          <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
+          {copy.liveNote}
+        </p>
+      </div>
     </section>
   )
 }

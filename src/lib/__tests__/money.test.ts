@@ -5,6 +5,8 @@ import {
   decimalToCents,
   decimalToString,
   formatMoney,
+  formatMoneyParts,
+  formatMoneyRounded,
   formatQuantity,
   formatUnitPrice,
   formatUsd,
@@ -110,6 +112,39 @@ describe("formatMoney", () => {
   it("formats cents in their currency", () => {
     expect(formatMoney(123456, "USD")).toBe("$1,234.56")
     expect(formatMoney(1200, "CAD")).toBe("CA$12.00")
+  })
+})
+
+describe("formatMoneyParts", () => {
+  it("splits where the cents start, and the parts spell formatMoney", () => {
+    expect(formatMoneyParts(4821307, "USD")).toEqual({
+      whole: "$48,213",
+      fraction: ".07",
+    })
+    for (const [value, currency] of [
+      [123456, "USD"],
+      [-98765, "USD"],
+      [1200, "CAD"],
+      [0, "USD"],
+    ] as const) {
+      const { whole, fraction } = formatMoneyParts(value, currency)
+      expect(whole + fraction).toBe(formatMoney(value, currency))
+    }
+  })
+
+  it("keeps the sign with the whole part", () => {
+    expect(formatMoneyParts(-150, "USD")).toEqual({
+      whole: "-$1",
+      fraction: ".50",
+    })
+  })
+})
+
+describe("formatMoneyRounded", () => {
+  it("rounds to whole units, halves away from zero", () => {
+    expect(formatMoneyRounded(2218040, "USD")).toBe("$22,180")
+    expect(formatMoneyRounded(2218050, "USD")).toBe("$22,181")
+    expect(formatMoneyRounded(-150, "USD")).toBe("-$2")
   })
 })
 

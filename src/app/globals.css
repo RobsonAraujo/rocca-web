@@ -13,9 +13,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: var(--font-instrument-sans);
+  --font-heading: var(--font-instrument-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,24 +47,64 @@
   --color-canvas: var(--canvas);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
   --color-attention: var(--attention);
   --color-control: var(--control);
   --color-learn: var(--learn);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Cards 16px, controls 12px, small pieces 6–8px; pills use rounded-full. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 1.75rem;
 }
 
-/*
- * Elevation: soft, ink-tinted shadows
- * so cards read as raised paper. `soft` for resting surfaces, `float` for the
- * product showcase.
- */
 @theme {
+  /*
+   * Type scale. The sophistication comes from the jump between levels:
+   * money and page titles are large and medium weight, with tight tracking.
+   * Body text stays on Tailwind's text-base (16px) and text-sm (14px).
+   */
+  --text-display: clamp(2.625rem, 1.9rem + 3vw, 4rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 500;
+  --text-title: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.025em;
+  --text-title--font-weight: 500;
+  --text-section: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  --text-section--line-height: 1.12;
+  --text-section--letter-spacing: -0.02em;
+  --text-section--font-weight: 500;
+  --text-card-title: 1.1875rem;
+  --text-card-title--line-height: 1.3;
+  --text-card-title--letter-spacing: -0.01em;
+  --text-card-title--font-weight: 500;
+  /* Small uppercase metadata labels: pair with `uppercase`. */
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 500;
+
+  /* Short and ease-out: the interface responds, it doesn't perform. */
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+
   /* The "Start" bubble over the next lesson on the course path. */
   --animate-float: float 2.4s ease-in-out infinite;
 
@@ -111,7 +150,15 @@
     }
   }
 
+  /*
+   * Elevation: depth comes from layers and hairline borders, not shadows.
+   * `soft` for resting surfaces that float (auth card), `lift` only on hover
+   * of something clickable, `float` for the product showcase.
+   */
   --shadow-soft: 0 1px 2px 0 oklch(0.2 0.012 260 / 0.05);
+  --shadow-lift:
+    0 1px 2px 0 oklch(0.2 0.012 260 / 0.04),
+    0 10px 24px -12px oklch(0.2 0.012 260 / 0.18);
   --shadow-float:
     0 1px 2px 0 oklch(0.2 0.012 260 / 0.04),
     0 24px 48px -20px oklch(0.2 0.012 260 / 0.2);
@@ -125,8 +172,8 @@
   color-scheme: light;
   --background: oklch(0.985 0.003 90);
   /*
-   * App canvas (the dashboard preview): a step below the white cards, so
-   * surfaces read by their hairline border alone, without shadows.
+   * App canvas: a step below the white cards, so surfaces read by their
+   * hairline border alone, without shadows.
    */
   --canvas: oklch(0.968 0.003 90);
   --foreground: oklch(0.2 0.012 260);
@@ -142,17 +189,37 @@
   --muted-foreground: oklch(0.48 0.01 260);
   --accent: oklch(0.955 0.004 90);
   --accent-foreground: oklch(0.2 0.012 260);
-  --destructive: oklch(0.577 0.245 27.325);
+  /* A sober red: 6.5:1 on white. Money UI shouldn't shout. */
+  --destructive: oklch(0.5 0.15 27);
   --border: oklch(0.9 0.005 90);
   --input: oklch(0.88 0.005 90);
   --ring: oklch(0.52 0.12 162 / 50%);
+  /* Same value as --brand-600; kept literal so email/theme.test.ts can read it. */
   --brand: oklch(0.52 0.12 162);
   --brand-foreground: oklch(0.985 0.003 90);
   /*
+   * The brand in intensities (hue 162). 50–100: chip and badge fills.
+   * 600: icons, links, active states (4.8:1 on 50). 900–950: dark bands.
+   */
+  --brand-50: oklch(0.976 0.018 162);
+  --brand-100: oklch(0.948 0.038 162);
+  --brand-200: oklch(0.9 0.068 162);
+  --brand-300: oklch(0.83 0.1 162);
+  --brand-400: oklch(0.72 0.128 162);
+  --brand-500: oklch(0.62 0.135 162);
+  --brand-600: oklch(0.52 0.12 162);
+  --brand-700: oklch(0.45 0.1 162);
+  --brand-800: oklch(0.38 0.08 162);
+  --brand-900: oklch(0.31 0.062 162);
+  --brand-950: oklch(0.22 0.045 162);
+  /* Gains and losses: calm, never neon. Both pass 4.5:1 on white. */
+  --gain: oklch(0.47 0.1 158);
+  --loss: oklch(0.52 0.11 25);
+  /*
    * Accents that give each idea in the dashboard its own identity. All pass
    * 4.5:1 as text on white and on their own 10% tint.
-   * attention = needs your action, control = autonomy and rules,
-   * learn = lessons and explanations.
+   * attention = needs your action, control = autonomy, rules and the agent's
+   * mode, learn = lessons and explanations.
    */
   --attention: oklch(0.53 0.14 55);
   --control: oklch(0.52 0.19 292);
@@ -162,7 +229,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -186,5 +253,16 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+  /* Every transition and animation collapses for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

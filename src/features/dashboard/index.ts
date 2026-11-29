@@ -4,4 +4,5 @@ export {
   DashboardHome,
   DashboardHomeSkeleton,
 } from "./components/dashboard-home"
+export { RoccaGuide } from "./components/rocca-guide"
 export { dashboardContent } from "./content"

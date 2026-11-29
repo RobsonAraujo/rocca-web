@@ -15,6 +15,6 @@ export const emailColors = {
   brandForeground: "#fbfaf8",
 } as const
 
-/** Geist isn't available in inboxes; each client uses its own system font. */
+/** The app's font isn't available in inboxes; each client uses its own system font. */
 export const emailFont =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"

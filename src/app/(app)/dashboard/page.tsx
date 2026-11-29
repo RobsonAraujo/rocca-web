@@ -4,7 +4,11 @@ import { Suspense } from "react"
 import { getCurrentAccount } from "@/features/account/server"
 import { ConnectResultToast, PortfolioSkeleton } from "@/features/brokerage"
 import { PortfolioSection } from "@/features/brokerage/server"
-import { dashboardContent, DashboardHome } from "@/features/dashboard"
+import {
+  dashboardContent,
+  DashboardHome,
+  RoccaGuide,
+} from "@/features/dashboard"
 
 export const metadata: Metadata = { title: dashboardContent.metadataTitle }
 
@@ -19,7 +23,7 @@ export default async function DashboardPage({
     <DashboardHome name={account.fullName}>
       <ConnectResultToast />
       <Suspense fallback={<PortfolioSkeleton />}>
-        <PortfolioSection searchParams={searchParams} />
+        <PortfolioSection searchParams={searchParams} aside={<RoccaGuide />} />
       </Suspense>
     </DashboardHome>
   )

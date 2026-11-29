@@ -118,6 +118,39 @@ export function formatMoney(cents: Cents, currency: string): string {
   )
 }
 
+/**
+ * The same text as `formatMoney`, split where the cents start, so a large
+ * figure can set them smaller: { whole: "$1,234", fraction: ".56" }.
+ */
+export function formatMoneyParts(
+  cents: Cents,
+  currency: string,
+): { whole: string; fraction: string } {
+  const parts = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+  }).formatToParts(exact(centsToString(cents)))
+  const decimalAt = parts.findIndex((part) => part.type === "decimal")
+  const join = (from: number, to?: number) =>
+    parts
+      .slice(from, to)
+      .map((part) => part.value)
+      .join("")
+  return decimalAt === -1
+    ? { whole: join(0), fraction: "" }
+    : { whole: join(0, decimalAt), fraction: join(decimalAt) }
+}
+
+/** "$1,235": to the nearest whole unit, for when cents don't matter. */
+export function formatMoneyRounded(cents: Cents, currency: string): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(exact(centsToString(cents)))
+}
+
 /** A quantity of shares or coins, exact up to 8 decimals: "3.5", "0.00012345". */
 export function formatQuantity(value: string): string {
   parseDecimal(value)

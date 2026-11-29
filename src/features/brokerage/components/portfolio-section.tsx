@@ -19,12 +19,15 @@ import { PortfolioView } from "./portfolio-view"
  * The dashboard's portfolio, read live. Render it inside <Suspense>: it waits
  * on the provider. A failure shows a notice here instead of breaking the page.
  * `searchParams` says the user just came back from connecting, when SnapTrade
- * may not list the new connection yet.
+ * may not list the new connection yet. `aside` sits beside the portfolio
+ * once there is one (see PortfolioView).
  */
 export async function PortfolioSection({
   searchParams,
+  aside,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
+  aside?: React.ReactNode
 }) {
   const justConnected =
     (await searchParams)[CONNECT_RESULT_PARAM] === "connected"
@@ -55,6 +58,7 @@ export async function PortfolioSection({
       portfolio={state.portfolio}
       syncing={isSyncing(state.portfolio, new Date())}
       eventsVersion={state.eventsVersion}
+      aside={aside}
     />
   )
 }

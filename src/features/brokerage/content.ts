@@ -48,9 +48,18 @@ export const brokerageContent = {
     generic: "We couldn't reach SnapTrade. Please try again in a minute.",
   },
   empty: {
-    title: "Connect your first brokerage",
+    title: "See all your investments in one place",
     description: `Link a brokerage account to see your portfolio here. ${name} can only read it: no trades, no transfers.`,
     cta: "Connect a brokerage",
+    stepsTitle: "Getting started",
+    steps: {
+      account: "Create your account",
+      connect: "Connect a brokerage",
+      ask: `Ask ${name} about your portfolio`,
+    },
+    done: "Done",
+    soon: "Coming soon",
+    assurance: `Read-only, and ${name} never sees your brokerage password.`,
   },
   portfolio: {
     title: "Your portfolio",
@@ -58,8 +67,49 @@ export const brokerageContent = {
     totalCounted: (count: number) =>
       `Across ${count} ${count === 1 ? "account" : "accounts"}`,
     notCounted: (count: number) =>
-      `${count} ${count === 1 ? "account isn't" : "accounts aren't"} included: paper accounts, other currencies, or no value reported.`,
+      `${count} ${count === 1 ? "account isn't" : "accounts aren't"} included`,
+    notCountedLabel: "Why aren't some accounts included?",
+    notCountedTip:
+      "Paper accounts, accounts in other currencies, and accounts with no reported value aren't added to this total.",
+    liveNote: `Read live from your brokerage each time you open ${name}. ${name} doesn't keep a copy.`,
     connectAnother: "Connect another brokerage",
+    allocation: {
+      title: "Where your money is",
+      description: "Your investments, by type",
+      barLabel: "Your money by type of investment",
+      tipLabel: (label: string) => `What does “${label}” mean?`,
+      missing: (count: number) =>
+        count === 1
+          ? "One account's positions couldn't load, so it isn't in this breakdown."
+          : `${count} accounts' positions couldn't load, so they aren't in this breakdown.`,
+      categories: {
+        stocks: { label: "Stocks", tip: "A share of a single company." },
+        funds: {
+          label: "ETFs & funds",
+          tip: "A basket of many investments that you buy as one.",
+        },
+        bonds: {
+          label: "Bonds",
+          tip: "A loan to a company or government that pays interest.",
+        },
+        crypto: {
+          label: "Crypto",
+          tip: "Digital assets like Bitcoin, held at your brokerage.",
+        },
+        other: {
+          label: "Other",
+          tip: "Options and anything else that doesn't fit the groups above.",
+        },
+        cash: {
+          label: "Cash, not invested",
+          tip: "Money in your account that isn't invested in anything yet.",
+        },
+      },
+    },
+    accounts: {
+      title: "Your accounts",
+      description: "Select an account to see what's in it.",
+    },
     sync: {
       loadingTitle: "Loading your accounts",
       loadingDescription:
@@ -70,23 +120,38 @@ export const brokerageContent = {
       refresh: "Refresh",
     },
     account: {
-      cash: "Cash",
-      value: "Value",
+      cash: "Cash, not invested",
       updated: "Updated",
       paper: "Paper",
+      paperLabel: "What's a paper account?",
+      paperTip:
+        "A practice account with pretend money. It isn't added to your total.",
       notInTotal: "Not in total",
       holdingsUnavailable:
         "We couldn't load this account's positions right now. Try again in a minute.",
+      holdingsUnavailableShort: "Positions unavailable right now",
       noPositions: "No positions in this account.",
       loadingPositions: "Loading positions from your brokerage…",
+      holdingsCount: (count: number) =>
+        `${count} ${count === 1 ? "holding" : "holdings"}`,
+      close: "Close",
     },
-    table: {
+    holdings: {
       caption: (account: string) => `Positions in ${account}`,
-      holding: "Holding",
-      quantity: "Quantity",
-      price: "Price",
-      value: "Value",
       unknown: "—",
+      kinds: {
+        stock: "Stock",
+        etf: "ETF",
+        fund: "Fund",
+        crypto: "Crypto",
+        option: "Option",
+        bond: "Bond",
+        other: "Other",
+      },
+      // "3.5 shares at $182.31": the detail a beginner can skip.
+      amount: (quantity: string, unit: "share" | "contract" | "unit") =>
+        `${quantity} ${unit}${quantity === "1" ? "" : "s"}`,
+      at: (price: string) => `at ${price}`,
     },
   },
   connection: {
@@ -100,7 +165,7 @@ export const brokerageContent = {
     reconnectPending: "Opening SnapTrade…",
     disconnect: "Disconnect",
     disconnectPending: "Disconnecting…",
-    disconnectLabel: (brokerage: string) => `Disconnect ${brokerage}`,
+    manageLabel: (brokerage: string) => `Manage ${brokerage}`,
     reconnectLabel: (brokerage: string) => `Reconnect ${brokerage}`,
     disconnected: "Disconnecting from SnapTrade…",
     disconnectSlow:
