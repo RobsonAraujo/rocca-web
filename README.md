@@ -415,6 +415,21 @@ Webhooks local (para a tela se atualizar sozinha depois de conectar ou desconect
 3. No dashboard do SnapTrade, aba **Webhooks**, cadastre `https://….trycloudflare.com/api/webhooks/snaptrade`. A URL muda a cada vez que o túnel reinicia: atualize lá quando isso acontecer.
 4. Sem o túnel, tudo funciona, mas a tela só se atualiza nas tentativas automáticas (20s e 60s) ou no botão "Refresh".
 
+Webhooks em produção (uma vez, antes de abrir as conexões):
+
+1. **Schema antes, app depois.** Rode `pnpm db:migrate:prod` para criar `brokerage_webhook_events`. Sem a tabela, o webhook responde 500 e o SnapTrade fica tentando de novo.
+2. **Chaves de produção na Vercel (Production):** `SNAPTRADE_CLIENT_ID` e `SNAPTRADE_CONSUMER_KEY` da chave de **produção** do SnapTrade, e um `BROKERAGE_CREDENTIALS_KEY` **novo** (`openssl rand -base64 32`), diferente do local. Faça o redeploy.
+   - A assinatura do webhook usa a `consumerKey`. Se a Vercel estiver com a chave de teste e o SnapTrade mandar eventos da de produção (ou o contrário), todos voltam 401.
+   - Guarde o `BROKERAGE_CREDENTIALS_KEY` num cofre. Sem ele, os segredos guardados não abrem mais e todos os usuários precisam reconectar.
+3. **No dashboard do SnapTrade**, com a chave de produção selecionada, aba **Webhooks**: cadastre `https://www.roccainvest.com/api/webhooks/snaptrade`.
+   - Use o endereço exato, com `www`. Se o domínio sem `www` redirecionar, o POST do SnapTrade pode não seguir o redirect.
+   - Não use a URL de um Preview da Vercel: a Deployment Protection barra o SnapTrade antes de chegar no app.
+   - A doc do SnapTrade não diz se cada chave tem a própria URL de webhook. Se o dashboard tiver uma URL só para as duas, ela fica na de produção, e o teste local fica sem webhook (a tela usa os refreshes automáticos).
+4. **Conferir:**
+   - `curl -i -X POST https://www.roccainvest.com/api/webhooks/snaptrade -d '{}'` deve voltar **401** (sem assinatura). Se voltar 503, faltam as variáveis do SnapTrade; se for 307/308 ou uma página de login, a URL ou o proxy estão errados.
+   - Conecte uma conta em produção e veja a tela se atualizar sozinha. Nos logs da Vercel não pode aparecer `[brokerage] Rejected a webhook with a bad signature`.
+   - No Supabase de prod, Table Editor → `brokerage_webhook_events`: devem aparecer linhas novas, só com tipo, ids e horários.
+
 Apagar a conta de um usuário: apague o usuário no SnapTrade **antes** de apagar no Supabase (ver o runbook em [`docs/snaptrade-rules.md`](docs/snaptrade-rules.md)).
 
 ### Deploy do schema em produção
@@ -473,6 +488,9 @@ O app em produção lê as credenciais só das Environment Variables da Vercel. 
 | `TURNSTILE_SITE_KEY`                   | Site Key do Turnstile                                             | vazio (sem CAPTCHA) |
 | `MASSIVE_API_KEY`                      | chave da Massive (notícias ao vivo)                               | opcional            |
 | `FINNHUB_API_KEY`                      | chave da Finnhub (reserva das notícias)                           | opcional            |
+| `SNAPTRADE_CLIENT_ID`                  | client id da chave de **produção** do SnapTrade                   | vazio               |
+| `SNAPTRADE_CONSUMER_KEY`               | consumer key da chave de produção (também assina os webhooks)     | vazio               |
+| `BROKERAGE_CREDENTIALS_KEY`            | `openssl rand -base64 32`, diferente da local; guarde num cofre   | vazio               |
 
 - As duas chaves ficam em Supabase → Project Settings → API Keys. Sem a **secret**, o app não grava: a publishable é barrada pela tabela.
 - Preview sem `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_KEY` usa o mock em memória, para que deploys de PR não gravem inscrições de teste em prod. Sem Supabase, o login não funciona no Preview: o proxy trata todo mundo como deslogado.

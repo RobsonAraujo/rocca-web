@@ -185,7 +185,7 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 - [ ] Apply for production access and set up billing in the SnapTrade dashboard.
 - [ ] Privacy Policy names SnapTrade and says what we store.
 - [ ] The consent page text is final and reviewed.
-- [ ] Set the production webhook URL (`https://www.roccainvest.com/api/webhooks/snaptrade`) in the SnapTrade dashboard.
+- [ ] Set the production webhook URL (`https://www.roccainvest.com/api/webhooks/snaptrade`) in the SnapTrade dashboard. Step by step in the README, "Webhooks em produção".
 - [ ] Users get an email when a connection breaks (needs a job queue).
 - [ ] A rate limit on the public webhook endpoint.
 - [ ] Monitoring and alerting, so we can meet the 24-hour incident rule.
