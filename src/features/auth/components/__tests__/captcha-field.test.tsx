@@ -1,8 +1,8 @@
 import { render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import type { Turnstile } from "../captcha/turnstile"
-import { CaptchaField } from "./captcha-field"
+import type { Turnstile } from "@/features/auth/captcha/turnstile"
+import { CaptchaField } from "../captcha-field"
 
 let turnstile: { [K in keyof Turnstile]: ReturnType<typeof vi.fn> }
 

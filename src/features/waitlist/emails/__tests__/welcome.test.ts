@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { renderWelcomeEmail } from "./welcome"
+import { renderWelcomeEmail } from "../welcome"
 
 /**
- * welcome.html, next to this file, is the paste-ready version for a Resend
+ * emails/welcome.html (one folder up) is the paste-ready version for a Resend
  * broadcast, so its links and images use the production domain (the
  * NEXT_PUBLIC_SITE_URL in Vercel). After changing either, regenerate with
  * `pnpm exec vitest run src/features/waitlist/emails -u`.
@@ -17,7 +17,7 @@ const html = renderWelcomeEmail({
 
 describe("welcome email", () => {
   it("welcome.html matches the source", async () => {
-    await expect(html).toMatchFileSnapshot("./welcome.html")
+    await expect(html).toMatchFileSnapshot("../welcome.html")
   })
 
   it("carries Resend's unsubscribe link", () => {

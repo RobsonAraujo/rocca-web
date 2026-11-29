@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { startConnectionSchema } from "./schema"
+import { startConnectionSchema } from "../schema"
 
 const connectionId = "0b8f5a1c-2d3e-4f50-8a9b-c1d2e3f40516"
 

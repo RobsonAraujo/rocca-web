@@ -5,9 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { footer } from "@/features/landing/content"
 
-import { ASK_PATH, LEARN_PATH, PORTFOLIO_PATH, PREVIEW_PATH } from "./constants"
-import { ask, comingSoon, shell } from "./data"
-import { PreviewShell } from "./shell"
+import {
+  ASK_PATH,
+  LEARN_PATH,
+  PORTFOLIO_PATH,
+  PREVIEW_PATH,
+} from "../constants"
+import { ask, comingSoon, shell } from "../data"
+import { PreviewShell } from "../shell"
 
 const nav = vi.hoisted(() => ({ pathname: "/preview" }))
 

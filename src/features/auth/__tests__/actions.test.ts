@@ -10,11 +10,11 @@ import {
   signInAction,
   signOutAction,
   signUpAction,
-} from "./actions"
-import { getAuthGateway } from "./gateway"
-import type { AuthGateway } from "./gateway/types"
+} from "../actions"
+import { getAuthGateway } from "../gateway"
+import type { AuthGateway } from "../gateway/types"
 import { createFakeAuthGateway, testUserId } from "./test-utils"
-import { initialAuthFormState } from "./types"
+import { initialAuthFormState } from "../types"
 
 // redirect() works by throwing; the fake does the same so code after it never runs.
 const { RedirectSignal } = vi.hoisted(() => ({
@@ -30,7 +30,7 @@ vi.mock("next/navigation", () => ({
     throw new RedirectSignal(url)
   }),
 }))
-vi.mock("./gateway", () => ({ getAuthGateway: vi.fn() }))
+vi.mock("../gateway", () => ({ getAuthGateway: vi.fn() }))
 vi.mock("@/lib/auth/session", () => ({ verifySession: vi.fn() }))
 vi.mock("@/lib/supabase/server", () => ({
   clearSupabaseAuthCookies: vi.fn(),

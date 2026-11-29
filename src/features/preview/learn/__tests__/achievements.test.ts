@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import type { AchievementContext } from "./achievements"
-import { achievements, earnedAchievements, unitTrophies } from "./achievements"
-import { DEFAULT_LEARNED, concepts } from "./data"
+import type { AchievementContext } from "../achievements"
+import { achievements, earnedAchievements, unitTrophies } from "../achievements"
+import { DEFAULT_LEARNED, concepts } from "../data"
 
 const earned = (context: AchievementContext) =>
   earnedAchievements(context)

@@ -14,7 +14,7 @@ import {
   EVENTS_TABLE,
   CREDENTIALS_TABLE,
   SupabaseBrokerageRepository,
-} from "./supabase"
+} from "../supabase"
 
 /**
  * Runs against the LOCAL Supabase. Checks what unit tests can't: the

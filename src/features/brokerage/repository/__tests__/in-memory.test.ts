@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { InMemoryBrokerageRepository } from "./in-memory"
-import type { BrokerageCredential } from "./types"
+import { InMemoryBrokerageRepository } from "../in-memory"
+import type { BrokerageCredential } from "../types"
 
 const credential: BrokerageCredential = {
   userId: "user-1",

@@ -14,8 +14,8 @@ import {
   waitForEmail,
 } from "@test/integration/mailpit"
 
-import { SupabaseAuthGateway } from "./gateway/supabase"
-import { completeEmailLink, resetPassword } from "./service"
+import { SupabaseAuthGateway } from "../gateway/supabase"
+import { completeEmailLink, resetPassword } from "../service"
 
 /**
  * End to end on the LOCAL Supabase, minus the browser: the real emails

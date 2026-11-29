@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { Delta, directionOf } from "./delta"
+import { Delta, directionOf } from "../delta"
 
 describe("Delta", () => {
   it("reads the direction from the sign", () => {

@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { getPortfolioNews } from "./get-portfolio-news"
-import { createSimulatedProvider } from "./providers/simulated"
-import type { NewsProvider } from "./types"
+import { getPortfolioNews } from "../get-portfolio-news"
+import { createSimulatedProvider } from "../providers/simulated"
+import type { NewsProvider } from "../types"
 
 const setup = vi.hoisted(() => ({ providers: [] as NewsProvider[] }))
 
 // `use cache` and cacheLife only mean something inside Next; here the
 // function runs directly.
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }))
-vi.mock("./providers", () => ({ getNewsProviders: () => setup.providers }))
+vi.mock("../providers", () => ({ getNewsProviders: () => setup.providers }))
 
 const live = (name: string, fail = false): NewsProvider => ({
   name,

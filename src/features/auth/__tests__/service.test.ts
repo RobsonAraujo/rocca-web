@@ -9,7 +9,7 @@ import {
   signIn,
   signUp,
   startGoogleSignIn,
-} from "./service"
+} from "../service"
 import { createFakeAuthGateway, testUserId } from "./test-utils"
 
 const siteUrl = "http://localhost:3000"

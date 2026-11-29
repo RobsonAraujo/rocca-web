@@ -2,7 +2,7 @@ import { render } from "@testing-library/react"
 import { toast } from "sonner"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ConnectResultToast } from "./connect-result-toast"
+import { ConnectResultToast } from "../connect-result-toast"
 
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),

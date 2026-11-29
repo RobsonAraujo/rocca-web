@@ -3,12 +3,15 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { describe, expect, it, vi } from "vitest"
 
-import { comingSoon } from "../data"
-import { finishedSession, renderWithDemo } from "../test-utils"
-import type { ConceptId } from "./data"
-import { conceptById, concepts, learnPage, units } from "./data"
-import { LearnPage } from "./learn-page"
-import { LessonLayer } from "./lesson-layer"
+import { comingSoon } from "@/features/preview/data"
+import {
+  finishedSession,
+  renderWithDemo,
+} from "@/features/preview/__tests__/test-utils"
+import type { ConceptId } from "../data"
+import { conceptById, concepts, learnPage, units } from "../data"
+import { LearnPage } from "../learn-page"
+import { LessonLayer } from "../lesson-layer"
 
 vi.mock("sonner", () => ({ toast: vi.fn() }))
 

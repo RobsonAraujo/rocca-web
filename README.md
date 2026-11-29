@@ -47,7 +47,7 @@ No pre-commit, o Husky roda o `lint-staged`, que aplica `eslint --fix` e `pretti
 
 ## Arquitetura
 
-O código é organizado por feature. Cada feature guarda os próprios componentes, a regra de negócio e os testes.
+O código é organizado por feature. Cada feature guarda os próprios componentes, a regra de negócio e os testes. Os testes ficam sempre numa pasta `__tests__` ao lado do código que testam (veja [`docs/decisions/0004`](docs/decisions/0004-tests-in-tests-folders.md)).
 
 ```
 src/

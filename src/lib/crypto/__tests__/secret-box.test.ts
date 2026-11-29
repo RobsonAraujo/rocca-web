@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto"
 
 import { describe, expect, it } from "vitest"
 
-import { createSecretKey, decryptSecret, encryptSecret } from "./secret-box"
+import { createSecretKey, decryptSecret, encryptSecret } from "../secret-box"
 
 const key = createSecretKey("v1", randomBytes(32).toString("base64"))
 const userId = "7f9c2ba4-0000-4000-8000-000000000001"

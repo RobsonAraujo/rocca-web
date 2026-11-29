@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { preview } from "@/features/landing/content"
 
-import { portfolio } from "../data"
-import { pointAge, seriesChange } from "./chart-ranges"
+import { portfolio } from "@/features/preview/data"
+import { pointAge, seriesChange } from "../chart-ranges"
 
 const total = Number(preview.portfolio.value.replace(/[$,]/g, ""))
 

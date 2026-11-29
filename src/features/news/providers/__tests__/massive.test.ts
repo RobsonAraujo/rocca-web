@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { createMassiveProvider } from "./massive"
+import { createMassiveProvider } from "../massive"
 
 const range = { from: "2026-11-16", to: "2026-11-19" }
 

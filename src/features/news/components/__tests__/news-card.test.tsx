@@ -2,11 +2,11 @@ import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
-import { newsCopy } from "../content"
-import type { PortfolioNews } from "../get-portfolio-news"
-import { rankNews } from "../relevance"
-import type { NewsItem } from "../types"
-import { NewsCard } from "./news-card"
+import { newsCopy } from "@/features/news/content"
+import type { PortfolioNews } from "@/features/news/get-portfolio-news"
+import { rankNews } from "@/features/news/relevance"
+import type { NewsItem } from "@/features/news/types"
+import { NewsCard } from "../news-card"
 
 const raw: NewsItem[] = [
   {

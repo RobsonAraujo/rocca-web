@@ -2,12 +2,14 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-import { startBrokerageConnectionAction } from "../actions"
-import { brokerageContent } from "../content"
+import { startBrokerageConnectionAction } from "@/features/brokerage/actions"
+import { brokerageContent } from "@/features/brokerage/content"
 
-import { ConnectBrokerage } from "./connect-brokerage"
+import { ConnectBrokerage } from "../connect-brokerage"
 
-vi.mock("../actions", () => ({ startBrokerageConnectionAction: vi.fn() }))
+vi.mock("@/features/brokerage/actions", () => ({
+  startBrokerageConnectionAction: vi.fn(),
+}))
 
 const termsUrl = "https://snaptrade.com/terms-and-conditions"
 const copy = brokerageContent.connect

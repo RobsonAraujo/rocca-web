@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { buildSignInPath, getSafeRedirectPath, isPathUnder } from "./redirect"
+import { buildSignInPath, getSafeRedirectPath, isPathUnder } from "../redirect"
 
 describe("getSafeRedirectPath", () => {
   it("keeps a path inside the app, with its query and hash", () => {

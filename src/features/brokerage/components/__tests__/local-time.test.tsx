@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import { LocalTime } from "./local-time"
+import { LocalTime } from "../local-time"
 
 const iso = "2026-11-28T15:00:00.000Z"
 

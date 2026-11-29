@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { InMemoryWaitlistRepository } from "./repository/in-memory"
-import type { WaitlistRepository } from "./repository/types"
-import { addToWaitlist } from "./service"
+import { InMemoryWaitlistRepository } from "../repository/in-memory"
+import type { WaitlistRepository } from "../repository/types"
+import { addToWaitlist } from "../service"
 
 describe("addToWaitlist", () => {
   it("joins a new email", async () => {

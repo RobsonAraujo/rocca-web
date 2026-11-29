@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { assertProductionSiteUrl } from "./site-url"
+import { assertProductionSiteUrl } from "../site-url"
 
 const production = { VERCEL_ENV: "production" }
 

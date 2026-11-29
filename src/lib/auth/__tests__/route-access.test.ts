@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { decideRouteAccess, getRouteAccess } from "./route-access"
+import { decideRouteAccess, getRouteAccess } from "../route-access"
 
 describe("getRouteAccess", () => {
   it.each([

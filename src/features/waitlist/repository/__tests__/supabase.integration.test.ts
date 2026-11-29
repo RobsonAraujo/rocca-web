@@ -9,7 +9,7 @@ import {
   localSupabase,
 } from "@test/integration/local-supabase"
 
-import { createSupabaseWaitlistRepository, WAITLIST_TABLE } from "./supabase"
+import { createSupabaseWaitlistRepository, WAITLIST_TABLE } from "../supabase"
 
 /**
  * Runs against the LOCAL Supabase (`pnpm db:start`, then

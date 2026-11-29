@@ -5,13 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   disconnectBrokerageAction,
   startBrokerageConnectionAction,
-} from "../actions"
-import { testConnectionId } from "../test-utils"
+} from "@/features/brokerage/actions"
+import { testConnectionId } from "@/features/brokerage/__tests__/test-utils"
 
-import { ConnectionActions } from "./connection-actions"
+import { ConnectionActions } from "../connection-actions"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
-vi.mock("../actions", () => ({
+vi.mock("@/features/brokerage/actions", () => ({
   startBrokerageConnectionAction: vi.fn(),
   disconnectBrokerageAction: vi.fn(),
 }))

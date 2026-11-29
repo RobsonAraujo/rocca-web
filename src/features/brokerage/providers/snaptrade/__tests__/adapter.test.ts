@@ -2,11 +2,11 @@ import { createHmac } from "node:crypto"
 
 import { describe, expect, it, vi } from "vitest"
 
-import { BrokerageProviderError } from "../types"
+import { BrokerageProviderError } from "@/features/brokerage/providers/types"
 
-import { createProvider } from "./adapter"
-import type { SnapTradeRequest } from "./client"
-import { pythonCanonicalJson } from "./signature"
+import { createProvider } from "../adapter"
+import type { SnapTradeRequest } from "../client"
+import { pythonCanonicalJson } from "../signature"
 
 const user = { providerUserId: "provider-user-1", secret: "very-secret" }
 const CONSUMER_KEY = "consumer-key"

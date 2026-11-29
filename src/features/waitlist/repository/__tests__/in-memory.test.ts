@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { InMemoryWaitlistRepository } from "./in-memory"
+import { InMemoryWaitlistRepository } from "../in-memory"
 
 describe("InMemoryWaitlistRepository", () => {
   it("creates an entry the first time an email is inserted", async () => {

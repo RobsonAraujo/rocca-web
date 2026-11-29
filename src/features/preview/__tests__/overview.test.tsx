@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { parseWelcome } from "./components/welcome-banner"
-import { PORTFOLIO_PATH } from "./constants"
+import { parseWelcome } from "../components/welcome-banner"
+import { PORTFOLIO_PATH } from "../constants"
 import {
   autonomy,
   comingSoon,
@@ -17,8 +17,8 @@ import {
   status,
   suggestion,
   trackRecord,
-} from "./data"
-import { Overview } from "./overview"
+} from "../data"
+import { Overview } from "../overview"
 import { renderWithDemo } from "./test-utils"
 
 // vi.mock is hoisted above imports, so shared state must use vi.hoisted.

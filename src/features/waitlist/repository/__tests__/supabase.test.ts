@@ -4,7 +4,7 @@ import {
   SupabaseWaitlistRepository,
   WAITLIST_TABLE,
   type WaitlistSupabaseClient,
-} from "./supabase"
+} from "../supabase"
 
 type FakeError = { code: string; message: string } | null
 

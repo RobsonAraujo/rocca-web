@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { joinWaitlist } from "./actions"
-import { getWaitlistRepository } from "./repository"
-import { InMemoryWaitlistRepository } from "./repository/in-memory"
-import { initialWaitlistState } from "./types"
+import { joinWaitlist } from "../actions"
+import { getWaitlistRepository } from "../repository"
+import { InMemoryWaitlistRepository } from "../repository/in-memory"
+import { initialWaitlistState } from "../types"
 
-vi.mock("./repository", () => ({ getWaitlistRepository: vi.fn() }))
+vi.mock("../repository", () => ({ getWaitlistRepository: vi.fn() }))
 
 const getRepository = vi.mocked(getWaitlistRepository)
 

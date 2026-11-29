@@ -6,9 +6,13 @@ import {
   isSyncing,
   sortByValue,
   totalValue,
-} from "./portfolio-summary"
+} from "../portfolio-summary"
 import { testAccount, testConnection, testHoldings } from "./test-utils"
-import type { AccountWithHoldings, BrokeragePosition, Portfolio } from "./types"
+import type {
+  AccountWithHoldings,
+  BrokeragePosition,
+  Portfolio,
+} from "../types"
 
 const account = (
   overrides: Partial<AccountWithHoldings> = {},

@@ -1,9 +1,9 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { EVENT_POLL } from "../constants"
+import { EVENT_POLL } from "@/features/brokerage/constants"
 
-import { useRefreshOnEvents } from "./use-refresh-on-events"
+import { useRefreshOnEvents } from "../use-refresh-on-events"
 
 const { router } = vi.hoisted(() => ({ router: { refresh: vi.fn() } }))
 vi.mock("next/navigation", () => ({ useRouter: () => router }))

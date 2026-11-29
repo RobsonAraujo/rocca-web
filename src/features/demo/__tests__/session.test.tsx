@@ -8,7 +8,7 @@ import {
   initialSession,
   useDemoSession,
   useOptionalDemoSession,
-} from "./session"
+} from "../session"
 import { SessionProbe, readSession } from "./test-utils"
 
 function renderSession(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { getSupabaseAuthConfig } from "./config"
+import { getSupabaseAuthConfig } from "../config"
 
 describe("getSupabaseAuthConfig", () => {
   it("returns the URL and publishable key when both are set", () => {

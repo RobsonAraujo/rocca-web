@@ -4,8 +4,8 @@ import {
   CREDENTIALS_TABLE,
   SupabaseBrokerageRepository,
   type BrokerageSupabaseClient,
-} from "./supabase"
-import type { BrokerageCredential } from "./types"
+} from "../supabase"
+import type { BrokerageCredential } from "../types"
 
 const credential: BrokerageCredential = {
   userId: "user-1",

@@ -5,8 +5,13 @@ import { describe, expect, it, vi } from "vitest"
 
 import { illustrations, preview } from "@/features/landing/content"
 
-import { PREVIEW_PATH } from "../constants"
-import { accountAccess, comingSoon, mobile, suggestion } from "../data"
+import { PREVIEW_PATH } from "@/features/preview/constants"
+import {
+  accountAccess,
+  comingSoon,
+  mobile,
+  suggestion,
+} from "@/features/preview/data"
 import {
   accountTotal,
   allocation,
@@ -19,8 +24,8 @@ import {
   insightsCopy,
   page,
   portfolioTotal,
-} from "./data"
-import { PortfolioPage } from "./portfolio-page"
+} from "../data"
+import { PortfolioPage } from "../portfolio-page"
 
 vi.mock("sonner", () => ({ toast: vi.fn() }))
 

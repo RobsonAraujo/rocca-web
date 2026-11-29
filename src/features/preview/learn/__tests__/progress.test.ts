@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { learn } from "../data"
-import { DEFAULT_LEARNED, concepts, units } from "./data"
+import { learn } from "@/features/preview/data"
+import { DEFAULT_LEARNED, concepts, units } from "../data"
 import {
   learnSummary,
   levelFor,
@@ -10,7 +10,7 @@ import {
   streakDays,
   streakWeek,
   xpFor,
-} from "./progress"
+} from "../progress"
 
 describe("learnSummary", () => {
   it("counts one lesson per concept, as the landing's card does", () => {

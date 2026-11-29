@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { getServerEnv } from "./env"
+import { getServerEnv } from "../env"
 
 describe("getServerEnv", () => {
   it("allows running without Supabase (in-memory waitlist)", () => {

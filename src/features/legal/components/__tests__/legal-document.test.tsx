@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { privacyPolicy, termsOfUse } from "../content"
-import { LegalDocument } from "./legal-document"
+import { privacyPolicy, termsOfUse } from "@/features/legal/content"
+import { LegalDocument } from "../legal-document"
 
 describe("LegalDocument", () => {
   it.each([privacyPolicy, termsOfUse])(

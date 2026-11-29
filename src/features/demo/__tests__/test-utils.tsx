@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react"
 
-import type { DemoSession } from "./session"
-import { DemoSessionProvider, useDemoSession } from "./session"
+import type { DemoSession } from "../session"
+import { DemoSessionProvider, useDemoSession } from "../session"
 
 /** Prints the session, so tests can check what a step stored. */
 export function SessionProbe() {

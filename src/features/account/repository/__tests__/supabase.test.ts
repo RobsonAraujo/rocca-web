@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import {
   type ProfileSupabaseClient,
   SupabaseProfileRepository,
-} from "./supabase"
+} from "../supabase"
 
 const userId = "8f14e45f-ceea-467a-9f3b-2c8e4f7a1b2d"
 

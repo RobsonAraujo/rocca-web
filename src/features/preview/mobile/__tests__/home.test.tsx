@@ -11,9 +11,9 @@ import {
   portfolio,
   savings,
   suggestion,
-} from "../data"
-import { MobileHome } from "./home"
-import { renderWithDemo } from "../test-utils"
+} from "@/features/preview/data"
+import { MobileHome } from "../home"
+import { renderWithDemo } from "@/features/preview/__tests__/test-utils"
 
 vi.mock("sonner", () => ({ toast: vi.fn() }))
 

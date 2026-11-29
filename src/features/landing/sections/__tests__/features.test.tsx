@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { features, illustrations, preview } from "@/features/landing/content"
 
-import { Features } from "./features"
+import { Features } from "../features"
 
 describe("Features", () => {
   it("renders one card per feature, including Learn as you go", () => {

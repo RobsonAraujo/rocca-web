@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { AuthCard } from "./auth-card"
+import { AuthCard } from "../auth-card"
 
 describe("AuthCard", () => {
   it("renders the page heading, its content and the footer link", () => {

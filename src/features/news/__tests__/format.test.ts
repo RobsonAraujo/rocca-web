@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatNewsTime, formatRelativeTime } from "./format"
+import { formatNewsTime, formatRelativeTime } from "../format"
 
 const published = "2026-11-19T20:42:00Z"
 const after = (ms: number) => Date.parse(published) + ms

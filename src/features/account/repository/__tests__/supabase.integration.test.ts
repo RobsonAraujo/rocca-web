@@ -9,7 +9,7 @@ import {
   isLocalSupabase,
 } from "@test/integration/local-supabase"
 
-import { PROFILES_TABLE, SupabaseProfileRepository } from "./supabase"
+import { PROFILES_TABLE, SupabaseProfileRepository } from "../supabase"
 
 /**
  * Runs against the LOCAL Supabase. Checks what unit tests can't: the sign-up

@@ -8,7 +8,7 @@ import {
   isLocalSupabase,
 } from "@test/integration/local-supabase"
 
-import { SupabaseAuthGateway } from "./supabase"
+import { SupabaseAuthGateway } from "../supabase"
 
 /**
  * Runs against the LOCAL Supabase Auth (GoTrue). Confirms the error codes we

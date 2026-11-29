@@ -10,7 +10,7 @@ import {
   formatUsd,
   multiplyDecimals,
   parseDecimal,
-} from "./money"
+} from "../money"
 
 const cents = (value: string) => decimalToCents(parseDecimal(value))
 

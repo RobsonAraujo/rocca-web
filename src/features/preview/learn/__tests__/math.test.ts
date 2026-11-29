@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { preview } from "@/features/landing/content"
 
-import { portfolioTotal } from "../portfolio/data"
-import { concepts, nvdaTotalLabel } from "./data"
+import { portfolioTotal } from "@/features/preview/portfolio/data"
+import { concepts, nvdaTotalLabel } from "../data"
 import {
   brokerageTaxLabel,
   lossIfDrop,
@@ -15,7 +15,7 @@ import {
   nvdaSaleTax,
   nvdaShare,
   parseUsd,
-} from "./math"
+} from "../math"
 
 describe("lesson math", () => {
   it("finds NVDA at 22% of the money: 18% direct plus 4.1% inside funds", () => {

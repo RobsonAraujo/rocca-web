@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { createFinnhubProvider } from "./finnhub"
+import { createFinnhubProvider } from "../finnhub"
 
 const range = { from: "2026-11-16", to: "2026-11-19" }
 

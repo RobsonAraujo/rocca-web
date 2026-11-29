@@ -2,9 +2,9 @@ import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { TOUR_STORAGE_KEY } from "./components/guided-tour"
-import { tour, welcome } from "./data"
-import { OverviewScreen } from "./overview-screen"
+import { TOUR_STORAGE_KEY } from "../components/guided-tour"
+import { tour, welcome } from "../data"
+import { OverviewScreen } from "../overview-screen"
 import { renderWithDemo } from "./test-utils"
 
 // vi.mock is hoisted above imports, so shared state must use vi.hoisted.

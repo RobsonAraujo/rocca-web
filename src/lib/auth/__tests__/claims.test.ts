@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { toSessionUser } from "./claims"
+import { toSessionUser } from "../claims"
 
 const userId = "8f14e45f-ceea-467a-9f3b-2c8e4f7a1b2d"
 

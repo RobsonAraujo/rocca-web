@@ -6,19 +6,19 @@ import { illustrations, preview } from "@/features/landing/content"
 import { accountAccess, savings } from "@/features/preview/data"
 import { PREVIEW_PATH } from "@/features/preview/constants"
 
-import { demoRoutes } from "./constants"
-import { Connect } from "./connect"
+import { demoRoutes } from "../constants"
+import { Connect } from "../connect"
 import {
   connect as connectCopy,
   firstLook as firstLookCopy,
   onboarding as onboardingCopy,
   persona,
   signIn as signInCopy,
-} from "./content"
-import { findings } from "./findings"
-import { FirstLook } from "./first-look"
-import { Onboarding } from "./onboarding"
-import { SignIn } from "./sign-in"
+} from "../content"
+import { findings } from "../findings"
+import { FirstLook } from "../first-look"
+import { Onboarding } from "../onboarding"
+import { SignIn } from "../sign-in"
 import { readSession, renderStep } from "./test-utils"
 
 const router = vi.hoisted(() => ({ push: vi.fn() }))

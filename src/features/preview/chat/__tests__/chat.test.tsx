@@ -2,10 +2,10 @@ import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { ask, demo, suggestion } from "../data"
-import { renderWithDemo } from "../test-utils"
-import { AskPage } from "./ask-page"
-import { answerFor, answerLength } from "./chat-state"
+import { ask, demo, suggestion } from "@/features/preview/data"
+import { renderWithDemo } from "@/features/preview/__tests__/test-utils"
+import { AskPage } from "../ask-page"
+import { answerFor, answerLength } from "../chat-state"
 
 vi.mock("sonner", () => ({ toast: vi.fn() }))
 

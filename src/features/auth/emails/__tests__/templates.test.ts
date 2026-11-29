@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { authEmailTemplates } from "./templates"
+import { authEmailTemplates } from "../templates"
 
 const templates = Object.entries(authEmailTemplates)
 
@@ -10,7 +10,7 @@ describe("auth email templates", () => {
     "supabase/templates/%s.html matches the source",
     async (name, html) => {
       await expect(html).toMatchFileSnapshot(
-        `../../../../supabase/templates/${name}.html`,
+        `../../../../../supabase/templates/${name}.html`,
       )
     },
   )

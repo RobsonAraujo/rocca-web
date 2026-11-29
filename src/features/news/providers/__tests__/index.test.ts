@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { getNewsProviders } from "."
+import { getNewsProviders } from "@/features/news/providers"
 
 const names = () => getNewsProviders().map((provider) => provider.name)
 

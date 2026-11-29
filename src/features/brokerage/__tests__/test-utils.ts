@@ -4,14 +4,17 @@ import { vi } from "vitest"
 
 import { createSecretKey } from "@/lib/crypto/secret-box"
 
-import type { BrokerageProvider, ProviderWebhookEvent } from "./providers/types"
-import { InMemoryBrokerageRepository } from "./repository/in-memory"
-import type { BrokerageDeps } from "./service"
+import type {
+  BrokerageProvider,
+  ProviderWebhookEvent,
+} from "../providers/types"
+import { InMemoryBrokerageRepository } from "../repository/in-memory"
+import type { BrokerageDeps } from "../service"
 import type {
   AccountHoldings,
   BrokerageAccount,
   BrokerageConnection,
-} from "./types"
+} from "../types"
 
 export const testUserId = "3c9d2f1e-8a4b-4c6d-9e0f-1a2b3c4d5e6f"
 export const testConnectionId = "0b8f5a1c-2d3e-4f50-8a9b-c1d2e3f40516"

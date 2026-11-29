@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { rules } from "../data"
-import { ruleAutopilot } from "./rule-autopilot"
+import { rules } from "@/features/preview/data"
+import { ruleAutopilot } from "../rule-autopilot"
 
 const rule = rules.autopilot.ruleId
 

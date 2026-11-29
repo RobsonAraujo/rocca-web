@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { AccountMenu, getInitials } from "./account-menu"
+import { AccountMenu, getInitials } from "../account-menu"
 
 describe("getInitials", () => {
   it.each([

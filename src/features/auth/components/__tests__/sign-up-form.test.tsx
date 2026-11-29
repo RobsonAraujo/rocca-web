@@ -2,10 +2,10 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-import { signUpAction } from "../actions"
-import { SignUpForm } from "./sign-up-form"
+import { signUpAction } from "@/features/auth/actions"
+import { SignUpForm } from "../sign-up-form"
 
-vi.mock("../actions", () => ({
+vi.mock("@/features/auth/actions", () => ({
   signUpAction: vi.fn(),
   googleSignInAction: vi.fn(),
 }))

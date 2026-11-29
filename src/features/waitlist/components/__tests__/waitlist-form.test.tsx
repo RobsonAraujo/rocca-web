@@ -3,15 +3,15 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { joinWaitlist } from "../actions"
-import type { WaitlistFormState } from "../types"
-import { WaitlistForm } from "./waitlist-form"
+import { joinWaitlist } from "@/features/waitlist/actions"
+import type { WaitlistFormState } from "@/features/waitlist/types"
+import { WaitlistForm } from "../waitlist-form"
 
 // vi.mock is hoisted above imports, so the router must be created with vi.hoisted.
 const router = vi.hoisted(() => ({ push: vi.fn(), prefetch: vi.fn() }))
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }))
-vi.mock("../actions", () => ({ joinWaitlist: vi.fn() }))
+vi.mock("@/features/waitlist/actions", () => ({ joinWaitlist: vi.fn() }))
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }))
 
 const action = vi.mocked(joinWaitlist)

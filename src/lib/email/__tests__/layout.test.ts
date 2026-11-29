@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { escapeHtml, renderEmail } from "./layout"
+import { escapeHtml, renderEmail } from "../layout"
 
 const base = {
   siteUrl: "https://example.com",

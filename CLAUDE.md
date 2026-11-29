@@ -197,8 +197,10 @@ Breaking SnapTrade's terms can switch off connections for every user. Read [docs
 
 ## Tests
 
-- Next to the code: `*.test.ts(x)`. Integration with the local Supabase: `*.integration.test.ts` (they refuse to run outside localhost and delete what they create).
-- Per-feature helpers in `test-utils.tsx`. `server-only` is stubbed in Vitest.
+- **Every test lives in a `__tests__` folder** next to the code it tests: `features/auth/components/sign-in-form.tsx` is tested in `features/auth/components/__tests__/sign-in-form.test.tsx`. Never leave a `*.test.ts(x)` loose beside the source (`docs/decisions/0004`).
+- From `__tests__`, import the code under test with `../` and anything further up with `@/` (the "no `../../`" rule still holds). File paths that aren't imports (`toMatchFileSnapshot`, `readFileSync`) stay relative to the test file.
+- Integration with the local Supabase: `*.integration.test.ts`, in the same `__tests__` folders (they refuse to run outside localhost and delete what they create).
+- Per-feature helpers in `features/<feature>/__tests__/test-utils.ts(x)`, imported as `./test-utils` from the feature root's tests and as `@/features/<feature>/__tests__/test-utils` from deeper ones. `server-only` is stubbed in Vitest.
 - Async Server Components have no unit tests: their logic lives in pure functions, tested directly.
 - Services are tested with an injected in-memory repository, without module mocks.
 - Query elements by role and name (`getByRole`), not by class or test id. That way the test covers accessibility too.

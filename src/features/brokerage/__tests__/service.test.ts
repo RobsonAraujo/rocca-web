@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { PROVIDER_TERMS } from "./constants"
-import { BrokerageProviderError } from "./providers/types"
+import { PROVIDER_TERMS } from "../constants"
+import { BrokerageProviderError } from "../providers/types"
 import {
   disconnect,
   getEventsVersion,
@@ -11,7 +11,7 @@ import {
   recordWebhookEvent,
   startConnection,
   WEBHOOK_MAX_AGE_MS,
-} from "./service"
+} from "../service"
 import {
   createFakeProvider,
   createTestDeps,

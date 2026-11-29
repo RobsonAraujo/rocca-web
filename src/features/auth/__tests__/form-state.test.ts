@@ -7,8 +7,8 @@ import {
   invalidInputState,
   isAuthErrorKey,
   readText,
-} from "./form-state"
-import { signUpSchema } from "./schema"
+} from "../form-state"
+import { signUpSchema } from "../schema"
 
 describe("invalidInputState", () => {
   it("points at the first invalid field", () => {

@@ -1,6 +1,6 @@
 import { vi } from "vitest"
 
-import type { AuthGateway } from "./gateway/types"
+import type { AuthGateway } from "../gateway/types"
 
 /** A gateway where every call succeeds unless a test overrides it. */
 export function createFakeAuthGateway(

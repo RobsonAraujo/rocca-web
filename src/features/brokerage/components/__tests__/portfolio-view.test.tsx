@@ -1,13 +1,17 @@
 import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import { testAccount, testConnection, testHoldings } from "../test-utils"
-import type { Portfolio } from "../types"
+import {
+  testAccount,
+  testConnection,
+  testHoldings,
+} from "@/features/brokerage/__tests__/test-utils"
+import type { Portfolio } from "@/features/brokerage/types"
 
-import { PortfolioView } from "./portfolio-view"
+import { PortfolioView } from "../portfolio-view"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
-vi.mock("../actions", () => ({
+vi.mock("@/features/brokerage/actions", () => ({
   startBrokerageConnectionAction: vi.fn(),
   disconnectBrokerageAction: vi.fn(),
 }))

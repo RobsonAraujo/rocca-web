@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto"
 
 import { describe, expect, it } from "vitest"
 
-import { canonicalJson, signRequest } from "./signature"
+import { canonicalJson, signRequest } from "../signature"
 
 describe("canonicalJson", () => {
   it("matches the canonical string from SnapTrade's signing guide", () => {

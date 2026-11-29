@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { DashboardHome } from "./dashboard-home"
+import { DashboardHome } from "../dashboard-home"
 
 describe("DashboardHome", () => {
   it("greets the user by name", () => {

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { BrokerageProviderError } from "../types"
+import { BrokerageProviderError } from "@/features/brokerage/providers/types"
 
-import { createSnapTradeClient } from "./client"
-import { signRequest } from "./signature"
+import { createSnapTradeClient } from "../client"
+import { signRequest } from "../signature"
 
 const user = { providerUserId: "provider-user-1", secret: "very-secret" }
 const NOW = 1_715_123_456_000

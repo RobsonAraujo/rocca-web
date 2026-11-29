@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { normalizeSource, waitlistSchema } from "./schema"
+import { normalizeSource, waitlistSchema } from "../schema"
 
 describe("waitlistSchema", () => {
   it("accepts a valid email and normalizes it", () => {

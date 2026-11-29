@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { verifySession } from "@/lib/auth/session"
 
-import { getBrokerageDeps } from "./dependencies"
-import { BrokerageProviderError } from "./providers/types"
-import { handleBrokerageStatus, handleSnapTradeWebhook } from "./server"
-import { startConnection } from "./service"
+import { getBrokerageDeps } from "../dependencies"
+import { BrokerageProviderError } from "../providers/types"
+import { handleBrokerageStatus, handleSnapTradeWebhook } from "../server"
+import { startConnection } from "../service"
 import {
   createFakeProvider,
   createTestDeps,
@@ -23,7 +23,7 @@ vi.mock("@/lib/auth/session", () => ({
   verifySession: vi.fn(),
   getCurrentUser: vi.fn(),
 }))
-vi.mock("./dependencies", () => ({ getBrokerageDeps: vi.fn() }))
+vi.mock("../dependencies", () => ({ getBrokerageDeps: vi.fn() }))
 
 const session = {
   id: testUserId,

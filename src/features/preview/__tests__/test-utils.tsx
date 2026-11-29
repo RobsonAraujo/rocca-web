@@ -3,8 +3,8 @@ import { render } from "@testing-library/react"
 import type { DemoSession } from "@/features/demo/session"
 import { DemoSessionProvider } from "@/features/demo/session"
 
-import { ChatProvider } from "./chat/chat-state"
-import { DemoStateProvider } from "./demo-state"
+import { ChatProvider } from "../chat/chat-state"
+import { DemoStateProvider } from "../demo-state"
 
 /** A session that went through the whole /demo flow: the preview's first run. */
 export const finishedSession: Partial<DemoSession> = {

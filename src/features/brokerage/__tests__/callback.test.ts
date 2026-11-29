@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { dashboardPathFor, readPortalReturn } from "./callback"
+import { dashboardPathFor, readPortalReturn } from "../callback"
 
 const read = (query: string) => readPortalReturn(new URLSearchParams(query))
 

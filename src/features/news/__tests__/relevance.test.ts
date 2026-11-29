@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest"
 
-import { createSimulatedProvider } from "./providers/simulated"
+import { createSimulatedProvider } from "../providers/simulated"
 import {
   NEWS_SYMBOLS,
   exposureFor,
   isOpinion,
   looksEnglish,
   rankNews,
-} from "./relevance"
-import type { NewsItem } from "./types"
+} from "../relevance"
+import type { NewsItem } from "../types"
 
 const item = (overrides: Partial<NewsItem> = {}): NewsItem => ({
   id: overrides.id ?? "1",

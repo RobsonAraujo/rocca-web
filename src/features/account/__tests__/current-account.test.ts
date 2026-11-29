@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { toCurrentAccount } from "./current-account"
+import { toCurrentAccount } from "../current-account"
 
 const id = "8f14e45f-ceea-467a-9f3b-2c8e4f7a1b2d"
 

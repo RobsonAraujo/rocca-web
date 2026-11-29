@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 
 import { describe, expect, it } from "vitest"
 
-import { emailColors } from "./theme"
+import { emailColors } from "../theme"
 
 /** CSS oklch() to sRGB hex (https://bottosson.github.io/posts/oklab/). */
 function oklchToHex(l: number, c: number, h: number) {
@@ -31,7 +31,7 @@ function oklchToHex(l: number, c: number, h: number) {
 
 function readRootTokens() {
   const css = readFileSync(
-    new URL("../../app/globals.css", import.meta.url),
+    new URL("../../../app/globals.css", import.meta.url),
     "utf8",
   )
   const root = css.slice(css.indexOf(":root {"))

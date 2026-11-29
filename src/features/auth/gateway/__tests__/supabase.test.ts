@@ -9,7 +9,7 @@ import {
   type AuthSupabaseClient,
   SupabaseAuthGateway,
   toAuthFailure,
-} from "./supabase"
+} from "../supabase"
 
 function apiError(code: string, status = 400) {
   return new AuthApiError("Auth error", status, code)

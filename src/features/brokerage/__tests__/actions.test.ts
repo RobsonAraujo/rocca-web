@@ -7,10 +7,10 @@ import { verifySession } from "@/lib/auth/session"
 import {
   disconnectBrokerageAction,
   startBrokerageConnectionAction,
-} from "./actions"
-import { brokerageContent as copy } from "./content"
-import { getBrokerageDeps } from "./dependencies"
-import { BrokerageProviderError } from "./providers/types"
+} from "../actions"
+import { brokerageContent as copy } from "../content"
+import { getBrokerageDeps } from "../dependencies"
+import { BrokerageProviderError } from "../providers/types"
 import {
   createFakeProvider,
   createTestDeps,
@@ -18,7 +18,7 @@ import {
   testConnectionId,
   testUserId,
 } from "./test-utils"
-import { initialConnectFormState, initialDisconnectFormState } from "./types"
+import { initialConnectFormState, initialDisconnectFormState } from "../types"
 
 // redirect() works by throwing; the fake does the same so code after it never runs.
 const { RedirectSignal } = vi.hoisted(() => ({
@@ -36,7 +36,7 @@ vi.mock("next/navigation", () => ({
 }))
 vi.mock("next/cache", () => ({ refresh: vi.fn() }))
 vi.mock("@/lib/auth/session", () => ({ verifySession: vi.fn() }))
-vi.mock("./dependencies", () => ({ getBrokerageDeps: vi.fn() }))
+vi.mock("../dependencies", () => ({ getBrokerageDeps: vi.fn() }))
 
 const session = {
   id: testUserId,

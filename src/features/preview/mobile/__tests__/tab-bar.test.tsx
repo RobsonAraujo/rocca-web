@@ -2,11 +2,15 @@ import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { LEARN_PATH, PORTFOLIO_PATH, PREVIEW_PATH } from "../constants"
-import { ask, mobile } from "../data"
-import { renderWithDemo } from "../test-utils"
-import { AskSheet } from "./ask-sheet"
-import { MobileTabBar } from "./tab-bar"
+import {
+  LEARN_PATH,
+  PORTFOLIO_PATH,
+  PREVIEW_PATH,
+} from "@/features/preview/constants"
+import { ask, mobile } from "@/features/preview/data"
+import { renderWithDemo } from "@/features/preview/__tests__/test-utils"
+import { AskSheet } from "../ask-sheet"
+import { MobileTabBar } from "../tab-bar"
 
 const nav = vi.hoisted(() => ({ pathname: "/preview" }))
 
@@ -63,7 +67,7 @@ describe("MobileTabBar", () => {
 
 describe("More menu", () => {
   it("opens every sidebar section from the More tab", async () => {
-    const { MenuSheet } = await import("./menu-sheet")
+    const { MenuSheet } = await import("../menu-sheet")
     const user = userEvent.setup()
     render(
       <>

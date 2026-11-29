@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import { demoCta, hero } from "@/features/landing/content"
 import { DEMO_PATH } from "@/features/preview/constants"
 
-import { Hero } from "./hero"
+import { Hero } from "../hero"
 
 vi.mock("@/features/waitlist/actions", () => ({ joinWaitlist: vi.fn() }))
 vi.mock("next/navigation", () => ({
