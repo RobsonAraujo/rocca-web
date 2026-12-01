@@ -12,6 +12,14 @@ describe("RoccaGuide", () => {
     expect(guide).toHaveTextContent("I can't trade or move money")
   })
 
+  it("opens with a personalized intro when a name is given", () => {
+    render(<RoccaGuide name="Maya Chen" />)
+
+    expect(
+      screen.getByText(/Hi Maya — ask me about your accounts/i),
+    ).toBeInTheDocument()
+  })
+
   it("looks like a chat empty state without offering advice", () => {
     render(<RoccaGuide />)
 
@@ -28,6 +36,9 @@ describe("RoccaGuide", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled()
     expect(
       screen.getByRole("button", { name: "What's in my accounts?" }),
+    ).toBeDisabled()
+    expect(
+      screen.getByRole("button", { name: "Attach a statement" }),
     ).toBeDisabled()
     expect(guide).not.toHaveTextContent(/simulated|suggest|should|buy|sell/i)
     expect(screen.queryByRole("link")).not.toBeInTheDocument()

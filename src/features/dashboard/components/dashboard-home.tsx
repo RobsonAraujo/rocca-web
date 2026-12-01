@@ -29,12 +29,18 @@ export function DashboardHomeSkeleton() {
       <span className="sr-only">Loading your dashboard…</span>
       <Skeleton className="h-7 w-48" />
       <div className="border-b border-border pb-10 sm:pb-12">
-        <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-4">
-          <Skeleton className="size-12 rounded-full" />
-          <Skeleton className="h-4 w-36" />
-          <Skeleton className="h-9 w-80 max-w-full" />
-          <Skeleton className="h-4 w-64 max-w-full" />
-          <Skeleton className="mt-4 h-24 w-full rounded-3xl" />
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+          <div className="flex flex-col items-center gap-4">
+            <Skeleton className="size-12 rounded-full" />
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-9 w-80 max-w-full" />
+            <Skeleton className="h-4 w-64 max-w-full" />
+          </div>
+          <div className="flex items-start gap-3">
+            <Skeleton className="size-7 shrink-0 rounded-full" />
+            <Skeleton className="h-12 w-full max-w-md" />
+          </div>
+          <Skeleton className="mt-2 h-28 w-full rounded-3xl" />
           <div className="grid w-full gap-2 sm:grid-cols-2">
             <Skeleton className="h-12 rounded-2xl" />
             <Skeleton className="h-12 rounded-2xl" />
