@@ -1,9 +1,9 @@
-import { CompassIcon, MessageCircleIcon } from "lucide-react"
+import { ArrowUpIcon } from "lucide-react"
 
-import { IconCardHeader } from "@/components/product/icon-card-header"
+import { LogoMark } from "@/components/layout/logo"
 import { toneClasses } from "@/components/product/tone"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 import { dashboardContent } from "../content"
@@ -11,46 +11,85 @@ import { dashboardContent } from "../content"
 const copy = dashboardContent.guide
 
 /**
- * Where the agent talks to the user. Today it says what mode it's in and
- * what it can and can't do; suggestions arrive with the AI, on request.
+ * Where the agent will talk to the user. ChatGPT-style empty state at the
+ * top of the dashboard: a question, a large composer, and starters. Nothing
+ * is wired yet — the field and chips are disabled — and it invents no advice.
  */
 export function RoccaGuide() {
   return (
-    <section aria-labelledby="rocca-guide-title">
-      <Card>
-        <IconCardHeader
-          icon={CompassIcon}
-          tone="control"
-          title={copy.title}
-          titleId="rocca-guide-title"
-          description={
-            <Badge
-              aria-label={copy.modeLabel}
-              className={cn(
-                "mt-1 h-6 gap-2 px-2.5 text-xs",
-                toneClasses.control.tile,
-              )}
-            >
-              <span
-                aria-hidden
-                className="size-2 rounded-full bg-control ring-4 ring-control/15"
-              />
-              {copy.mode}
-            </Badge>
-          }
+    <section
+      aria-label={copy.title}
+      className="mx-auto flex w-full max-w-3xl flex-col items-center py-4 sm:py-6"
+    >
+      <span className="grid size-12 place-items-center rounded-full bg-brand">
+        <LogoMark className="size-7 text-brand-foreground" />
+      </span>
+
+      <h2 className="mt-5 text-center text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+        {copy.greeting}
+      </h2>
+      <p className="mt-2 text-center text-sm text-pretty text-muted-foreground">
+        {copy.body}
+      </p>
+      <Badge
+        aria-label={copy.modeLabel}
+        className={cn(
+          "mt-3 h-6 gap-2 px-2.5 text-xs",
+          toneClasses.control.tile,
+        )}
+      >
+        <span
+          aria-hidden
+          className="size-2 rounded-full bg-control ring-4 ring-control/15"
         />
-        <CardContent className="grid gap-2">
-          <p className="text-base leading-relaxed">{copy.body}</p>
-          <p className="text-sm text-muted-foreground">{copy.next}</p>
-        </CardContent>
-        <CardFooter className="justify-between gap-3">
-          <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <MessageCircleIcon aria-hidden className="size-4" />
-            {copy.ask}
+        {copy.mode}
+      </Badge>
+
+      <div
+        aria-disabled="true"
+        className="mt-8 w-full rounded-3xl border border-border bg-card p-2 opacity-90 shadow-soft"
+      >
+        <label htmlFor="rocca-guide-input" className="sr-only">
+          {copy.inputLabel}
+        </label>
+        <textarea
+          id="rocca-guide-input"
+          rows={1}
+          disabled
+          placeholder={copy.placeholder}
+          className="field-sizing-content max-h-40 min-h-14 w-full resize-none bg-transparent px-4 py-3 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+        />
+        <div className="flex items-center justify-between gap-2 px-1.5 pb-1">
+          <span className="px-2 text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">{copy.soon}</span>
+            {" · "}
+            {copy.soonNote}
           </span>
-          <Badge variant="secondary">{copy.soon}</Badge>
-        </CardFooter>
-      </Card>
+          <Button
+            type="button"
+            size="icon"
+            disabled
+            aria-label={copy.send}
+            className="size-9 shrink-0 rounded-full"
+          >
+            <ArrowUpIcon aria-hidden className="size-4" />
+          </Button>
+        </div>
+      </div>
+
+      <ul className="mt-4 grid w-full gap-2 sm:grid-cols-2">
+        {copy.starters.map((question) => (
+          <li key={question}>
+            <button
+              type="button"
+              disabled
+              className="h-full w-full rounded-2xl border border-border bg-card px-4 py-3 text-left text-sm text-muted-foreground disabled:cursor-not-allowed"
+            >
+              {question}
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

@@ -15,9 +15,8 @@ const copy = brokerageContent.portfolio
 /**
  * The user's real portfolio, one question at a time: how much (the total),
  * where it is (by type), then each brokerage and its accounts. `aside` is
- * a column the page fills (e.g. the agent's card): beside the total on wide
- * screens, right under it on a phone. While SnapTrade is still syncing, a
- * notice waits for its webhooks.
+ * a column the page can fill beside the money on wide screens. While
+ * SnapTrade is still syncing, a notice waits for its webhooks.
  */
 export function PortfolioView({
   portfolio,

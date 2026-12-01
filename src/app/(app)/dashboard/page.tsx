@@ -22,8 +22,9 @@ export default async function DashboardPage({
   return (
     <DashboardHome name={account.fullName}>
       <ConnectResultToast />
+      <RoccaGuide />
       <Suspense fallback={<PortfolioSkeleton />}>
-        <PortfolioSection searchParams={searchParams} aside={<RoccaGuide />} />
+        <PortfolioSection searchParams={searchParams} />
       </Suspense>
     </DashboardHome>
   )

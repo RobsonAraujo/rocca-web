@@ -4,9 +4,9 @@ import { dashboardContent as copy } from "../content"
 
 /**
  * The signed-in home: a one-line greeting, then whatever sections the page
- * passes in (the portfolio today). The greeting stays small on purpose: the
- * first big thing on screen is the money. Real data only: nothing here is
- * simulated.
+ * passes in (Ask Rocca, then the portfolio). The greeting stays small so
+ * the chat empty state can own the first viewport. Real data only: nothing
+ * here is simulated.
  */
 export function DashboardHome({
   name,
@@ -16,7 +16,7 @@ export function DashboardHome({
   children?: React.ReactNode
 }) {
   return (
-    <div className="grid gap-6 sm:gap-8">
+    <div className="grid gap-8 sm:gap-10">
       <h1 className="text-lg font-medium">{copy.greeting(name)}</h1>
       {children}
     </div>
@@ -25,14 +25,23 @@ export function DashboardHome({
 
 export function DashboardHomeSkeleton() {
   return (
-    <div className="grid gap-6 sm:gap-8" aria-busy="true" aria-live="polite">
+    <div className="grid gap-8 sm:gap-10" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading your dashboard…</span>
       <Skeleton className="h-7 w-48" />
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-4 py-4">
+        <Skeleton className="size-12 rounded-full" />
+        <Skeleton className="h-9 w-80 max-w-full" />
+        <Skeleton className="h-4 w-64 max-w-full" />
+        <Skeleton className="mt-4 h-24 w-full rounded-3xl" />
+        <div className="grid w-full gap-2 sm:grid-cols-2">
+          <Skeleton className="h-12 rounded-2xl" />
+          <Skeleton className="h-12 rounded-2xl" />
+        </div>
+      </div>
       <div className="grid gap-3">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-14 w-64 max-w-full" />
       </div>
-      <Skeleton className="h-56 rounded-2xl" />
     </div>
   )
 }
