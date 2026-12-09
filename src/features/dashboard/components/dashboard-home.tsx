@@ -55,11 +55,11 @@ export function DashboardHomeSkeleton() {
             <GhostBar className="h-4 animate-pulse" />
           </CardContent>
         </Card>
-        <div className="grid content-start gap-4 rounded-xl bg-night p-6">
-          <Skeleton className="h-8 w-32 bg-night-foreground/10" />
-          <Skeleton className="h-14 w-full bg-night-foreground/10" />
-          <Skeleton className="h-20 w-full bg-night-foreground/10" />
-          <Skeleton className="h-28 w-full bg-night-foreground/10" />
+        <div className="grid content-start gap-4 rounded-xl bg-forest p-6">
+          <Skeleton className="h-8 w-32 bg-forest-foreground/10" />
+          <Skeleton className="h-14 w-full bg-forest-foreground/10" />
+          <Skeleton className="h-20 w-full bg-forest-foreground/10" />
+          <Skeleton className="h-28 w-full bg-forest-foreground/10" />
         </div>
       </div>
     </div>

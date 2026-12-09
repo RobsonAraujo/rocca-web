@@ -9,8 +9,9 @@ import { AccountsTile, accountFill, ApprovalTile } from "./showcase-tiles"
 
 /**
  * Static, decorative product shot: a phone running the app (the total, the
- * agent's morning note and a proposed rebalance), rising from a soft stage,
- * with two app tiles floating beside it on wide screens. One image for
+ * agent's morning note and a proposed rebalance), rising from the bottom of
+ * the hero's Night band over a soft brand glow, with two app tiles
+ * floating beside it on wide screens. One image for
  * assistive tech; the "Simulated" label is on screen.
  */
 export function ProductShowcase() {
@@ -19,15 +20,15 @@ export function ProductShowcase() {
     <div
       aria-label="Simulated preview: Rocca suggests rebalancing an oversized NVDA position and waits for your approval."
       role="img"
-      className="relative h-[34rem] overflow-hidden rounded-3xl bg-linear-to-b from-brand-50 to-canvas pt-10 sm:h-[38rem] sm:pt-14"
+      className="relative h-[30rem] overflow-hidden bg-radial-[ellipse_at_50%_100%] from-brand/60 via-brand/15 via-45% to-transparent to-70% pt-4 text-foreground sm:h-[34rem] sm:pt-6"
     >
       <AccountsTile className="absolute top-28 left-8 hidden -rotate-2 lg:block xl:left-16" />
       <ApprovalTile className="absolute top-52 right-8 hidden rotate-2 lg:block xl:right-16" />
 
-      <div className="relative mx-auto w-[19rem] rounded-t-[2.75rem] bg-night p-2.5 pb-0 shadow-float sm:w-[20.5rem]">
+      <div className="relative mx-auto w-[19rem] rounded-t-[2.75rem] bg-night-raised p-2.5 pb-0 shadow-float ring-1 ring-night-foreground/15 sm:w-[20.5rem]">
         <div className="grid h-[40rem] content-start gap-3 rounded-t-[2.25rem] bg-canvas px-3.5 pt-5 text-left">
           <div className="flex items-center justify-between px-1">
-            <BrandLogo className="text-base" markClassName="size-6" />
+            <BrandLogo className="text-base" markClassName="size-5" />
             <span className="rounded-full bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground ring-1 ring-foreground/10">
               {preview.label}
             </span>
@@ -53,17 +54,17 @@ export function ProductShowcase() {
             />
           </div>
 
-          <div className="grid gap-2 rounded-2xl rounded-tl-md bg-night p-4 text-sm leading-relaxed text-night-foreground">
-            <p className="flex items-center gap-2 text-xs font-medium text-night-muted">
-              <BrandMark className="size-5" />
-              <span className="text-night-foreground">
+          <div className="grid gap-2 rounded-2xl rounded-tl-md bg-forest p-4 text-sm leading-relaxed text-forest-foreground">
+            <p className="flex items-center gap-2 text-xs font-medium text-forest-muted">
+              <BrandMark className="size-4 text-lichen" />
+              <span className="text-forest-foreground">
                 {showcase.author}
               </span>· {showcase.time}
             </p>
             {preview.messages.map((message, index) => (
               <p
                 key={message}
-                className={index > 0 ? "text-night-muted" : undefined}
+                className={index > 0 ? "text-forest-muted" : undefined}
               >
                 {message}
               </p>

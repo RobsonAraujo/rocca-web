@@ -19,42 +19,53 @@ import type { Portfolio } from "../types"
 const copy = brokerageContent.portfolio.allocation
 
 /**
- * One fill per group: shades of the brand for what's invested, ink for
- * crypto, a neutral for cash, since it isn't invested. `focus` keeps a
- * segment lit while its legend row is hovered and the others fade (full
- * class names, so Tailwind sees them).
+ * One block per group, darker for the steadier holdings: shades of the
+ * brand, Lichen for crypto, and cash hatched, since it isn't invested.
+ * `fill` carries the label's color too. `focus` keeps a block lit while
+ * its legend row is hovered and the others fade (full class names, so
+ * Tailwind sees them).
  */
-const LOOK: Record<AllocationCategory, { fill: string; focus: string }> = {
+const LOOK: Record<
+  AllocationCategory,
+  { fill: string; swatch: string; focus: string }
+> = {
   stocks: {
-    fill: "bg-brand-600",
+    fill: "bg-brand-800 text-primary-foreground",
+    swatch: "bg-brand-800",
     focus: "group-has-[[data-category=stocks]:hover]/allocation:opacity-100",
   },
   funds: {
-    fill: "bg-brand-400",
+    fill: "bg-brand-500 text-foreground",
+    swatch: "bg-brand-500",
     focus: "group-has-[[data-category=funds]:hover]/allocation:opacity-100",
   },
   bonds: {
-    fill: "bg-brand-800",
+    fill: "bg-brand-950 text-primary-foreground",
+    swatch: "bg-brand-950",
     focus: "group-has-[[data-category=bonds]:hover]/allocation:opacity-100",
   },
   crypto: {
-    fill: "bg-foreground",
+    fill: "bg-lichen text-foreground",
+    swatch: "bg-lichen",
     focus: "group-has-[[data-category=crypto]:hover]/allocation:opacity-100",
   },
   other: {
-    fill: "bg-brand-200",
+    fill: "bg-brand-300 text-foreground",
+    swatch: "bg-brand-300",
     focus: "group-has-[[data-category=other]:hover]/allocation:opacity-100",
   },
   cash: {
-    fill: "bg-foreground/15",
+    fill: "hatch bg-muted text-foreground",
+    swatch:
+      "hatch bg-muted text-foreground ring-1 ring-foreground/20 ring-inset",
     focus: "group-has-[[data-category=cash]:hover]/allocation:opacity-100",
   },
 }
 
 /**
- * "Where your money is": a card with the portfolio as a segmented bar, one
- * segment per type of investment, and a legend with a plain-English (i) for
- * each. Hidden when there's nothing to split.
+ * "Where your money is": a card with the portfolio as a block chart, one
+ * block per type of investment with its share inside, and a ruled legend
+ * with a plain-English (i) for each. Hidden when there's nothing to split.
  */
 export function AllocationBreakdown({
   portfolio,
@@ -93,42 +104,43 @@ export function AllocationBreakdown({
         <CardContent className="grid gap-5">
           <SegmentedBar
             label={barLabel}
-            className="h-4"
+            className="h-20 sm:h-24"
             segments={pieces.map((slice) => ({
               key: slice.category,
               share: slice.share ?? 0,
+              label: formatShare(slice.share ?? 0),
               className: cn(
                 LOOK[slice.category].fill,
-                "transition-opacity duration-300 ease-out-quint group-has-[li:hover]/allocation:opacity-25",
+                "transition-opacity duration-300 ease-out-quint group-has-[li:hover]/allocation:opacity-30",
                 LOOK[slice.category].focus,
               ),
             }))}
           />
 
-          <ul className="-mx-2 grid">
+          <ul className="border-b">
             {slices.map((slice) => {
               const { label, tip } = copy.categories[slice.category]
               return (
                 <li
                   key={slice.category}
                   data-category={slice.category}
-                  className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-muted"
+                  className="flex min-h-12 items-center gap-3 border-t py-2.5 text-base"
                 >
                   <span
                     aria-hidden
                     className={cn(
-                      "size-2.5 shrink-0 rounded-full",
-                      LOOK[slice.category].fill,
+                      "size-3 shrink-0 rounded-[3px]",
+                      LOOK[slice.category].swatch,
                     )}
                   />
                   <span className="flex min-w-0 flex-1 items-center gap-1">
-                    <span className="truncate font-medium">{label}</span>
+                    <span className="truncate">{label}</span>
                     <InfoTip label={copy.tipLabel(label)}>{tip}</InfoTip>
                   </span>
                   <span className="tabular-nums">
                     {formatMoneyRounded(slice.cents, TOTAL_CURRENCY)}
                   </span>
-                  <span className="w-14 shrink-0 rounded-full bg-muted py-0.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                  <span className="w-12 shrink-0 text-right font-mono text-sm text-muted-foreground tabular-nums">
                     {slice.share === null ? "—" : formatShare(slice.share)}
                   </span>
                 </li>

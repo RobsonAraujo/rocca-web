@@ -9,20 +9,22 @@ import { cn } from "@/lib/utils"
 import { Container, focusRing } from "./primitives"
 
 // 44px tall on touch screens, where these small links sit close together.
+// The focus outline is Lichen: the brand ring is too dark to see on Night.
 const link = cn(
-  "inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground sm:min-h-0",
+  "inline-flex min-h-11 items-center text-night-foreground/80 transition-colors duration-300 ease-out-quint hover:text-lichen sm:min-h-0",
   focusRing,
+  "focus-visible:outline-lichen",
 )
 
-/** A light, quiet footer: the logo, the links, the fine print. */
+/** Continues the closing Night band: the logo, the links, the fine print. */
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-background">
-      <Container className="py-12">
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+    <footer className="bg-night text-night-foreground">
+      <Container className="pb-12">
+        <div className="flex flex-col gap-8 border-t border-night-foreground/15 py-10 sm:flex-row sm:items-start sm:justify-between">
           <div className="grid gap-2">
-            <BrandLogo />
-            <p className="text-sm text-muted-foreground">{footer.tagline}</p>
+            <BrandLogo markClassName="text-lichen" />
+            <p className="text-sm text-night-muted">{footer.tagline}</p>
           </div>
           <nav
             aria-label={landingUi.footerNavLabel}
@@ -36,11 +38,11 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-10 border-t pt-6">
-          <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
+        <div className="border-t border-night-foreground/15 pt-6">
+          <p className="max-w-3xl text-xs leading-relaxed text-night-muted">
             {footer.disclaimer}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-night-muted">
             <p>
               © <CurrentYear /> {siteConfig.name}. {landingUi.rights}
             </p>

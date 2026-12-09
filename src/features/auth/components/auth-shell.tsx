@@ -31,7 +31,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       </main>
       <div className="hidden w-[46%] max-w-2xl flex-col justify-between gap-12 rounded-3xl bg-night p-10 text-night-foreground lg:flex xl:p-12">
         <Link href={routes.home} className={homeLink}>
-          <BrandLogo />
+          <BrandLogo markClassName="text-lichen" />
         </Link>
         <div className="grid gap-5">
           <p className="max-w-[15ch] animate-rise text-statement text-balance">

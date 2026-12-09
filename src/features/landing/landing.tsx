@@ -13,10 +13,11 @@ import { SiteFooter } from "./site-footer"
 import { SiteHeader } from "./site-header"
 
 /**
- * The landing page in the App identity (docs/decisions/0006): a centered
- * hero with the app on a phone, principle chips, the news, feature tiles,
- * a dark band where Rocca speaks, step cards, the FAQ, then a Night panel
- * for the last call and a light footer.
+ * The landing page in the App identity (docs/decisions/0006). Night bands
+ * and the light canvas alternate: a full-bleed Night hero with the app on a
+ * phone, principle chips, the news and feature tiles, a Night band where
+ * Rocca speaks, step cards and the FAQ, then one Night block for the last
+ * call and the footer.
  *
  * `news` is a slot for the live news card: the page passes it, so the
  * landing never fetches anything itself.
@@ -25,7 +26,7 @@ export function Landing({ news }: { news?: React.ReactNode } = {}) {
   return (
     <div
       {...productionTheme}
-      className="flex min-h-svh flex-col bg-background text-foreground selection:bg-brand-200"
+      className="flex min-h-svh flex-col bg-background text-foreground selection:bg-lichen selection:text-foreground"
     >
       <SiteHeader />
       <main className="flex-1">

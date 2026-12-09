@@ -14,6 +14,8 @@ The owner chose three things:
 - the existing Rocca green as the only accent;
 - a redrawn logo.
 
+In review the owner then asked to bring back the parts of Strata that read as professional: its mark, its palette, its footer and the dashboard's ruled data. The App layout stays; those details sit inside it (see "Brought back from Strata" below).
+
 The references came from a new Awwwards MCP search (AI agent, trading, finance and mobile-app winners, about 45 screened). Three were kept:
 
 - **SPARQ**: the app UI as the hero, a dark AI band of rounded tiles, a dark rounded CTA panel, and the FAQ in two columns.
@@ -22,7 +24,7 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 
 ## Decision
 
-**Type.** Geist for everything (interface, titles, money), and Geist Mono only for tickers and masked account numbers. Both load through `next/font/google`, with no new dependency.
+**Type.** Geist for everything (interface, titles, money), and Geist Mono for small uppercase labels, percentages, tickers and masked account numbers. Both load through `next/font/google`, with no new dependency.
 
 - Titles use weight 600 with tight tracking: the "large title" of a native app.
 - There is no serif anywhere in production.
@@ -31,8 +33,10 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 **Color.**
 
 - A cool neutral canvas with white surfaces on it, like an app's grouped background.
-- The brand green `oklch(0.52 0.12 162)` is the primary: pill buttons, active tabs, gains.
-- **Night**, a green-black, marks the moments where Rocca speaks: the Ask Rocca card, the auth panel, the landing's agent band and closing panel. **Night accent**, a light mint, lives only on Night.
+- **Forest** `oklch(0.29 0.055 162)` is the primary: pill buttons, the avatar, active tabs. The brand green `oklch(0.52 0.12 162)` is the logo, links, gains and highlights on light surfaces.
+- **Night**, a green-black, is the landing's dark surface (the full-bleed hero, the agent band, the closing band and the footer, one block) and the auth panel.
+- **Forest** is also the Ask Rocca card on the dashboard, where the agent talks to you.
+- **Lichen**, a yellow-green, is the accent on Night and Forest only: the hero's emphasis, the dark-surface buttons, the mark on dark.
 - Attention is a step darker than the base value, so it keeps 4.5:1 on its own tint.
 - Every text pair passes AA. Field outlines pass 3:1.
 
@@ -40,16 +44,21 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 
 - Surfaces are 24px, controls 14px, sheets 28px. Chips, badges and primary buttons are pills.
 - Lists are grouped inside white cards (accounts per brokerage, holdings, steps).
-- There are no shadows on the page. The floating header and the floating showcase tiles are the only exceptions.
+- There are no shadows on the page. The floating showcase tiles are the only exception.
+- The landing's hero and closing band are full-bleed. An inset rounded hero was tried and rejected in review.
 
-**Data.** The allocation is a segmented bar like a phone's storage meter: rounded segments with gaps, and a legend under it (`components/product/segmented-bar.tsx`).
+**Logo.** Strata's mark: the cairn drawn as three slabs, each tilted against the one below, in the brand green on light and Lichen on dark. The wordmark is Geist semibold. The favicon and the email mark are Lichen slabs on a Forest tile.
 
-**Logo.** An app icon: a green squircle with a cairn of three flat stones, smaller toward the top. "Rocca" means rock, and a balanced stack stands for a balanced portfolio: the brand's original idea, redrawn flatter so it doesn't read as a person.
+- Tried in this round and rejected in review: a lowercase r whose arm is a pebble, then a green app-icon tile with a cairn of flat stones. The owner preferred Strata's mark.
 
-- The wordmark is Geist semibold.
-- The favicon and the email mark are the same tile.
-- The owner picked it from a sheet compared at 16–140px, on light and on Night. The other candidates were a fortress tower ("rocca" is Italian for fortress), a geometric R, a faceted stone and a pebble with a dot.
-- A first pick, a lowercase r whose arm is a pebble, was shipped briefly and rejected in review.
+**Brought back from Strata** (inside the App's cards):
+
+- The portfolio total's foot: accounts, brokerages and holdings as three ruled columns with mono labels.
+- "Where your money is": a tall block chart with each share inside its block, cash not invested hatched (`hatch`), and a ruled legend with square swatches and mono percentages (`components/product/segmented-bar.tsx`).
+- Each account's share of the total and each holding's weight in its account as a dark hairline bar with a mono percentage.
+- Mono uppercase section labels in the app.
+- The Ask Rocca card in Forest with Lichen.
+- The landing's closing band and footer (logo, tagline, links, fine print), now on Night and without the large wordmark.
 
 **Landing header.** The owner kept Strata's header: a full-width bar split into ruled cells (logo, section links, the demo link, the waitlist button). Only the logo and the type changed. A floating pill header was tried and rejected.
 

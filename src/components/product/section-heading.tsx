@@ -26,8 +26,8 @@ const eyebrowVariants = cva("text-eyebrow uppercase", {
   variants: {
     size: {
       lg: "inline-flex h-7 w-fit items-center rounded-full border bg-card px-3 text-foreground",
-      md: "text-muted-foreground",
-      sm: "text-muted-foreground",
+      md: "font-mono text-muted-foreground",
+      sm: "font-mono text-muted-foreground",
     },
   },
   defaultVariants: { size: "md" },

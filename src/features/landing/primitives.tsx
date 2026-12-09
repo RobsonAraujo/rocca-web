@@ -37,7 +37,7 @@ export function Section({
 export const focusRing =
   "rounded-sm outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 
-/** A small rounded label over a section or the hero, like an app chip. */
+/** A small rounded label on the light canvas, like an app chip. */
 export const chip =
   "inline-flex h-8 items-center gap-2 rounded-full bg-card px-3.5 text-sm font-medium ring-1 ring-foreground/10"
 

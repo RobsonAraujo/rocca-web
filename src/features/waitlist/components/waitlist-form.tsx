@@ -76,13 +76,13 @@ const styles = {
 
 /** Color overrides for Night; layout comes from the variant. */
 const inverse = {
-  success: "border-night-accent/40 bg-night-accent/10 text-night-foreground",
+  success: "border-lichen/40 bg-lichen/10 text-night-foreground",
   group:
-    "@2xs/waitlist:border-night-foreground/20 @2xs/waitlist:bg-night-raised @2xs/waitlist:shadow-none @2xs/waitlist:focus-within:border-night-accent @2xs/waitlist:focus-within:ring-night-accent/30",
+    "@2xs/waitlist:border-night-foreground/20 @2xs/waitlist:bg-night-raised @2xs/waitlist:shadow-none @2xs/waitlist:focus-within:border-lichen @2xs/waitlist:focus-within:ring-lichen/30",
   input:
     "border-night-foreground/20 bg-night-raised text-night-foreground shadow-none placeholder:text-night-muted @2xs/waitlist:bg-transparent",
-  button: "bg-night-accent text-night hover:bg-night-accent/90",
-  error: "text-night-accent",
+  button: "bg-lichen text-night hover:bg-lichen/90",
+  error: "text-lichen",
 } as const
 
 export function WaitlistForm({
@@ -149,7 +149,7 @@ export function WaitlistForm({
         <CircleCheckIcon
           className={cn(
             "mt-0.5 size-5 shrink-0",
-            tone === "inverse" ? "text-night-accent" : "text-brand",
+            tone === "inverse" ? "text-lichen" : "text-brand",
           )}
           aria-hidden
         />

@@ -17,6 +17,20 @@ describe("SegmentedBar", () => {
     ).toBeInTheDocument()
   })
 
+  it("labels a segment only when it's wide enough to hold the label", () => {
+    render(
+      <SegmentedBar
+        segments={[
+          { key: "stocks", share: 0.6, className: "bg-brand", label: "60%" },
+          { key: "cash", share: 0.05, className: "bg-muted", label: "5%" },
+        ]}
+      />,
+    )
+
+    expect(screen.getByText("60%")).toBeInTheDocument()
+    expect(screen.queryByText("5%")).not.toBeInTheDocument()
+  })
+
   it("is hidden from assistive tech without a label", () => {
     render(<SegmentedBar segments={segments} />)
 

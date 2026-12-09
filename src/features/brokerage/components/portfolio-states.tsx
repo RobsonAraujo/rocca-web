@@ -61,7 +61,7 @@ export function PortfolioEmpty({
 
         {/* What will fill in once a brokerage is connected. */}
         <CardContent>
-          <GhostBar className="h-4" />
+          <GhostBar className="h-20 sm:h-24" />
         </CardContent>
 
         <CardContent className="grid gap-3">

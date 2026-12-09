@@ -123,20 +123,17 @@ export function AccountRow({
   )
 }
 
-/** The account's slice of the total: a thin rounded bar and its percent. */
+/** The account's slice of the total: a hairline bar and its percent. */
 function ShareBar({ share }: { share: number }) {
   return (
     <span className="hidden w-32 shrink-0 items-center gap-3 sm:flex">
-      <span
-        aria-hidden
-        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
-      >
+      <span aria-hidden className="h-1 flex-1 bg-muted">
         <span
-          className="block h-full animate-grow-x rounded-full bg-brand"
+          className="block h-full animate-grow-x bg-brand-800"
           style={{ width: `${share * 100}%` }}
         />
       </span>
-      <span className="w-9 text-right text-xs text-muted-foreground tabular-nums">
+      <span className="w-9 text-right font-mono text-xs text-muted-foreground tabular-nums">
         {formatShare(share)}
         <span className="sr-only">
           {brokerageContent.portfolio.accounts.shareSuffix}

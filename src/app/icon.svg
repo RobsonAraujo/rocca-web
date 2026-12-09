@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The production mark (components/layout/logo.tsx BrandMark): brand on brand-foreground. -->
-  <rect width="32" height="32" rx="7.5" fill="#007d53"/>
-  <g fill="#fbfaf8">
-    <ellipse cx="16" cy="21.9" rx="10.2" ry="3.3"/>
-    <ellipse cx="15.2" cy="14.9" rx="7.4" ry="2.6" transform="rotate(-5 15.2 14.9)"/>
-    <ellipse cx="16.8" cy="9.1" rx="4.8" ry="2.2" transform="rotate(6 16.8 9.1)"/>
+  <!-- The slab mark (components/layout/logo.tsx BrandMark): Lichen on Forest. -->
+  <rect width="32" height="32" rx="7" fill="#0a2e1f"/>
+  <g fill="#d4e995" transform="translate(5 5) scale(0.6875)">
+    <rect x="3" y="21" width="26" height="7.5" rx="1.75" transform="rotate(-1.5 16 24.75)"/>
+    <rect x="6" y="12" width="19" height="6.75" rx="1.75" transform="rotate(2.5 15.5 15.4)"/>
+    <rect x="11.5" y="3.75" width="11" height="6.25" rx="1.75" transform="rotate(-4 17 6.9)"/>
   </g>
 </svg>

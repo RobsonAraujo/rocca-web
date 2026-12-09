@@ -5,7 +5,7 @@ import { demoCta, hero } from "@/features/landing/content"
 import { DEMO_PATH, PREVIEW_PATH } from "@/features/preview/constants"
 import { WaitlistForm } from "@/features/waitlist/components/waitlist-form"
 
-import { chip, Container, rise } from "../primitives"
+import { Container, rise } from "../primitives"
 import { ProductShowcase } from "./product-showcase"
 
 /** Renders the title with `hero.emphasis` highlighted in the brand color. */
@@ -16,7 +16,7 @@ function HeroTitle() {
   return (
     <>
       {hero.title.slice(0, index)}
-      <span data-slot="hero-emphasis" className="text-brand">
+      <span data-slot="hero-emphasis" className="text-lichen">
         {hero.emphasis}
       </span>
       {hero.title.slice(index + hero.emphasis.length)}
@@ -25,18 +25,23 @@ function HeroTitle() {
 }
 
 /**
- * Centered, like an app's launch screen: a chip, the headline, one line,
- * the waitlist capsule and the demo link, then the product itself (a phone
- * with the simulated brief) rising out of the fold.
+ * The page opens on a full-bleed Night band, like an app's launch screen:
+ * a chip, the headline, one line, the waitlist capsule and the demo link,
+ * then the product itself (a phone with the simulated brief) rising out of
+ * the band's bottom edge.
  */
 export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="overflow-hidden">
-      <Container className="grid justify-items-center pt-16 text-center sm:pt-24">
-        <p className={`${chip} animate-rise`}>
+    <section
+      id="top"
+      aria-labelledby="hero-title"
+      className="overflow-hidden bg-night text-night-foreground"
+    >
+      <Container className="grid justify-items-center pt-14 text-center sm:pt-20">
+        <p className="inline-flex h-8 animate-rise items-center gap-2 rounded-full bg-night-raised px-3.5 text-sm font-medium">
           <span
             aria-hidden
-            className="size-2 rounded-full bg-brand ring-4 ring-brand/15"
+            className="size-2 rounded-full bg-lichen ring-4 ring-lichen/20"
           />
           {hero.eyebrow}
         </p>
@@ -48,7 +53,7 @@ export function Hero() {
           <HeroTitle />
         </h1>
         <p
-          className="mt-6 max-w-2xl animate-rise text-lg leading-relaxed text-pretty text-muted-foreground"
+          className="mt-6 max-w-2xl animate-rise text-lg leading-relaxed text-pretty text-night-muted"
           style={rise(2)}
         >
           {hero.description}
@@ -59,8 +64,12 @@ export function Hero() {
           className="mt-9 grid w-full max-w-md animate-rise scroll-mt-24 justify-items-center gap-3"
           style={rise(3)}
         >
-          <WaitlistForm variant="pill" successHref={PREVIEW_PATH} />
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <WaitlistForm
+            variant="pill"
+            tone="inverse"
+            successHref={PREVIEW_PATH}
+          />
+          <p className="flex items-center gap-1.5 text-xs text-night-muted">
             <LockIcon className="size-3.5 shrink-0" aria-hidden />
             {hero.note}
           </p>
@@ -73,19 +82,19 @@ export function Hero() {
         >
           <Link
             href={DEMO_PATH}
-            className="group inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-foreground transition-colors outline-none hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="group inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-colors outline-none hover:text-lichen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lichen focus-visible:outline-solid"
           >
             {demoCta.label}
             <ArrowRightIcon
               aria-hidden
-              className="size-4 text-brand transition-transform group-hover:translate-x-0.5"
+              className="size-4 text-lichen transition-transform group-hover:translate-x-0.5"
             />
           </Link>
-          <span className="text-sm text-muted-foreground">{demoCta.note}</span>
+          <span className="text-sm text-night-muted">{demoCta.note}</span>
         </div>
       </Container>
 
-      <Container className="mt-14 sm:mt-20">
+      <Container className="mt-12 sm:mt-16">
         <ProductShowcase />
       </Container>
     </section>

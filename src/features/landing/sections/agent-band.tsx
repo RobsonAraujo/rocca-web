@@ -16,8 +16,8 @@ export function AgentBand() {
       <div className="rounded-3xl bg-night py-20 text-night-foreground sm:py-24">
         <Container className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-x-10">
           <div className="grid gap-5 lg:col-span-5">
-            <p className="inline-flex h-8 w-fit items-center gap-2 rounded-full bg-night-raised px-3.5 text-sm font-medium text-night-accent">
-              <BrandMark className="size-5" />
+            <p className="inline-flex h-8 w-fit items-center gap-2 rounded-full bg-night-raised px-3.5 text-sm font-medium text-lichen">
+              <BrandMark className="size-4 text-lichen" />
               {agentBand.eyebrow}
             </p>
             <Statement
@@ -44,7 +44,7 @@ export function AgentBand() {
                 >
                   <MessageCircleQuestionIcon
                     aria-hidden
-                    className="mt-0.5 size-5 shrink-0 text-night-accent"
+                    className="mt-0.5 size-5 shrink-0 text-lichen"
                   />
                   {question}
                 </li>
@@ -53,7 +53,7 @@ export function AgentBand() {
             <figure className="grid gap-3 rounded-2xl bg-night-foreground/[0.04] p-5 ring-1 ring-night-foreground/10">
               <figcaption className="flex items-center justify-between gap-3 text-sm text-night-muted">
                 <span className="flex items-center gap-2">
-                  <BrandMark className="size-6" />
+                  <BrandMark className="size-5 text-lichen" />
                   <span className="font-medium text-night-foreground">
                     {showcase.author}
                   </span>

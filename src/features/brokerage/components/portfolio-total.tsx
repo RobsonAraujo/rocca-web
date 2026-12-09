@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 
 import { InfoTip } from "@/components/product/info-tip"
 import { Money } from "@/components/product/money"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 
 import { brokerageContent } from "../content"
 import {
@@ -16,7 +16,8 @@ const copy = brokerageContent.portfolio
 
 /**
  * The answer to "how's my money?": a card with the total as the largest
- * thing on screen, then what's connected as three small tiles.
+ * thing on screen, then what's connected as three ruled columns along its
+ * foot.
  */
 export function PortfolioTotal({
   portfolio,
@@ -37,7 +38,7 @@ export function PortfolioTotal({
   return (
     <Card className="min-w-0 animate-rise gap-6" style={style}>
       <CardContent className="grid gap-2">
-        <p className="text-sm font-medium text-muted-foreground">
+        <p className="font-mono text-eyebrow text-muted-foreground uppercase">
           {copy.totalLabel}
         </p>
         <p className="text-display tabular-nums">
@@ -53,23 +54,21 @@ export function PortfolioTotal({
           )}
         </p>
       </CardContent>
-      <CardContent>
-        <dl aria-label={copy.facts.label} className="grid grid-cols-3 gap-2">
+      <CardFooter className="bg-transparent p-0">
+        <dl aria-label={copy.facts.label} className="grid w-full grid-cols-3">
           {cells.map((cell) => (
             <div
               key={cell.label}
-              className="grid gap-0.5 rounded-lg bg-muted px-3 py-3 sm:px-4"
+              className="grid min-w-0 gap-1 border-l px-3.5 py-4 first:border-l-0 first:pl-(--card-spacing) sm:px-(--card-spacing)"
             >
-              <dt className="truncate text-xs text-muted-foreground">
+              <dt className="truncate font-mono text-eyebrow text-muted-foreground uppercase">
                 {cell.label}
               </dt>
-              <dd className="text-xl font-semibold tracking-tight tabular-nums">
-                {cell.value}
-              </dd>
+              <dd className="text-2xl tabular-nums">{cell.value}</dd>
             </div>
           ))}
         </dl>
-      </CardContent>
+      </CardFooter>
     </Card>
   )
 }
