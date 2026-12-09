@@ -21,7 +21,18 @@ export const dashboardContent = {
     mode: "Read-only",
     modeLabel: "Mode: read-only",
     greeting: "What do you want to know about your money?",
-    body: "I can read your accounts, but I can't trade or move money.",
+    // What the agent is allowed to do today, as a ruled list. It must stay
+    // true: Rocca only reads (docs/decisions/0002).
+    permissions: {
+      label: `What ${name} can do`,
+      on: "On",
+      off: "Off",
+      rows: [
+        { action: "Read", what: "Accounts, positions and cash", on: true },
+        { action: "Trade", what: "Place orders", on: false },
+        { action: "Move", what: "Transfers and withdrawals", on: false },
+      ],
+    },
     /** Opening bubble: capability only, never a portfolio claim. */
     intro: (firstName: string | null) =>
       firstName

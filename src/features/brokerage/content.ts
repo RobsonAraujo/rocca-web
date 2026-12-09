@@ -1,5 +1,7 @@
 import { siteConfig } from "@/config/site"
 
+import type { TotalScope } from "./portfolio-summary"
+
 const name = siteConfig.name
 
 /*
@@ -48,6 +50,7 @@ export const brokerageContent = {
     generic: "We couldn't reach SnapTrade. Please try again in a minute.",
   },
   empty: {
+    eyebrow: "Your portfolio",
     title: "See all your investments in one place",
     description: `Link a brokerage account to see your portfolio here. ${name} can only read it: no trades, no transfers.`,
     cta: "Connect a brokerage",
@@ -71,19 +74,37 @@ export const brokerageContent = {
     notCountedLabel: "Why aren't some accounts included?",
     notCountedTip:
       "Paper accounts, accounts in other currencies, and accounts with no reported value aren't added to this total.",
+    // With only paper accounts, the dashboard adds up their pretend money,
+    // and says so on every figure (see TotalScope).
+    paper: {
+      totalLabel: "Paper total",
+      counted: (count: number) =>
+        `Pretend money in ${count} paper ${count === 1 ? "account" : "accounts"}`,
+      tipLabel: "Why paper money?",
+      tip: "You only have paper accounts, practice accounts with pretend money, so this adds them up. Once you connect a real account, only real money counts.",
+      notCountedTip:
+        "Accounts in other currencies and accounts with no reported value aren't added to this total.",
+    },
+    /** A section's label, marked when its figures are paper money. */
+    eyebrowIn: (eyebrow: string, scope: TotalScope) =>
+      scope === "paper" ? `${eyebrow} · Paper` : eyebrow,
+    asOf: "As of",
     liveNote: `Read live from your brokerage each time you open ${name}. ${name} doesn't keep a copy.`,
-    // The ruled counts under the total.
-    facts: {
+    // The ruled facts under the total.
+    highlights: {
       label: "At a glance",
-      accounts: "Accounts",
-      brokerages: "Brokerages",
+      cash: "Cash, not invested",
+      largest: "Largest holding",
       holdings: "Holdings",
+      ofYourMoney: " of your money",
     },
     connectAnother: "Connect another brokerage",
     allocation: {
       title: "Where your money is",
       eyebrow: "By type",
       barLabel: "Your money by type of investment",
+      unit: (amount: string) =>
+        `Each square is 1% of your money, about ${amount}.`,
       tipLabel: (label: string) => `What does “${label}” mean?`,
       missing: (count: number) =>
         count === 1

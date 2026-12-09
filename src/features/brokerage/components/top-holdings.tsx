@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/product/section-heading"
 import { formatMoneyRounded } from "@/lib/money"
 
 import { brokerageContent } from "../content"
-import { TOTAL_CURRENCY } from "../portfolio-summary"
+import { TOTAL_CURRENCY, type TotalScope } from "../portfolio-summary"
 import { topHoldings } from "../top-holdings"
 import type { Portfolio } from "../types"
 
@@ -20,13 +20,15 @@ const kinds = brokerageContent.portfolio.holdings.kinds
  */
 export function TopHoldings({
   portfolio,
+  scope,
   style,
 }: {
   portfolio: Portfolio
+  scope: TotalScope
   /** Entrance order (`--i`, see `animate-rise`). */
   style?: CSSProperties
 }) {
-  const { holdings, others } = topHoldings(portfolio)
+  const { holdings, others } = topHoldings(portfolio, { scope })
   if (holdings.length === 0) return null
 
   return (
@@ -36,7 +38,7 @@ export function TopHoldings({
       style={style}
     >
       <SectionHeading
-        eyebrow={copy.eyebrow}
+        eyebrow={brokerageContent.portfolio.eyebrowIn(copy.eyebrow, scope)}
         title={copy.title}
         id="top-holdings-title"
         description={copy.description}

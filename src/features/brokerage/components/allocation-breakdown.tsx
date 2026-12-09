@@ -2,8 +2,8 @@ import type { CSSProperties } from "react"
 
 import { InfoTip } from "@/components/product/info-tip"
 import { SectionHeading } from "@/components/product/section-heading"
-import { SegmentedBar } from "@/components/product/segmented-bar"
-import { formatMoneyRounded } from "@/lib/money"
+import { WaffleChart } from "@/components/product/waffle-chart"
+import { formatMoney, formatMoneyRounded } from "@/lib/money"
 import { cn } from "@/lib/utils"
 
 import {
@@ -12,72 +12,67 @@ import {
   formatShare,
 } from "../allocation"
 import { brokerageContent } from "../content"
-import { TOTAL_CURRENCY } from "../portfolio-summary"
+import { TOTAL_CURRENCY, type TotalScope } from "../portfolio-summary"
 import type { Portfolio } from "../types"
 
 const copy = brokerageContent.portfolio.allocation
 
 /**
- * One block per group, darker for the steadier holdings: shades of the
- * brand, Lichen for crypto, and cash hatched, since it isn't invested.
- * `fill` carries the label's color too. `focus` keeps a block lit while
- * its legend row is hovered and the others fade (full class names, so
- * Tailwind sees them).
+ * One color per group, for its squares and legend swatch, darker for the
+ * steadier holdings: shades of the brand, Lichen for crypto, and cash
+ * hatched and outlined, since it isn't invested.
+ * `focus` keeps a group's squares lit while its legend row is hovered and
+ * the others fade (full class names, so Tailwind sees them).
  */
-const LOOK: Record<
-  AllocationCategory,
-  { fill: string; swatch: string; focus: string }
-> = {
+const LOOK: Record<AllocationCategory, { fill: string; focus: string }> = {
   stocks: {
-    fill: "bg-brand-800 text-primary-foreground",
-    swatch: "bg-brand-800",
+    fill: "bg-brand-800",
     focus: "group-has-[[data-category=stocks]:hover]/allocation:opacity-100",
   },
   funds: {
-    fill: "bg-brand-500 text-foreground",
-    swatch: "bg-brand-500",
+    fill: "bg-brand-500",
     focus: "group-has-[[data-category=funds]:hover]/allocation:opacity-100",
   },
   bonds: {
-    fill: "bg-brand-950 text-primary-foreground",
-    swatch: "bg-brand-950",
+    fill: "bg-brand-950",
     focus: "group-has-[[data-category=bonds]:hover]/allocation:opacity-100",
   },
   crypto: {
-    fill: "bg-lichen text-foreground",
-    swatch: "bg-lichen",
+    fill: "bg-lichen",
     focus: "group-has-[[data-category=crypto]:hover]/allocation:opacity-100",
   },
   other: {
-    fill: "bg-brand-300 text-foreground",
-    swatch: "bg-brand-300",
+    fill: "bg-brand-300",
     focus: "group-has-[[data-category=other]:hover]/allocation:opacity-100",
   },
   cash: {
-    fill: "hatch bg-muted text-foreground",
-    swatch:
-      "hatch bg-muted text-foreground ring-1 ring-foreground/20 ring-inset",
+    fill: "hatch bg-muted text-foreground ring-1 ring-foreground/20 ring-inset",
     focus: "group-has-[[data-category=cash]:hover]/allocation:opacity-100",
   },
 }
 
 /**
- * "Where your money is": the portfolio as a block chart, one block per type
- * of investment with its share inside, and a ruled legend with a
- * plain-English (i) for each. Hidden when there's nothing to split.
+ * "Where your money is": the portfolio as 100 squares, each 1% of the
+ * money, colored by type of investment, with what one square is worth in
+ * dollars, then a ruled legend with a plain-English (i) for each type.
+ * Hidden when there's nothing to split.
  */
 export function AllocationBreakdown({
   portfolio,
+  scope,
   style,
 }: {
   portfolio: Portfolio
+  scope: TotalScope
   /** Entrance order (`--i`, see `animate-rise`). */
   style?: CSSProperties
 }) {
-  const { slices, missingAccounts } = allocationByCategory(portfolio)
+  const { slices, missingAccounts } = allocationByCategory(portfolio, scope)
   if (slices.length === 0) return null
 
   const pieces = slices.filter((slice) => slice.share !== null)
+  const whole = pieces.reduce((sum, slice) => sum + slice.cents, 0)
+  const perSquare = Math.round(whole / 100)
   const barLabel = `${copy.barLabel}: ${pieces
     .map(
       (slice) =>
@@ -92,24 +87,31 @@ export function AllocationBreakdown({
       style={style}
     >
       <SectionHeading
-        eyebrow={copy.eyebrow}
+        eyebrow={brokerageContent.portfolio.eyebrowIn(copy.eyebrow, scope)}
         title={copy.title}
         id="allocation-title"
       />
-      <SegmentedBar
-        label={barLabel}
-        className="h-24 sm:h-28"
-        segments={pieces.map((slice) => ({
-          key: slice.category,
-          share: slice.share ?? 0,
-          label: formatShare(slice.share ?? 0),
-          className: cn(
-            LOOK[slice.category].fill,
-            "transition-opacity duration-300 ease-out-quint group-has-[li:hover]/allocation:opacity-30",
-            LOOK[slice.category].focus,
-          ),
-        }))}
-      />
+      <figure className="grid gap-3">
+        <WaffleChart
+          label={barLabel}
+          parts={pieces.map((slice) => ({
+            key: slice.category,
+            share: slice.share ?? 0,
+            className: cn(
+              LOOK[slice.category].fill,
+              "transition-opacity duration-300 ease-out-quint group-has-[li:hover]/allocation:opacity-30",
+              LOOK[slice.category].focus,
+            ),
+          }))}
+        />
+        <figcaption className="font-mono text-xs text-muted-foreground">
+          {copy.unit(
+            perSquare >= 100
+              ? formatMoneyRounded(perSquare, TOTAL_CURRENCY)
+              : formatMoney(perSquare, TOTAL_CURRENCY),
+          )}
+        </figcaption>
+      </figure>
 
       <ul className="border-b">
         {slices.map((slice) => {
@@ -124,7 +126,7 @@ export function AllocationBreakdown({
                 aria-hidden
                 className={cn(
                   "size-3 shrink-0 rounded-[3px]",
-                  LOOK[slice.category].swatch,
+                  LOOK[slice.category].fill,
                 )}
               />
               <span className="flex min-w-0 flex-1 items-center gap-1">

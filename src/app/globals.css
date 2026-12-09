@@ -395,6 +395,20 @@
   }
 }
 
+/* A chart uncovering from the left, as one clip: cheap for many cells. */
+@keyframes reveal-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@utility animate-reveal-x {
+  animation: reveal-x 900ms var(--ease-out-expo) calc(var(--i, 0) * 60ms) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /*
  * Native touch feedback: a tappable surface gives a little when pressed.
  * Pair it with a transition that includes `scale` (`transition`).

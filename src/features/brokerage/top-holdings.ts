@@ -1,12 +1,12 @@
 import type { Cents } from "@/lib/money"
 
 import { allocationByCategory } from "./allocation"
-import { isInTotal, TOTAL_CURRENCY } from "./portfolio-summary"
+import { countsIn, TOTAL_CURRENCY, type TotalScope } from "./portfolio-summary"
 import type { Portfolio, PositionKind } from "./types"
 
 /*
  * "What you own most": positions added up by symbol across the accounts in
- * the total, so a fund held in two accounts reads as one holding. Computed
+ * the total (see `TotalScope`), so a fund held in two accounts reads as one holding. Computed
  * on every render from the live portfolio and never stored
  * (docs/snaptrade-rules.md, rule 2). It describes what the user holds; it
  * doesn't judge it.
@@ -41,11 +41,14 @@ type Sum = Omit<TopHolding, "share" | "accounts"> & { accounts: Set<string> }
  * Short positions net against the same symbol's long ones, and anything
  * that isn't worth more than zero overall isn't listed.
  */
-export function topHoldings(portfolio: Portfolio, limit = 5): TopHoldings {
+export function topHoldings(
+  portfolio: Portfolio,
+  { limit = 5, scope = "real" }: { limit?: number; scope?: TotalScope } = {},
+): TopHoldings {
   const sums = new Map<string, Sum>()
 
   for (const account of portfolio.accounts) {
-    if (!isInTotal(account) || !account.holdings) continue
+    if (!countsIn(account, scope) || !account.holdings) continue
     for (const position of account.holdings.positions) {
       const currency = position.currency ?? account.totalValue?.currency
       const symbol = position.symbol.trim()
@@ -70,7 +73,7 @@ export function topHoldings(portfolio: Portfolio, limit = 5): TopHoldings {
     }
   }
 
-  const whole = allocationByCategory(portfolio).slices.reduce(
+  const whole = allocationByCategory(portfolio, scope).slices.reduce(
     (total, slice) => total + Math.max(0, slice.cents),
     0,
   )

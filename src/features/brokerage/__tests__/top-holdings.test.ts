@@ -35,8 +35,11 @@ function account(
   }
 }
 
-function topOf(accounts: AccountWithHoldings[], limit?: number) {
-  return topHoldings({ connections: [testConnection], accounts }, limit)
+function topOf(
+  accounts: AccountWithHoldings[],
+  options?: Parameters<typeof topHoldings>[1],
+) {
+  return topHoldings({ connections: [testConnection], accounts }, options)
 }
 
 describe("topHoldings", () => {
@@ -77,7 +80,7 @@ describe("topHoldings", () => {
           position("D", 200),
         ]),
       ],
-      2,
+      { limit: 2 },
     )
 
     expect(holdings.map((h) => h.symbol)).toEqual(["A", "B"])
@@ -99,6 +102,17 @@ describe("topHoldings", () => {
     ])
 
     expect(holdings.map((h) => h.symbol)).toEqual(["AAPL"])
+  })
+
+  it("adds up only paper accounts in the paper scope", () => {
+    const accounts = [
+      account("paper", [position("PAPER", 900_00)], { isPaper: true }),
+      account("a", [position("AAPL", 100_00)]),
+    ]
+
+    expect(
+      topOf(accounts, { scope: "paper" }).holdings.map((h) => h.symbol),
+    ).toEqual(["PAPER"])
   })
 
   it("nets shorts against longs and drops what isn't worth anything", () => {

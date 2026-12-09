@@ -4,6 +4,7 @@ import type { CSSProperties } from "react"
 import { cn } from "@/lib/utils"
 
 import { brokerageContent } from "../content"
+import { totalScope } from "../portfolio-summary"
 import type { Portfolio } from "../types"
 
 import { AccountsLedger } from "./accounts-ledger"
@@ -20,9 +21,11 @@ const rise = (index: number) => ({ "--i": index }) as CSSProperties
 /**
  * The user's real portfolio as a ledger, one question per ruled section:
  * how much (the total), where it is (by type), what they own most (by
- * holding), then each brokerage and its accounts. `aside` is a column the
- * page can fill beside the money on wide screens. While SnapTrade is still
- * syncing, a notice waits for its webhooks.
+ * holding), then each brokerage and its accounts. With only paper accounts
+ * every figure adds up the paper money instead, labeled as such (see
+ * TotalScope). `aside` is a column the page can fill beside the money on
+ * wide screens. While SnapTrade is still syncing, a notice waits for its
+ * webhooks.
  */
 export function PortfolioView({
   portfolio,
@@ -35,6 +38,8 @@ export function PortfolioView({
   eventsVersion: string | null
   aside?: React.ReactNode
 }) {
+  const scope = totalScope(portfolio)
+
   return (
     <section
       aria-label={copy.title}
@@ -43,7 +48,7 @@ export function PortfolioView({
         aside && "lg:grid-cols-[minmax(0,1fr)_20rem]",
       )}
     >
-      <PortfolioTotal portfolio={portfolio} style={rise(1)} />
+      <PortfolioTotal portfolio={portfolio} scope={scope} style={rise(1)} />
 
       {aside && (
         <div className="grid content-start gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -55,9 +60,13 @@ export function PortfolioView({
         {syncing && (
           <PortfolioSync key={eventsVersion ?? "none"} since={eventsVersion} />
         )}
-        <AllocationBreakdown portfolio={portfolio} style={rise(2)} />
-        <TopHoldings portfolio={portfolio} style={rise(3)} />
-        <AccountsLedger portfolio={portfolio} syncing={syncing} />
+        <AllocationBreakdown
+          portfolio={portfolio}
+          scope={scope}
+          style={rise(2)}
+        />
+        <TopHoldings portfolio={portfolio} scope={scope} style={rise(3)} />
+        <AccountsLedger portfolio={portfolio} scope={scope} syncing={syncing} />
         <p className="-mt-8 flex items-start gap-2 text-sm text-muted-foreground">
           <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
           {copy.liveNote}

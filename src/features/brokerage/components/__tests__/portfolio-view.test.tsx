@@ -77,6 +77,65 @@ describe("PortfolioView", () => {
     ).toHaveAttribute("href", "/dashboard/brokerages/connect")
   })
 
+  it("states cash, the largest holding and how fresh the figures are", () => {
+    renderView()
+
+    const glance = screen.getByLabelText("At a glance")
+    expect(glance).toHaveTextContent(
+      /Cash, not invested\$596.*48% of your money/,
+    )
+    expect(glance).toHaveTextContent(/Largest holdingAAPL\$638 · 52%/)
+    expect(glance).toHaveTextContent(/Holdings1In 1 account/)
+    expect(screen.getByText(/As of/)).toHaveTextContent(/As of Nov 28, 2026/)
+  })
+
+  it("adds up each brokerage's accounts in its header", () => {
+    renderView({
+      portfolio: {
+        connections: [testConnection],
+        accounts: [
+          { ...testAccount, holdings: testHoldings },
+          {
+            ...testAccount,
+            id: "roth",
+            name: "Roth IRA",
+            totalValue: { cents: 500_00, currency: "USD" },
+            holdings: testHoldings,
+          },
+        ],
+      },
+    })
+
+    expect(screen.getByRole("region", { name: "Robinhood" })).toHaveTextContent(
+      /Robinhood\$1,734\.56/,
+    )
+  })
+
+  it("adds up paper money, labeled, when every account is paper", () => {
+    renderView({
+      portfolio: {
+        connections: [testConnection],
+        accounts: [{ ...testAccount, isPaper: true, holdings: testHoldings }],
+      },
+    })
+
+    const view = screen.getByRole("region", { name: "Your portfolio" })
+    expect(view).toHaveTextContent(/Paper total.*\$1,234\.56/)
+    expect(view).toHaveTextContent("Pretend money in 1 paper account")
+    expect(
+      screen.getByRole("button", { name: "Why paper money?" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("region", { name: "Where your money is" }),
+    ).toHaveTextContent("By type · Paper")
+    expect(
+      screen.getByRole("region", { name: "What you own most" }),
+    ).toHaveTextContent("By holding · Paper")
+    const individual = screen.getByRole("article", { name: "Individual" })
+    expect(individual).toHaveTextContent("Paper")
+    expect(individual).not.toHaveTextContent("Not in total")
+  })
+
   it("shows where the money is by type, rounded, with a share of each", () => {
     renderView()
 
@@ -96,6 +155,9 @@ describe("PortfolioView", () => {
         name: "What does “Stocks” mean?",
       }),
     ).toBeInTheDocument()
+    expect(allocation).toHaveTextContent(
+      "Each square is 1% of your money, about $12.",
+    )
   })
 
   it("lists what the user owns most, with its share of the money", () => {

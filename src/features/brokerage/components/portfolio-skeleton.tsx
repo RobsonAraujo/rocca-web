@@ -1,4 +1,4 @@
-import { GhostBar } from "@/components/product/segmented-bar"
+import { GhostWaffle } from "@/components/product/waffle-chart"
 import { Skeleton } from "@/components/ui/skeleton"
 
 /** The portfolio's ledger in outline while the brokerage answers. */
@@ -17,7 +17,8 @@ export function PortfolioSkeleton() {
               className="grid gap-2 border-l py-3 pl-4 first:border-l-0 first:pl-0"
             >
               <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-7 w-8" />
+              <Skeleton className="h-7 w-14" />
+              <Skeleton className="h-3 w-20" />
             </div>
           ))}
         </div>
@@ -25,7 +26,7 @@ export function PortfolioSkeleton() {
       <div className="grid gap-6 border-t border-foreground pt-3">
         <Skeleton className="h-3 w-16" />
         <Skeleton className="h-7 w-56 max-w-full" />
-        <GhostBar className="h-24 animate-pulse sm:h-28" />
+        <GhostWaffle className="animate-pulse" />
       </div>
       <div className="grid border-t border-foreground">
         {[0, 1, 2].map((row) => (

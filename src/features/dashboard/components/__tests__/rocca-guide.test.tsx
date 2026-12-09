@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { RoccaGuide } from "../rocca-guide"
@@ -9,7 +9,12 @@ describe("RoccaGuide", () => {
 
     const guide = screen.getByRole("region", { name: "Ask Rocca" })
     expect(guide).toHaveTextContent("Read-only")
-    expect(guide).toHaveTextContent("I can't trade or move money")
+    const [read, trade, move] = within(
+      within(guide).getByRole("list", { name: "What Rocca can do" }),
+    ).getAllByRole("listitem")
+    expect(read).toHaveTextContent(/^Read.*Accounts, positions and cash.*On$/)
+    expect(trade).toHaveTextContent(/^Trade.*Place orders.*Off$/)
+    expect(move).toHaveTextContent(/^Move.*Transfers and withdrawals.*Off$/)
   })
 
   it("opens with a personalized intro when a name is given", () => {

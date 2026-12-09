@@ -4,9 +4,16 @@ import { Notice } from "@/components/product/notice"
 import { toneClasses } from "@/components/product/tone"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { formatMoney } from "@/lib/money"
 
 import { brokerageContent } from "../content"
-import { accountName, isInTotal, shareOf } from "../portfolio-summary"
+import {
+  accountName,
+  countsIn,
+  shareOf,
+  TOTAL_CURRENCY,
+  type TotalScope,
+} from "../portfolio-summary"
 import type { AccountWithHoldings, BrokerageConnection } from "../types"
 
 import { AccountRow } from "./account-row"
@@ -17,8 +24,8 @@ const copy = brokerageContent.connection
 
 /**
  * One brokerage login as a ledger block: an ink-ruled header row (logo,
- * name, status, ⋯), a calm notice when it needs attention, then its
- * accounts as ruled rows.
+ * name, status, its subtotal, ⋯), a calm notice when it needs attention,
+ * then its accounts as ruled rows.
  * Managing the connection lives in the "⋯" menu, so nothing destructive
  * sits next to the money.
  */
@@ -26,17 +33,25 @@ export function ConnectionGroup({
   connection,
   accounts,
   syncing,
+  scope,
   totalCents,
 }: {
   connection: BrokerageConnection
   accounts: readonly AccountWithHoldings[]
   /** The portfolio is still syncing, so an empty connection may just be early. */
   syncing: boolean
+  /** Which accounts the total adds up (see TotalScope). */
+  scope: TotalScope
   /** The portfolio total, so each account can show its share of it. */
   totalCents: number
 }) {
   const titleId = `connection-${connection.id}`
   const { brokerageName } = connection
+  const counted = accounts.filter((account) => countsIn(account, scope))
+  const subtotal = counted.reduce(
+    (sum, account) => sum + (account.totalValue?.cents ?? 0),
+    0,
+  )
 
   return (
     <section aria-labelledby={titleId} className="grid">
@@ -70,6 +85,13 @@ export function ConnectionGroup({
             )
           )}
         </div>
+        {/* -mr-3 lines it up with the account values: the menu button is
+            wider than a row's chevron. */}
+        {counted.length > 0 && (
+          <p className="-mr-3 shrink-0 text-right text-base font-semibold tabular-nums sm:w-32">
+            {formatMoney(subtotal, TOTAL_CURRENCY)}
+          </p>
+        )}
         <ConnectionMenu
           connectionId={connection.id}
           brokerageName={brokerageName}
@@ -113,8 +135,9 @@ export function ConnectionGroup({
                 account={account}
                 name={accountName(account, connection)}
                 brokerageName={brokerageName}
+                inTotal={countsIn(account, scope)}
                 share={
-                  isInTotal(account) && account.totalValue
+                  countsIn(account, scope) && account.totalValue
                     ? shareOf(account.totalValue.cents, totalCents)
                     : null
                 }

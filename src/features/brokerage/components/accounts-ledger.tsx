@@ -5,7 +5,11 @@ import { SectionHeading } from "@/components/product/section-heading"
 import { routes } from "@/config/routes"
 
 import { brokerageContent } from "../content"
-import { groupByConnection, totalValue } from "../portfolio-summary"
+import {
+  groupByConnection,
+  type TotalScope,
+  totalValue,
+} from "../portfolio-summary"
 import type { Portfolio } from "../types"
 
 import { ConnectionGroup } from "./connection-group"
@@ -18,12 +22,14 @@ const copy = brokerageContent.portfolio
  */
 export function AccountsLedger({
   portfolio,
+  scope,
   syncing,
 }: {
   portfolio: Portfolio
+  scope: TotalScope
   syncing: boolean
 }) {
-  const total = totalValue(portfolio).cents
+  const total = totalValue(portfolio, scope).cents
 
   return (
     <section aria-labelledby="accounts-title" className="grid gap-6">
@@ -50,6 +56,7 @@ export function AccountsLedger({
             connection={connection}
             accounts={accounts}
             syncing={syncing}
+            scope={scope}
             totalCents={total}
           />
         ))}

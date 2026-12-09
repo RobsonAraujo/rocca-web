@@ -55,10 +55,15 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 
 - The app header is split into ruled cells like the landing's, with the current section underlined on its bottom rule. The agent's mode is a mono label.
 - The dashboard sections sit flat on the page, not in cards. Each opens with an ink rule and a mono label (`SectionHeading` size `md`). The Ask Rocca card is the one surface.
-- The portfolio total: accounts, brokerages and holdings as three ruled columns with mono labels.
-- "Where your money is": a tall block chart with each share inside its block, cash not invested hatched (`hatch`), and a ruled legend with square swatches and mono percentages (`components/product/segmented-bar.tsx`).
+- The portfolio total as the largest thing on the page: the greeting above it is short (first name, section size). Under the total, when the figures were read ("As of", the oldest holdings fetch), then three ruled columns with mono labels: cash not invested, the largest holding, and how many holdings (`highlights.ts`).
+- "Where your money is": a grid of 100 squares, each 1% of the money, 20 by 5 and filled column by column so each type reads as a block (`components/product/waffle-chart.tsx`). The caption says what one square is worth in dollars, so a beginner can picture the amounts. Cash not invested is hatched (`hatch`), and a ruled legend has square swatches and mono percentages. The grid replaced Strata's tall block bar in the third round; the bar stays for the landing and auth.
 - Each account's share of the total and each holding's weight in its account as a dark hairline bar with a mono percentage. On wide screens the accounts ledger has column labels (account, share of total, value), and every row keeps those columns.
 - New in this round: "What you own most", the five largest holdings added up by symbol across the accounts in the total (`top-holdings.ts`). Its percentages share the allocation's base, so the two sections agree. It states facts and makes no judgment.
+- Each brokerage's header row shows its subtotal in the value column.
+- The Ask Rocca card lists what the agent may do as ruled mono rows (Read on, Trade off, Move off), in place of a one-line disclaimer.
+- The not-connected state is flat too: an ink-ruled heading, empty squares where the money will show, and ruled steps.
+- **Paper only.** With no real account but paper ones (the SnapTrade sandbox, a practice account), every figure adds up the paper money instead, and says so: "Paper total", "Pretend money in N paper accounts", "· Paper" on section labels (`TotalScope` in `portfolio-summary.ts`). As soon as a real account exists, only real money counts again. Before this, a paper-only user saw $0.00 and no chart.
+- Reference for the third round: AI for Devs (Awwwards, data visualization): a grid where one square is one unit, a legend of squares, captions that state the unit, and ruled mono rows for an agent's actions.
 - Mono uppercase section labels in the app.
 - The Ask Rocca card in Forest with Lichen.
 - The landing's closing band and footer (logo, tagline, links, fine print), now on Night and without the large wordmark.

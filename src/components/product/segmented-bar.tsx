@@ -62,7 +62,8 @@ export function SegmentedBar({
   )
 }
 
-const GHOST_SHARES = [0.44, 0.26, 0.18] as const
+/** The made-up split ghost charts draw: three holdings, then cash. */
+export const GHOST_SHARES = [0.44, 0.26, 0.18, 0.12] as const
 
 /**
  * Empty blocks in the shape of a portfolio, the last one hatched like cash,
@@ -87,20 +88,15 @@ export function GhostBar({
   return (
     <SegmentedBar
       className={className}
-      segments={[
-        ...GHOST_SHARES.map((share, index) => ({
-          key: String(index),
-          share,
-          className: fills[index] ?? "",
-        })),
-        {
-          key: "cash",
-          share: 0.12,
-          className: inverse
+      segments={GHOST_SHARES.map((share, index) => ({
+        key: String(index),
+        share,
+        className:
+          fills[index] ??
+          (inverse
             ? "hatch text-night-foreground/60"
-            : "hatch text-foreground/50",
-        },
-      ]}
+            : "hatch text-foreground/50"),
+      }))}
     />
   )
 }

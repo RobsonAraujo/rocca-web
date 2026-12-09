@@ -4,10 +4,12 @@ import {
   accountName,
   groupByConnection,
   holdingsValue,
+  countsIn,
+  dataAsOf,
   isSyncing,
-  portfolioFacts,
   shareOf,
   sortByValue,
+  totalScope,
   totalValue,
 } from "../portfolio-summary"
 import { testAccount, testConnection, testHoldings } from "./test-utils"
@@ -147,36 +149,95 @@ describe("isSyncing", () => {
   })
 })
 
-describe("portfolioFacts", () => {
-  it("counts accounts, brokerages and the positions that loaded", () => {
+describe("totalScope", () => {
+  const usd = { cents: 100_00, currency: "USD" }
+
+  it("adds up real money whenever there's a real USD account", () => {
     const portfolio: Portfolio = {
-      connections: [testConnection, { ...testConnection, id: "other" }],
+      connections: [testConnection],
       accounts: [
-        account(),
-        account({ id: "b", holdings: null }),
+        account({ id: "real", totalValue: usd }),
+        account({ id: "paper", isPaper: true, totalValue: usd }),
+      ],
+    }
+
+    expect(totalScope(portfolio)).toBe("real")
+    expect(totalValue(portfolio, "real").counted).toBe(1)
+  })
+
+  it("falls back to paper money when every USD account is paper", () => {
+    const portfolio: Portfolio = {
+      connections: [testConnection],
+      accounts: [
+        account({ id: "p1", isPaper: true, totalValue: usd }),
         account({
-          id: "c",
-          holdings: {
-            ...testHoldings,
-            positions: [position("MSFT", 100), position("VTI", 200)],
-          },
+          id: "p2",
+          isPaper: true,
+          totalValue: { cents: 50_00, currency: "USD" },
+        }),
+        account({ id: "cad", totalValue: { cents: 999_00, currency: "CAD" } }),
+      ],
+    }
+
+    expect(totalScope(portfolio)).toBe("paper")
+    expect(totalValue(portfolio, "paper")).toEqual({
+      cents: 150_00,
+      counted: 2,
+      notCounted: 1,
+    })
+  })
+
+  it("stays on real money when there's nothing to add up", () => {
+    expect(totalScope({ connections: [], accounts: [] })).toBe("real")
+    expect(
+      totalScope({
+        connections: [testConnection],
+        accounts: [
+          account({ isPaper: true, totalValue: { cents: 1, currency: "CAD" } }),
+        ],
+      }),
+    ).toBe("real")
+  })
+
+  it("never counts the other kind of money", () => {
+    const paper = account({ isPaper: true })
+    const real = account()
+
+    expect(countsIn(paper, "paper")).toBe(true)
+    expect(countsIn(paper, "real")).toBe(false)
+    expect(countsIn(real, "real")).toBe(true)
+    expect(countsIn(real, "paper")).toBe(false)
+  })
+})
+
+describe("dataAsOf", () => {
+  it("is the oldest holdings read among the accounts in the total", () => {
+    const at = (updatedAt: string) => ({ ...testHoldings, updatedAt })
+    const portfolio: Portfolio = {
+      connections: [testConnection],
+      accounts: [
+        account({ id: "a", holdings: at("2026-12-09T15:00:00.000Z") }),
+        account({ id: "b", holdings: at("2026-12-09T09:30:00.000Z") }),
+        account({ id: "c", holdings: null }),
+        account({
+          id: "paper",
+          isPaper: true,
+          holdings: at("2026-12-01T00:00:00.000Z"),
         }),
       ],
     }
 
-    expect(portfolioFacts(portfolio)).toEqual({
-      accounts: 3,
-      brokerages: 2,
-      holdings: 3,
-    })
+    expect(dataAsOf(portfolio)).toBe("2026-12-09T09:30:00.000Z")
+    expect(dataAsOf(portfolio, "paper")).toBe("2026-12-01T00:00:00.000Z")
   })
 
-  it("is all zeros for an empty portfolio", () => {
-    expect(portfolioFacts({ connections: [], accounts: [] })).toEqual({
-      accounts: 0,
-      brokerages: 0,
-      holdings: 0,
-    })
+  it("is null when no holdings loaded", () => {
+    expect(
+      dataAsOf({
+        connections: [testConnection],
+        accounts: [account({ holdings: null })],
+      }),
+    ).toBeNull()
   })
 })
 

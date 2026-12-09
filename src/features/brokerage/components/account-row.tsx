@@ -8,7 +8,6 @@ import { formatMoney } from "@/lib/money"
 
 import { formatShare } from "../allocation"
 import { brokerageContent } from "../content"
-import { isInTotal } from "../portfolio-summary"
 import type { AccountWithHoldings } from "../types"
 
 import { AccountSheet } from "./account-sheet"
@@ -26,11 +25,14 @@ export function AccountRow({
   account,
   name,
   brokerageName,
+  inTotal,
   share,
 }: {
   account: AccountWithHoldings
   name: string
   brokerageName: string
+  /** Whether the portfolio total adds this account up (see TotalScope). */
+  inTotal: boolean
   /** Part of the portfolio total, or null when it isn't in the total. */
   share: number | null
 }) {
@@ -54,7 +56,7 @@ export function AccountRow({
                 <span id={titleId} className="truncate font-medium">
                   {name}
                 </span>
-                <AccountBadges account={account} />
+                <AccountBadges account={account} inTotal={inTotal} />
               </span>
               <span className="truncate text-sm text-muted-foreground">
                 <span className="font-mono text-xs">
@@ -148,11 +150,17 @@ function ShareBar({ share }: { share: number }) {
   )
 }
 
-function AccountBadges({ account }: { account: AccountWithHoldings }) {
+function AccountBadges({
+  account,
+  inTotal,
+}: {
+  account: AccountWithHoldings
+  inTotal: boolean
+}) {
   if (account.isPaper) {
     return <Badge variant="secondary">{copy.paper}</Badge>
   }
-  if (!isInTotal(account)) {
+  if (!inTotal) {
     return <Badge variant="outline">{copy.notInTotal}</Badge>
   }
   return null
