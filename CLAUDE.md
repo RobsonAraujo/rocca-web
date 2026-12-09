@@ -231,3 +231,17 @@ Breaking SnapTrade's terms can switch off connections for every user. Read [docs
 - Anything that touches production (database, Vercel)
 - Writing legal text, disclaimers, or copy about returns and risk
 - Storing brokerage data or sending it to a third party (see `docs/snaptrade-rules.md`)
+
+## Design Intelligence
+
+For all frontend development, UI creation, landing pages, dashboards, and visual redesigns:
+
+1. Read and follow `DESIGN_GUIDELINES.md`.
+2. Use the Awwwards MCP for design research when relevant.
+3. Research real visual references before implementing significant interfaces.
+4. Establish a design direction before writing visual code.
+5. Validate the implementation against the established design direction.
+
+`DESIGN_GUIDELINES.md` is the project's source of truth for visual design workflows and design quality.
+
+Never modify these guidelines without explicit user approval.

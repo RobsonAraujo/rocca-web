@@ -3,6 +3,12 @@
     "next-devtools": {
       "command": "npx",
       "args": ["-y", "next-devtools-mcp@latest"]
+    },
+    "awwwards": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "awwwards-mcp"],
+      "env": {}
     }
   }
 }
