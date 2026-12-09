@@ -87,7 +87,12 @@ export function BrandMark({ className }: { className?: string }) {
   )
 }
 
-/** The mark plus the name, set in the interface's own sans. */
+/**
+ * The mark plus the name: "rocca" in lowercase Geist extra bold, tightly
+ * tracked, so the word reads as one solid block beside the slabs
+ * (docs/decisions/0006). Lowercase is CSS only: the text stays "Rocca"
+ * for screen readers.
+ */
 export function BrandLogo({
   className,
   markClassName,
@@ -98,7 +103,7 @@ export function BrandLogo({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 text-xl leading-none font-semibold tracking-[-0.035em]",
+        "inline-flex items-center gap-2 text-xl leading-none font-extrabold tracking-[-0.06em] lowercase",
         className,
       )}
     >

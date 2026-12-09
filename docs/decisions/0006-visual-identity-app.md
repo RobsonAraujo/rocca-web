@@ -47,7 +47,7 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 - There are no shadows on the page. The floating showcase tiles are the only exception.
 - The landing's hero and closing band are full-bleed. An inset rounded hero was tried and rejected in review.
 
-**Logo.** Strata's mark: the cairn drawn as three slabs, each tilted against the one below, in the brand green on light and Lichen on dark. The wordmark is Geist semibold. The favicon and the email mark are Lichen slabs on a Forest tile.
+**Logo.** Strata's mark: the cairn drawn as three slabs, each tilted against the one below, in the brand green on light and Lichen on dark. The wordmark is "rocca" in lowercase Geist extra bold, tracked tight (-0.06em), so it reads as one solid block beside the slabs; lowercase is CSS only, so the text stays "Rocca". The owner picked it from five options: Geist semibold title case (the previous one), a hand-drawn geometric wordmark, Geist Mono caps, and Unbounded were rejected. The favicon and the email mark are Lichen slabs on a Forest tile.
 
 - Tried in this round and rejected in review: a lowercase r whose arm is a pebble, then a green app-icon tile with a cairn of flat stones. The owner preferred Strata's mark.
 
@@ -68,7 +68,7 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 - The Ask Rocca card in Forest with Lichen.
 - The landing's closing band and footer (logo, tagline, links, fine print), now on Night and without the large wordmark.
 
-**Landing header.** The owner kept Strata's header: a full-width bar split into ruled cells (logo, section links, the demo link, the waitlist button). Only the logo and the type changed. A floating pill header was tried and rejected.
+**Landing header.** The owner kept Strata's header: a bar split into ruled cells (logo, section links, the demo link, the waitlist button). It spans the full width (content up to 90rem, wider than the page's 72rem container) and is 64px tall. At the top of the page it has no surface of its own: it sits on the Night hero in light type, with the logo and the button in Lichen and faint rules. Once the page scrolls it turns into a light, blurred bar (`HeaderFrame`). A floating pill header was tried and rejected.
 
 **Motion.** CSS only:
 

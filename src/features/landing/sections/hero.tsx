@@ -25,8 +25,8 @@ function HeroTitle() {
 }
 
 /**
- * The page opens on a full-bleed Night band, like an app's launch screen:
- * a chip, the headline, one line, the waitlist capsule and the demo link,
+ * The page opens on a full-bleed Night band, like an app's launch screen,
+ * with the header sitting on it (see SiteHeader): a chip, the headline, one line, the waitlist capsule and the demo link,
  * then the product itself (a phone with the simulated brief) rising out of
  * the band's bottom edge.
  */
@@ -37,7 +37,8 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="overflow-hidden bg-night text-night-foreground"
     >
-      <Container className="grid justify-items-center pt-14 text-center sm:pt-20">
+      {/* The top padding clears the fixed header, which sits on this band. */}
+      <Container className="grid justify-items-center pt-30 text-center sm:pt-36">
         <p className="inline-flex h-8 animate-rise items-center gap-2 rounded-full bg-night-raised px-3.5 text-sm font-medium">
           <span
             aria-hidden

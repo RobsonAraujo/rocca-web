@@ -24,8 +24,8 @@ export function Section({
 }: React.ComponentProps<"section">) {
   return (
     <section
-      // scroll-mt matches the sticky header height (h-14).
-      className={cn("scroll-mt-14 py-20 sm:py-28", className)}
+      // scroll-mt matches the fixed header height (h-16).
+      className={cn("scroll-mt-16 py-20 sm:py-28", className)}
       {...props}
     >
       <Container>{children}</Container>
