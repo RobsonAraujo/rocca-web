@@ -67,7 +67,7 @@ export function TopBar({ className }: { className?: string }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-xl backdrop-saturate-150",
+        "sticky top-0 z-20 border-b border-border bg-card",
         className,
       )}
     >

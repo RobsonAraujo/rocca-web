@@ -45,7 +45,7 @@ export function AppShell({
           "max-sm:[--app-inset-bottom:calc(3.5rem+env(safe-area-inset-bottom))]",
       )}
     >
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-xl backdrop-saturate-150">
+      <header className="sticky top-0 z-30 border-b bg-card">
         <div className="mx-auto flex h-14 max-w-6xl items-stretch px-4 sm:px-6">
           <Link
             href={homeHref}

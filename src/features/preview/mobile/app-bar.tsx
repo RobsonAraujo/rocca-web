@@ -16,7 +16,7 @@ import { mobile } from "../data"
  */
 export function MobileAppBar() {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
+    <header className="sticky top-0 z-30 border-b border-border bg-card pt-[env(safe-area-inset-top)] md:hidden">
       <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 px-4">
         <Link
           href="/"

@@ -53,7 +53,7 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 
 **Brought back from Strata.** The landing keeps the App layout with these details. The dashboard went further: the owner found Strata's dashboard "more powerful", so it is a flat ledger again, set in Geist.
 
-- The app header is split into ruled cells like the landing's, with the current section underlined on its bottom rule. The agent's mode is a mono label.
+- The app header is split into ruled cells like the landing's, with the current section underlined on its bottom rule. The agent's mode is a mono label. It is solid white, like the landing's bar once scrolled; the demo and preview headers match it.
 - The dashboard sections sit flat on the page, not in cards. Each opens with an ink rule and a mono label (`SectionHeading` size `md`). The Ask Rocca card is the one surface.
 - The portfolio total as the largest thing on the page: the greeting above it is short (first name, section size). Under the total, when the figures were read ("As of", the oldest holdings fetch), then three ruled columns with mono labels: cash not invested, the largest holding, and how many holdings (`highlights.ts`).
 - "Where your money is": a grid of 100 squares, each 1% of the money, 20 by 5 and filled column by column so each type reads as a block (`components/product/waffle-chart.tsx`). The caption says what one square is worth in dollars, so a beginner can picture the amounts. Cash not invested is hatched (`hatch`), and a ruled legend has square swatches and mono percentages. The grid replaced Strata's tall block bar in the third round; the bar stays for the landing and auth.

@@ -19,7 +19,7 @@ import { StepProgress } from "./step-progress"
 export function DemoFlowShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col bg-canvas text-foreground selection:bg-lichen selection:text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-xl backdrop-saturate-150">
+      <header className="sticky top-0 z-20 border-b border-border bg-card">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-4 px-4 sm:px-6">
           <Link
             href="/"
