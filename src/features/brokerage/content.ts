@@ -72,9 +72,17 @@ export const brokerageContent = {
     notCountedTip:
       "Paper accounts, accounts in other currencies, and accounts with no reported value aren't added to this total.",
     liveNote: `Read live from your brokerage each time you open ${name}. ${name} doesn't keep a copy.`,
+    // The ruled counts under the total.
+    facts: {
+      label: "At a glance",
+      accounts: "Accounts",
+      brokerages: "Brokerages",
+      holdings: "Holdings",
+    },
     connectAnother: "Connect another brokerage",
     allocation: {
       title: "Where your money is",
+      eyebrow: "By type",
       description: "Your investments, by type",
       barLabel: "Your money by type of investment",
       tipLabel: (label: string) => `What does “${label}” mean?`,
@@ -108,7 +116,9 @@ export const brokerageContent = {
     },
     accounts: {
       title: "Your accounts",
+      eyebrow: "By brokerage",
       description: "Select an account to see what's in it.",
+      shareSuffix: " of your total",
     },
     sync: {
       loadingTitle: "Loading your accounts",
@@ -138,6 +148,7 @@ export const brokerageContent = {
     },
     holdings: {
       caption: (account: string) => `Positions in ${account}`,
+      weightSuffix: " of this account",
       unknown: "—",
       kinds: {
         stock: "Stock",

@@ -1,5 +1,27 @@
+"use client"
+
+import { ChevronDownIcon } from "lucide-react"
+
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useMediaQuery } from "@/hooks/use-media-query"
+
+import { accountContent as copy } from "../content"
 
 /** Initials for the avatar: "Maya Chen" → "MC", an email → its first letter. */
 export function getInitials(label: string) {
@@ -18,27 +40,73 @@ type AccountMenuProps = {
   children?: React.ReactNode
 }
 
+const triggerClass =
+  "flex min-h-11 items-center gap-2.5 rounded-md px-1.5 text-sm outline-none transition-colors duration-300 ease-out-quint hover:bg-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring aria-expanded:bg-muted"
+
+/**
+ * Who is signed in, and the account actions. A popover under the avatar on
+ * wide screens; a bottom sheet on phones, like a native app.
+ */
 export function AccountMenu({ label, children }: AccountMenuProps) {
-  return (
-    <div className="flex items-center gap-3">
-      {/* Decorative: the label next to it says who is signed in. */}
+  const wide = useMediaQuery("(min-width: 40rem)")
+  const trigger = (
+    <>
+      {/* Decorative: the name beside it (or its sr-only copy) names the button. */}
       <Avatar aria-hidden>
-        <AvatarFallback className="bg-brand/10 text-xs font-semibold text-brand">
+        <AvatarFallback className="bg-forest font-mono text-xs font-medium text-lichen">
           {getInitials(label)}
         </AvatarFallback>
       </Avatar>
-      {/* Hidden on phones to save room, but still read by screen readers. */}
-      <span className="sr-only text-sm font-medium sm:not-sr-only sm:max-w-48 sm:truncate">
+      <span className="sr-only sm:not-sr-only sm:max-w-40 sm:truncate">
         {label}
       </span>
-      {children}
-    </div>
+      <ChevronDownIcon
+        aria-hidden
+        className="hidden size-4 text-muted-foreground sm:block"
+      />
+    </>
+  )
+
+  if (wide) {
+    return (
+      <Popover>
+        <PopoverTrigger className={triggerClass}>{trigger}</PopoverTrigger>
+        <PopoverContent align="end" className="w-72 gap-0 p-0">
+          <div className="grid gap-1 border-b px-4 py-3">
+            <PopoverDescription className="font-mono text-eyebrow uppercase">
+              {copy.signedInAs}
+            </PopoverDescription>
+            <PopoverTitle className="truncate">{label}</PopoverTitle>
+          </div>
+          <div className="p-2 [&_button]:w-full [&_button]:justify-start">
+            {children}
+          </div>
+        </PopoverContent>
+      </Popover>
+    )
+  }
+
+  return (
+    <Drawer showSwipeHandle>
+      <DrawerTrigger className={triggerClass}>{trigger}</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader className="gap-1 px-5 pt-2 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+          <DrawerDescription className="font-mono text-eyebrow uppercase">
+            {copy.signedInAs}
+          </DrawerDescription>
+          <DrawerTitle className="truncate text-section">{label}</DrawerTitle>
+        </DrawerHeader>
+        <div className="border-t px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] [&_button]:h-12 [&_button]:w-full">
+          {children}
+        </div>
+      </DrawerContent>
+    </Drawer>
   )
 }
 
 export function AccountMenuSkeleton() {
   return (
-    <div className="flex items-center gap-3" aria-hidden>
+    <div className="flex items-center gap-2.5 px-1.5" aria-hidden>
       <Skeleton className="size-8 rounded-full" />
       <Skeleton className="hidden h-4 w-24 sm:block" />
     </div>

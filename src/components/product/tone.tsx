@@ -16,7 +16,15 @@ export type Tone = "brand" | "attention" | "control" | "learn"
 /** Full class names (Tailwind can't see dynamically built ones). */
 export const toneClasses: Record<
   Tone,
-  { tile: string; ring: string; text: string; soft: string; solid: string }
+  {
+    tile: string
+    ring: string
+    text: string
+    soft: string
+    solid: string
+    /** A rule in the tone's color (Strata notices). */
+    rule: string
+  }
 > = {
   brand: {
     // brand-50 rather than brand/10: the tint keeps the icon/text at 4.8:1.
@@ -25,6 +33,7 @@ export const toneClasses: Record<
     text: "text-brand",
     soft: "bg-brand/[0.06]",
     solid: "bg-brand text-brand-foreground hover:bg-brand/90",
+    rule: "border-brand",
   },
   attention: {
     tile: "bg-attention/10 text-attention",
@@ -32,6 +41,7 @@ export const toneClasses: Record<
     text: "text-attention",
     soft: "bg-attention/[0.06]",
     solid: "bg-attention text-white hover:bg-attention/90",
+    rule: "border-attention",
   },
   control: {
     tile: "bg-control/10 text-control",
@@ -39,6 +49,7 @@ export const toneClasses: Record<
     text: "text-control",
     soft: "bg-control/[0.06]",
     solid: "bg-control text-white hover:bg-control/90",
+    rule: "border-control",
   },
   learn: {
     tile: "bg-learn/10 text-learn",
@@ -46,6 +57,7 @@ export const toneClasses: Record<
     text: "text-learn",
     soft: "bg-learn/[0.06]",
     solid: "bg-learn text-white hover:bg-learn/90",
+    rule: "border-learn",
   },
 }
 

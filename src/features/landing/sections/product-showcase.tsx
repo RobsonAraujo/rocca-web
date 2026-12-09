@@ -1,57 +1,52 @@
-import { CheckIcon, ReceiptIcon, TrendingUpIcon, XIcon } from "lucide-react"
+import { CheckIcon, ReceiptIcon, XIcon } from "lucide-react"
 
-import { LogoMark } from "@/components/layout/logo"
+import { BrandMark } from "@/components/layout/logo"
 import { OrderLines } from "@/components/product/order-lines"
-import { toneClasses } from "@/components/product/tone"
-import { Badge } from "@/components/ui/badge"
-import { preview } from "@/features/landing/content"
-import { cn } from "@/lib/utils"
+import { StrataBar } from "@/components/product/strata-bar"
+import { illustrations, preview, showcase } from "@/features/landing/content"
 
-/** A gently rising week for the portfolio card (viewBox 0 0 120 32). */
-const SPARKLINE = "0,26 13,24 26,27 40,19 53,21 66,14 80,16 93,9 106,10 120,4"
+/** Account layers, darkest at the base like the dashboard's strata. */
+const LAYERS = ["bg-brand-900", "bg-brand-700", "bg-brand-500", "bg-lichen"]
 
-/** Static, decorative mock of the agent conversation. Not interactive. */
+const label = "font-mono text-eyebrow text-muted-foreground uppercase"
+
+/**
+ * Static, decorative brief: the agent's morning note and a proposed
+ * rebalance, beside the portfolio as strata. One image for assistive tech.
+ */
 export function ProductShowcase() {
   const { order } = preview
   return (
     <div
       aria-label="Simulated preview: Rocca suggests rebalancing an oversized NVDA position and waits for your approval."
       role="img"
-      className="relative mx-auto w-full max-w-md lg:max-w-none"
+      className="grid gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-[1.4fr_1fr]"
     >
-      <div className="rounded-3xl border border-border bg-card p-5 shadow-float sm:p-6">
+      <div className="grid content-start gap-6 bg-card p-5 sm:p-8">
         <div className="flex items-center justify-between gap-3">
-          <p className="inline-flex items-center gap-2.5 text-sm font-medium">
-            <span className="grid size-8 place-items-center rounded-full bg-brand">
-              <LogoMark className="size-4.5 text-brand-foreground" />
-            </span>
-            Rocca
-            <span className="font-normal text-muted-foreground">· now</span>
+          <p className={`flex items-center gap-2 ${label}`}>
+            <BrandMark className="size-5" />
+            <span className="text-foreground">{showcase.author}</span>·{" "}
+            {showcase.time}
           </p>
-          <Badge variant="outline" className="text-muted-foreground">
+          <span className="rounded-sm border px-1.5 py-0.5 font-mono text-xs text-muted-foreground uppercase">
             {preview.label}
-          </Badge>
+          </span>
         </div>
 
-        <div className="mt-5 space-y-2.5">
+        <div className="grid gap-3 border-l-2 border-brand pl-4">
           {preview.messages.map((message) => (
-            <p
-              key={message}
-              className="max-w-[94%] rounded-2xl rounded-tl-md bg-secondary px-4 py-3 text-sm leading-relaxed"
-            >
+            <p key={message} className="text-base leading-relaxed text-pretty">
               {message}
             </p>
           ))}
         </div>
 
-        <div className="mt-4 rounded-2xl border border-border p-4">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {order.title}
-          </p>
-          <OrderLines lines={order.lines} className="mt-2" />
-          {/* Tax-smart placement: same detail the dashboard preview shows. */}
+        <div className="grid gap-3 border-t pt-4">
+          <p className={label}>{order.title}</p>
+          <OrderLines lines={order.lines} />
           {/* The amount never wraps; the explanation can. */}
-          <p className="mt-1 flex items-start gap-1.5 rounded-lg bg-brand/[0.08] px-3 py-2 text-xs">
+          <p className="flex items-start gap-1.5 text-xs">
             <ReceiptIcon
               className="mt-px size-3.5 shrink-0 text-brand"
               aria-hidden
@@ -63,17 +58,12 @@ export function ProductShowcase() {
               in your {order.taxSmart.account} {order.taxSmart.comparison}
             </span>
           </p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <span
-              className={cn(
-                "inline-flex h-9 items-center justify-center gap-1.5 rounded-full text-sm font-medium",
-                toneClasses.brand.solid,
-              )}
-            >
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            <span className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary text-sm font-medium text-primary-foreground">
               <CheckIcon className="size-4" aria-hidden />
               {order.approve}
             </span>
-            <span className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-card text-sm font-medium text-muted-foreground">
+            <span className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md border text-sm font-medium text-muted-foreground">
               <XIcon className="size-4" aria-hidden />
               {order.dismiss}
             </span>
@@ -81,43 +71,43 @@ export function ProductShowcase() {
         </div>
       </div>
 
-      {/*
-       * Floating portfolio card (tablet/desktop only). Kept compact and hung
-       * low so it only overlaps the chat card's bottom padding, never the
-       * Approve / Not now actions.
-       */}
-      <div className="absolute -bottom-16 -left-4 hidden w-72 items-center gap-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-float sm:flex lg:-left-12">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs text-muted-foreground">Total portfolio</p>
-          <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums">
+      <div className="grid content-between gap-8 bg-card p-5 sm:p-8">
+        <div className="grid gap-2">
+          <p className={label}>{showcase.totalLabel}</p>
+          <p className="text-4xl tracking-[-0.03em] tabular-nums sm:text-5xl">
             {preview.portfolio.value}
           </p>
-          <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-brand">
-            <TrendingUpIcon className="size-3.5" aria-hidden />
+          <p className="text-sm font-medium text-gain">
             {preview.portfolio.change}
           </p>
         </div>
-        <svg
-          viewBox="0 0 120 32"
-          preserveAspectRatio="none"
-          className="h-10 w-20 shrink-0 text-brand"
-          aria-hidden
-        >
-          <polygon
-            points={`${SPARKLINE} 120,32 0,32`}
-            fill="currentColor"
-            fillOpacity={0.08}
+        <div className="grid gap-4">
+          <p className={label}>{showcase.byAccount}</p>
+          <StrataBar
+            className="h-24"
+            segments={illustrations.accounts.map((account, index) => ({
+              key: account.name,
+              share: account.share / 100,
+              className: LAYERS[index] ?? "bg-brand-300",
+            }))}
           />
-          <polyline
-            points={SPARKLINE}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
+          <ul className="grid divide-y border-y text-sm">
+            {illustrations.accounts.map((account, index) => (
+              <li
+                key={account.name}
+                className="flex items-center justify-between gap-3 py-2"
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    className={`size-2.5 rounded-[2px] ${LAYERS[index] ?? "bg-brand-300"}`}
+                  />
+                  {account.name}
+                </span>
+                <span className="tabular-nums">{account.value}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   )

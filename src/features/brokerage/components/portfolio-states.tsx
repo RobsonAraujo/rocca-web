@@ -2,17 +2,14 @@ import {
   ArrowRightIcon,
   CircleAlertIcon,
   CircleCheckIcon,
-  CircleIcon,
-  LandmarkIcon,
   ShieldCheckIcon,
 } from "lucide-react"
 import Link from "next/link"
 
 import { Notice } from "@/components/product/notice"
-import { IconTile } from "@/components/product/tone"
+import { GhostStrata } from "@/components/product/strata-bar"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { routes } from "@/config/routes"
 import { cn } from "@/lib/utils"
@@ -48,78 +45,81 @@ export function PortfolioEmpty({
   ]
 
   return (
-    <section
-      aria-labelledby="portfolio-empty-title"
-      className="mx-auto grid w-full max-w-xl gap-4"
-    >
-      <Card>
-        <CardHeader className="gap-4">
-          <IconTile icon={LandmarkIcon} tone="brand" size="lg" />
-          <div className="grid gap-2">
-            <CardTitle className="text-section">
-              <h2 id="portfolio-empty-title">{copy.title}</h2>
-            </CardTitle>
-            <p className="text-base text-pretty text-muted-foreground">
-              {copy.description}
-            </p>
-          </div>
-        </CardHeader>
-        <CardContent className="grid gap-5">
-          <div className="grid gap-2">
-            <h3 className="text-eyebrow text-muted-foreground uppercase">
-              {copy.stepsTitle}
-            </h3>
-            <ol className="divide-y rounded-xl border">
-              {steps.map((step) => (
-                <li
-                  key={step.label}
-                  className="flex min-h-13 items-center gap-3 px-4 py-3"
-                >
-                  {step.done ? (
-                    <CircleCheckIcon
-                      aria-hidden
-                      className="size-5 shrink-0 text-brand"
-                    />
-                  ) : (
-                    <CircleIcon
-                      aria-hidden
-                      className="size-5 shrink-0 text-border"
-                    />
-                  )}
-                  <span
-                    className={cn(
-                      "flex-1",
-                      step.done
-                        ? "text-muted-foreground line-through decoration-border"
-                        : !step.soon && "font-medium",
-                      step.soon && "text-muted-foreground",
-                    )}
-                  >
-                    {step.label}
-                    {step.done && (
-                      <span className="sr-only"> ({copy.done})</span>
-                    )}
-                  </span>
-                  {step.soon && <Badge variant="secondary">{copy.soon}</Badge>}
-                </li>
-              ))}
-            </ol>
-          </div>
-          <p className="flex items-start gap-2 text-sm text-muted-foreground">
-            <ShieldCheckIcon
-              aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-brand"
-            />
-            {copy.assurance}
-          </p>
-        </CardContent>
-      </Card>
+    <section aria-labelledby="portfolio-empty-title" className="grid gap-10">
+      <div className="grid gap-5">
+        <h2
+          id="portfolio-empty-title"
+          className="max-w-[16ch] animate-rise font-display text-statement text-balance"
+        >
+          {copy.title}
+        </h2>
+        <p
+          className="max-w-xl animate-rise text-lg text-pretty text-muted-foreground"
+          style={{ "--i": 1 } as React.CSSProperties}
+        >
+          {copy.description}
+        </p>
+      </div>
 
-      {/* On a phone the next step sits in the thumb zone, above the home bar. */}
-      <div className="sticky bottom-0 -mx-4 bg-linear-to-t from-canvas from-70% to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:bg-none sm:p-0">
+      {/* What will fill in once a brokerage is connected. */}
+      <GhostStrata />
+
+      <div className="grid gap-3">
+        <h3 className="font-mono text-eyebrow text-muted-foreground uppercase">
+          {copy.stepsTitle}
+        </h3>
+        <ol className="divide-y border-y">
+          {steps.map((step, index) => (
+            <li
+              key={step.label}
+              className="grid min-h-14 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 py-3"
+            >
+              <span
+                aria-hidden
+                className="font-mono text-sm text-muted-foreground"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span
+                className={cn(
+                  step.done
+                    ? "text-muted-foreground line-through decoration-border"
+                    : !step.soon && "font-medium",
+                  step.soon && "text-muted-foreground",
+                )}
+              >
+                {step.label}
+                {step.done && <span className="sr-only"> ({copy.done})</span>}
+              </span>
+              {step.done && (
+                <CircleCheckIcon aria-hidden className="size-5 text-brand" />
+              )}
+              {step.soon && (
+                <Badge variant="secondary" className="font-mono uppercase">
+                  {copy.soon}
+                </Badge>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <p className="flex items-start gap-2 text-sm text-muted-foreground">
+        <ShieldCheckIcon
+          aria-hidden
+          className="mt-0.5 size-4 shrink-0 text-brand"
+        />
+        {copy.assurance}
+      </p>
+
+      {/* On a phone the next step sits in the thumb zone, above the tab bar. */}
+      <div className="sticky bottom-(--app-inset-bottom) -mx-4 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         <Link
           href={routes.connectBrokerage}
-          className={buttonVariants({ size: "lg", className: "w-full" })}
+          className={buttonVariants({
+            size: "lg",
+            className: "h-12 w-full sm:w-auto sm:px-6",
+          })}
         >
           {copy.cta}
           <ArrowRightIcon aria-hidden />
@@ -158,20 +158,31 @@ export function PortfolioLoadError() {
 
 export function PortfolioSkeleton() {
   return (
-    <div
-      className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8"
-      aria-busy="true"
-      aria-live="polite"
-    >
+    <div className="grid gap-12" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading your portfolio…</span>
-      <div className="grid content-start gap-3">
+      <div className="grid gap-4">
         <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-14 w-64 max-w-full" />
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="mt-7 h-56 rounded-2xl" />
-        <Skeleton className="h-72 rounded-2xl" />
+        <Skeleton className="h-16 w-72 max-w-full" />
+        <Skeleton className="h-5 w-48" />
+        <div className="mt-4 grid grid-cols-3 gap-4 border-y py-3">
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+        </div>
       </div>
-      <Skeleton className="h-56 rounded-2xl" />
+      <div className="grid gap-5 border-t border-foreground pt-3">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-9 w-64 max-w-full" />
+        <GhostStrata className="animate-pulse" />
+      </div>
+      <div className="grid border-t border-foreground">
+        {[0, 1, 2].map((row) => (
+          <div key={row} className="flex h-16 items-center gap-4 border-b">
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

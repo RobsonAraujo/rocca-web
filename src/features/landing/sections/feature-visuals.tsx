@@ -2,11 +2,11 @@ import { CheckIcon, ReceiptIcon, SparklesIcon } from "lucide-react"
 
 import { ProgressRing } from "@/components/product/progress-ring"
 import { toneClasses } from "@/components/product/tone"
-import { illustrations, preview } from "@/features/landing/content"
+import { illustrations, preview, showcase } from "@/features/landing/content"
 import { cn } from "@/lib/utils"
 
 /*
- * Small static product vignettes for the bento feature cards. Purely
+ * Small static product vignettes for the feature grid's cells. Purely
  * decorative: the card's title and description carry the meaning, so the
  * card hides these from assistive tech.
  */
@@ -16,45 +16,41 @@ import { cn } from "@/lib/utils"
  * width) secondary details drop out instead of colliding.
  */
 const panel =
-  "@container w-full max-w-sm rounded-xl border border-border bg-card p-4 shadow-soft"
+  "@container w-full max-w-sm rounded-lg border border-border bg-card p-4"
 
 /** Hidden when the panel is too narrow to show it beside the main label. */
 const roomy = "hidden @[17rem]:inline"
 
-/** One brand hue at decreasing strength: no extra colors in the palette. */
-const tints = ["bg-brand", "bg-brand/65", "bg-brand/40", "bg-brand/20"]
-
+/** Every account as a ledger row: where it lives and what Rocca may do there. */
 export function AccountsVisual() {
   const { accounts } = illustrations
   return (
     <div className={panel}>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs text-muted-foreground">Total portfolio</span>
+      <div className="flex items-baseline justify-between gap-3 border-b pb-2.5">
+        <span className="font-mono text-xs text-muted-foreground uppercase">
+          {showcase.totalLabel}
+        </span>
         <span className="text-sm font-semibold tabular-nums">
           {preview.portfolio.value}
         </span>
       </div>
-      <div className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full">
-        {accounts.map((account, index) => (
-          <span
-            key={account.name}
-            className={tints[index]}
-            style={{ width: `${account.share}%` }}
-          />
-        ))}
-      </div>
-      <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
-        {accounts.map((account, index) => (
+      <ul className="divide-y text-xs">
+        {accounts.map((account) => (
           <li
             key={account.name}
-            className="flex items-center justify-between gap-2"
+            className="flex items-center justify-between gap-2 py-2"
           >
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span className={cn("size-2 rounded-full", tints[index])} />
-              {account.name}
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="font-medium">{account.name}</span>
+              <span className={cn("text-muted-foreground", roomy)}>
+                {account.institution}
+              </span>
             </span>
-            <span className={cn("font-medium tabular-nums", roomy)}>
-              {account.value}
+            <span className="flex items-center gap-2">
+              <span className="rounded-sm border px-1 font-mono text-xs text-muted-foreground uppercase">
+                {account.access}
+              </span>
+              <span className="font-medium tabular-nums">{account.value}</span>
             </span>
           </li>
         ))}
@@ -68,8 +64,10 @@ export function MovesVisual() {
   return (
     <div className={panel}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs text-muted-foreground">{moves.title}</span>
-        <span className={cn("text-xs font-medium text-brand", roomy)}>
+        <span className="font-mono text-xs text-muted-foreground uppercase">
+          {moves.title}
+        </span>
+        <span className={cn("text-xs font-medium text-gain", roomy)}>
           {preview.portfolio.change}
         </span>
       </div>
@@ -80,9 +78,9 @@ export function MovesVisual() {
             className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 text-xs"
           >
             <span className="font-medium">{move.symbol}</span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <span className="h-1.5 overflow-hidden bg-muted">
               <span
-                className="block h-full rounded-full bg-brand"
+                className="block h-full bg-brand-800"
                 style={{ width: `${move.share}%` }}
               />
             </span>
@@ -104,7 +102,7 @@ export function ApprovalVisual() {
         <p className="text-sm font-medium">{approval.title}</p>
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+            "inline-flex shrink-0 items-center gap-1.5 rounded-sm px-1.5 py-0.5 font-mono text-xs uppercase",
             toneClasses.attention.tile,
           )}
         >
@@ -125,14 +123,13 @@ export function ApprovalVisual() {
       <div className="mt-4 grid grid-cols-2 gap-2">
         <span
           className={cn(
-            "inline-flex h-8 items-center justify-center gap-1 rounded-full text-xs font-medium",
-            toneClasses.brand.solid,
+            "inline-flex h-8 items-center justify-center gap-1 rounded-md bg-primary text-xs font-medium text-primary-foreground",
           )}
         >
           <CheckIcon className="size-3.5" aria-hidden />
           {order.approve}
         </span>
-        <span className="inline-flex h-8 items-center justify-center rounded-full border border-border text-xs font-medium text-muted-foreground">
+        <span className="inline-flex h-8 items-center justify-center rounded-md border border-border text-xs font-medium text-muted-foreground">
           {order.dismiss}
         </span>
       </div>

@@ -1,22 +1,25 @@
-import { principles } from "@/features/landing/content"
+import { landingUi, principles } from "@/features/landing/content"
 
-import { Container } from "../primitives"
+import { Container, indexLabel } from "../primitives"
 
-/** Trust row right under the hero: the three promises that lower the risk of signing up. */
+/** Trust row under the hero: the three promises that lower the risk of signing up. */
 export function Principles() {
   return (
-    <section aria-label="Our principles">
+    <section aria-label={landingUi.principlesLabel}>
       <Container>
-        <ul className="grid gap-4 border-y border-border py-7 md:grid-cols-3 md:gap-8">
-          {principles.map(({ icon: Icon, label }) => (
+        <ul className="grid border-b md:grid-cols-3 md:divide-x">
+          {principles.map(({ label }, position) => (
             <li
               key={label}
-              className="flex items-center gap-3 text-sm font-medium"
+              className="flex items-baseline gap-4 border-t py-6 md:border-t-0 md:px-6 md:py-8 md:first:pl-0"
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
-                <Icon className="size-4" aria-hidden />
+              <span
+                aria-hidden
+                className="font-mono text-sm text-muted-foreground"
+              >
+                {indexLabel(position)}
               </span>
-              {label}
+              <span className="text-lg text-balance">{label}</span>
             </li>
           ))}
         </ul>

@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils"
 import { brokerageContent } from "../content"
 import type { Portfolio } from "../types"
 
-import { AccountsCard } from "./accounts-card"
-import { AllocationCard } from "./allocation-card"
+import { AccountsLedger } from "./accounts-ledger"
+import { AllocationStrata } from "./allocation-strata"
 import { PortfolioSync } from "./portfolio-sync"
 import { PortfolioTotal } from "./portfolio-total"
 
@@ -14,9 +14,10 @@ const copy = brokerageContent.portfolio
 
 /**
  * The user's real portfolio, one question at a time: how much (the total),
- * where it is (by type), then each brokerage and its accounts. `aside` is
- * a column the page can fill beside the money on wide screens. While
- * SnapTrade is still syncing, a notice waits for its webhooks.
+ * where it is (the strata by type), then each brokerage and its accounts
+ * as a ledger. `aside` is a column the page can fill beside the money on
+ * wide screens. While SnapTrade is still syncing, a notice waits for its
+ * webhooks.
  */
 export function PortfolioView({
   portfolio,
@@ -33,7 +34,7 @@ export function PortfolioView({
     <section
       aria-label={copy.title}
       className={cn(
-        "grid gap-6 lg:gap-x-8 lg:gap-y-10",
+        "grid gap-12 lg:gap-x-12",
         aside && "lg:grid-cols-[minmax(0,1fr)_20rem]",
       )}
     >
@@ -45,13 +46,13 @@ export function PortfolioView({
         </div>
       )}
 
-      <div className="grid min-w-0 content-start gap-6">
+      <div className="grid min-w-0 content-start gap-14">
         {syncing && (
           <PortfolioSync key={eventsVersion ?? "none"} since={eventsVersion} />
         )}
-        <AllocationCard portfolio={portfolio} />
-        <AccountsCard portfolio={portfolio} syncing={syncing} />
-        <p className="flex items-start gap-2 text-sm text-muted-foreground">
+        <AllocationStrata portfolio={portfolio} />
+        <AccountsLedger portfolio={portfolio} syncing={syncing} />
+        <p className="-mt-8 flex items-start gap-2 text-sm text-muted-foreground">
           <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
           {copy.liveNote}
         </p>

@@ -1,10 +1,10 @@
 import { BanknoteIcon } from "lucide-react"
 
-import { IconTile } from "@/components/product/tone"
 import { formatMoney, formatQuantity, formatUnitPrice } from "@/lib/money"
 
+import { formatShare } from "../allocation"
 import { brokerageContent } from "../content"
-import { sortByValue } from "../portfolio-summary"
+import { holdingsValue, shareOf, sortByValue } from "../portfolio-summary"
 import type { AccountHoldings, BrokeragePosition, PositionKind } from "../types"
 
 const copy = brokerageContent.portfolio.holdings
@@ -22,7 +22,8 @@ const UNIT: Record<PositionKind, "share" | "contract" | "unit"> = {
 /**
  * Cash, then every position largest first, as a list rather than a table:
  * the value leads, and "3.5 shares at $182.31" sits underneath for whoever
- * wants it. Values are exact (see lib/money).
+ * wants it. A hairline under each holding shows its weight in the account.
+ * Values are exact (see lib/money).
  */
 export function HoldingsList({
   holdings,
@@ -34,35 +35,45 @@ export function HoldingsList({
   /** For positions that don't say their currency: the account's. */
   fallbackCurrency: string | null
 }) {
+  const whole = holdingsValue(holdings, fallbackCurrency)
+  const weight = (cents: number | null, currency: string | null) =>
+    cents !== null && currency === fallbackCurrency
+      ? shareOf(cents, whole)
+      : null
+
   return (
     <ul aria-label={copy.caption(accountName)} className="divide-y">
       {holdings.cash.map((cash) => (
-        <li key={cash.currency} className="flex items-center gap-3 py-3">
-          <IconTile icon={BanknoteIcon} tone="brand" />
-          <span className="min-w-0 flex-1 font-medium">
-            {brokerageContent.portfolio.account.cash}
-            {holdings.cash.length > 1 && ` (${cash.currency})`}
-          </span>
-          <span className="font-medium tabular-nums">
-            {formatMoney(cash.cents, cash.currency)}
-          </span>
-        </li>
+        <Row
+          key={cash.currency}
+          tile={
+            <span className="grid size-11 place-items-center rounded-md bg-muted hatch text-foreground">
+              <BanknoteIcon className="size-5" />
+            </span>
+          }
+          title={
+            <>
+              {brokerageContent.portfolio.account.cash}
+              {holdings.cash.length > 1 && ` (${cash.currency})`}
+            </>
+          }
+          value={formatMoney(cash.cents, cash.currency)}
+          weight={weight(cash.cents, cash.currency)}
+        />
       ))}
       {sortByValue(holdings.positions).map((position, index) => {
         const currency = position.currency ?? fallbackCurrency
         return (
-          <li
+          <Row
             key={`${position.symbol}-${index}`}
-            className="flex items-center gap-3 py-3"
-          >
-            <span
-              aria-hidden
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-xs font-semibold"
-            >
-              {position.symbol.slice(0, 4) || "?"}
-            </span>
-            <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="truncate font-medium">
+            tile={
+              <span className="grid size-11 place-items-center rounded-md bg-muted font-mono text-xs font-medium">
+                {/* Five fit the tile in mono: whole mutual fund tickers (FXAIX). */}
+                {position.symbol.slice(0, 5) || "?"}
+              </span>
+            }
+            title={
+              <>
                 {position.symbol || copy.unknown}
                 {position.description && (
                   <span className="font-normal text-muted-foreground">
@@ -70,20 +81,64 @@ export function HoldingsList({
                     {position.description}
                   </span>
                 )}
-              </span>
-              <span className="truncate text-sm text-muted-foreground">
-                {positionDetail(position, currency)}
-              </span>
-            </span>
-            <span className="font-medium tabular-nums">
-              {position.marketValueCents !== null && currency
+              </>
+            }
+            detail={positionDetail(position, currency)}
+            value={
+              position.marketValueCents !== null && currency
                 ? formatMoney(position.marketValueCents, currency)
-                : copy.unknown}
-            </span>
-          </li>
+                : copy.unknown
+            }
+            weight={weight(position.marketValueCents, currency)}
+          />
         )
       })}
     </ul>
+  )
+}
+
+function Row({
+  tile,
+  title,
+  detail,
+  value,
+  weight,
+}: {
+  tile: React.ReactNode
+  title: React.ReactNode
+  detail?: string
+  value: string
+  weight: number | null
+}) {
+  return (
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3">
+      <span aria-hidden>{tile}</span>
+      <span className="grid min-w-0 gap-0.5">
+        <span className="truncate font-medium">{title}</span>
+        {detail && (
+          <span className="truncate text-sm text-muted-foreground">
+            {detail}
+          </span>
+        )}
+      </span>
+      <span className="grid justify-items-end gap-0.5">
+        <span className="tabular-nums">{value}</span>
+        {weight !== null && (
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {formatShare(weight)}
+            <span className="sr-only">{copy.weightSuffix}</span>
+          </span>
+        )}
+      </span>
+      {weight !== null && (
+        <span aria-hidden className="col-start-2 col-end-4 h-0.5 bg-muted">
+          <span
+            className="block h-full animate-grow-x bg-brand-800"
+            style={{ width: `${weight * 100}%` }}
+          />
+        </span>
+      )}
+    </li>
   )
 }
 

@@ -7,8 +7,20 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+
+import { authContent as copy } from "../content"
+
+/** "or" between Google and the email form, with room above the first label. */
+export function AuthDivider() {
+  return (
+    <FieldSeparator className="my-1 font-mono text-xs uppercase">
+      {copy.divider}
+    </FieldSeparator>
+  )
+}
 
 type AuthFieldProps = {
   name: string
@@ -62,7 +74,7 @@ export function AuthField({
         defaultValue={defaultValue}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="h-11 rounded-xl bg-card px-3"
+        className="h-12 bg-card px-3"
       />
       {description && (
         <FieldDescription id={descriptionId}>{description}</FieldDescription>

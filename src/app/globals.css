@@ -14,7 +14,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-instrument-sans);
-  --font-heading: var(--font-instrument-sans);
+  --font-heading: var(--ui-font-heading);
+  /* Statements, page titles and the wordmark. Production only. */
+  --font-display: var(--font-instrument-serif);
+  /* Labels, tickers, masked numbers, indexes and dates. Never below 12px. */
+  --font-mono: var(--ui-font-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -63,14 +67,18 @@
   --color-attention: var(--attention);
   --color-control: var(--control);
   --color-learn: var(--learn);
-  /* Cards 16px, controls 12px, small pieces 6–8px; pills use rounded-full. */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.5rem;
-  --radius-4xl: 1.75rem;
+  --color-forest: var(--forest);
+  --color-forest-foreground: var(--forest-foreground);
+  --color-forest-muted: var(--forest-muted);
+  --color-lichen: var(--lichen);
+  /* Radii read variables, so each theme scope sets its own (see below). */
+  --radius-sm: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-md);
+  --radius-lg: var(--ui-radius-lg);
+  --radius-xl: var(--ui-radius-xl);
+  --radius-2xl: var(--ui-radius-2xl);
+  --radius-3xl: var(--ui-radius-3xl);
+  --radius-4xl: var(--ui-radius-4xl);
 }
 
 @theme {
@@ -100,10 +108,34 @@
   --text-eyebrow--line-height: 1rem;
   --text-eyebrow--letter-spacing: 0.08em;
   --text-eyebrow--font-weight: 500;
+  /*
+   * Production only, always with `font-display` (Instrument Serif, one
+   * weight): the landing headline, section statements and the closing
+   * wordmark.
+   */
+  --text-hero: clamp(3rem, 1.4rem + 6.4vw, 7rem);
+  --text-hero--line-height: 0.94;
+  --text-hero--letter-spacing: -0.025em;
+  --text-statement: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  --text-statement--line-height: 1;
+  --text-statement--letter-spacing: -0.02em;
+  /*
+   * Sized to its container (`@container`): the ink of "Rocca" is ~1.79em
+   * wide, so 55cqi spans the column without overflowing it.
+   */
+  --text-wordmark: 55cqi;
+  --text-wordmark--line-height: 0.8;
+  --text-wordmark--letter-spacing: -0.04em;
 
   /* Short and ease-out: the interface responds, it doesn't perform. */
   --default-transition-duration: 160ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /*
+   * Measured on the Strata references (docs/decisions/0005): entrances use
+   * the expo curve at 700ms, hovers the quint curve at 300ms.
+   */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* The "Start" bubble over the next lesson on the course path. */
   --animate-float: float 2.4s ease-in-out infinite;
@@ -238,6 +270,128 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --ui-font-heading: var(--font-instrument-sans);
+  --ui-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  /* Cards 16px, controls 12px, small pieces 6–8px; pills use rounded-full. */
+  --ui-radius-sm: 0.375rem;
+  --ui-radius-md: 0.5rem;
+  --ui-radius-lg: 0.75rem;
+  --ui-radius-xl: 1rem;
+  --ui-radius-2xl: 1.25rem;
+  --ui-radius-3xl: 1.5rem;
+  --ui-radius-4xl: 1.75rem;
+}
+
+/*
+ * Strata, the production identity (docs/decisions/0005). It applies only
+ * while a production root (landing, auth, legal, app shell) is on the page:
+ * those roots carry `data-theme="rocca"` (components/layout/theme.ts).
+ * /demo and /preview don't, so they keep the values above unchanged. The
+ * selector sits on :root so portals (sheets, dialogs, toasts) follow.
+ *
+ * When the demo is removed: move these values into :root, delete this block
+ * and the marker, and let Logo/LogoMark take over from BrandLogo/BrandMark.
+ */
+:root:has([data-theme="rocca"]) {
+  /* Paper, a warm field; Ink, a green-black. */
+  --background: oklch(0.976 0.008 88);
+  --canvas: oklch(0.953 0.011 88);
+  --foreground: oklch(0.21 0.022 165);
+  --card: oklch(0.993 0.004 88);
+  --card-foreground: oklch(0.21 0.022 165);
+  --popover: oklch(0.993 0.004 88);
+  --popover-foreground: oklch(0.21 0.022 165);
+  --primary: oklch(0.29 0.055 162);
+  --primary-foreground: oklch(0.976 0.008 88);
+  --secondary: oklch(0.94 0.012 95);
+  --secondary-foreground: oklch(0.21 0.022 165);
+  --muted: oklch(0.945 0.011 92);
+  --muted-foreground: oklch(0.46 0.018 165);
+  --accent: oklch(0.94 0.012 95);
+  --accent-foreground: oklch(0.21 0.022 165);
+  /* Hairlines between rows and sections. */
+  --border: oklch(0.875 0.012 95);
+  /* Field and checkbox outlines: 3:1 on paper, so the control is findable. */
+  --input: oklch(0.64 0.016 150);
+  /* Opaque, because components already fade it (`ring-ring/50`). */
+  --ring: oklch(0.45 0.1 162);
+  /* A step darker than the base value: paper is darker than white. */
+  --attention: oklch(0.51 0.14 55);
+  /*
+   * Forest: the moments where Rocca speaks (Ask Rocca, the auth panel, the
+   * landing's closing band). Lichen is its accent and lives only on Forest.
+   */
+  --forest: oklch(0.27 0.05 162);
+  --forest-foreground: oklch(0.97 0.012 100);
+  --forest-muted: oklch(0.8 0.035 150);
+  --lichen: oklch(0.9 0.11 120);
+  --ui-font-heading: var(--font-instrument-serif);
+  --ui-font-mono: var(--font-plex-mono);
+  /* Controls 6px, surfaces 10px, sheet tops 14px; tags 4px. */
+  --ui-radius-sm: 0.25rem;
+  --ui-radius-md: 0.375rem;
+  --ui-radius-lg: 0.375rem;
+  --ui-radius-xl: 0.625rem;
+  --ui-radius-2xl: 0.75rem;
+  --ui-radius-3xl: 0.875rem;
+  --ui-radius-4xl: 0.25rem;
+  --radius: 0.375rem;
+  /* Large figures read lighter: the size carries them. */
+  --text-display--font-weight: 400;
+  --text-display--letter-spacing: -0.04em;
+  --text-title--font-weight: 400;
+  --text-section--font-weight: 400;
+  --text-eyebrow--letter-spacing: 0.06em;
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Entrances: a 12px rise over 700ms. Siblings stagger through `--i`
+ * (style={{ "--i": 2 }}), 70ms apart. Never used to hide content until
+ * scroll; it plays once, on mount. Off for people who ask for less motion.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 700ms var(--ease-out-expo) calc(var(--i, 0) * 70ms) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Bars and strata segments growing from the left: transform only. */
+@utility animate-grow-x {
+  transform-origin: left;
+  animation: grow-x 900ms var(--ease-out-expo) calc(var(--i, 0) * 70ms) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/*
+ * Diagonal hatching, a light mix of the text color, so a label on it keeps
+ * full contrast: money that isn't invested.
+ */
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, currentColor 35%, transparent) 0 1px,
+    transparent 1px 6px
+  );
 }
 
 @layer base {

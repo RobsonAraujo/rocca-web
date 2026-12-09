@@ -1,20 +1,23 @@
 import Link from "next/link"
 
-import { Card, CardContent } from "@/components/ui/card"
+import { slugify } from "@/lib/text"
 
 import {
   LEGAL_LAST_UPDATED,
   type LegalBlock,
   type LegalDocumentContent,
+  legalUi,
 } from "../content"
 
 const linkClass =
-  "font-medium text-foreground underline underline-offset-4 hover:text-brand focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+  "font-medium text-foreground underline underline-offset-4 transition-colors duration-300 ease-out-quint outline-none hover:text-brand focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+
+const index = (position: number) => String(position + 1).padStart(2, "0")
 
 function Block({ block }: { block: LegalBlock }) {
   if (typeof block === "string") return <p>{block}</p>
   return (
-    <ul className="list-disc space-y-2 pl-5">
+    <ul className="grid list-disc gap-2 pl-5 marker:text-muted-foreground">
       {block.list.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -22,44 +25,89 @@ function Block({ block }: { block: LegalBlock }) {
   )
 }
 
-/** A Privacy Policy or Terms of Use page: title, date and sections. */
+/**
+ * A Privacy Policy or Terms of Use page: a serif title and the date, then
+ * numbered sections at a reading measure, with a sticky table of contents
+ * beside them on wide screens. The legal text itself comes from content.
+ */
 export function LegalDocument({
   document,
 }: {
   document: LegalDocumentContent
 }) {
+  const sections = document.sections.map((section) => ({
+    ...section,
+    id: slugify(section.heading),
+  }))
+
   return (
-    <Card className="mx-auto max-w-3xl [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(10)]">
-      <CardContent>
-        <article className="space-y-10 text-base leading-relaxed text-foreground">
-          <header className="space-y-3 border-b border-border pb-8">
-            <h1 className="text-3xl font-semibold tracking-tight">
-              {document.title}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Last updated {LEGAL_LAST_UPDATED}
-            </p>
-            <p>{document.intro}</p>
-          </header>
+    <article className="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-x-16">
+      <header className="grid gap-5 border-b border-foreground pb-10 lg:col-span-2">
+        <p className="font-mono text-eyebrow text-muted-foreground uppercase">
+          {legalUi.lastUpdated} {LEGAL_LAST_UPDATED}
+        </p>
+        <h1 className="animate-rise font-display text-statement">
+          {document.title}
+        </h1>
+        <p className="max-w-[68ch] text-lg text-pretty text-muted-foreground">
+          {document.intro}
+        </p>
+      </header>
 
-          {document.sections.map((section) => (
-            <section key={section.heading} className="space-y-3">
-              <h2 className="text-lg font-semibold tracking-tight">
+      <nav
+        aria-label={legalUi.contents}
+        className="hidden lg:sticky lg:top-24 lg:block lg:self-start"
+      >
+        <p className="font-mono text-eyebrow text-muted-foreground uppercase">
+          {legalUi.contents}
+        </p>
+        <ol className="mt-3 grid border-t">
+          {sections.map((section, position) => (
+            <li key={section.id} className="border-b">
+              <a
+                href={`#${section.id}`}
+                className="grid grid-cols-[2rem_minmax(0,1fr)] py-2.5 text-sm text-muted-foreground transition-colors duration-300 ease-out-quint outline-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              >
+                <span aria-hidden className="font-mono text-xs leading-5">
+                  {index(position)}
+                </span>
                 {section.heading}
-              </h2>
-              {section.blocks.map((block, index) => (
-                <Block key={index} block={block} />
-              ))}
-            </section>
+              </a>
+            </li>
           ))}
+        </ol>
+      </nav>
 
-          <p className="border-t border-border pt-8 text-sm">
-            <Link href={document.related.href} className={linkClass}>
-              {document.related.label}
-            </Link>
-          </p>
-        </article>
-      </CardContent>
-    </Card>
+      <div className="grid max-w-[68ch] gap-12 text-base leading-relaxed">
+        {sections.map((section, position) => (
+          <section
+            key={section.id}
+            id={section.id}
+            className="grid scroll-mt-24 gap-4"
+          >
+            <h2 className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline text-xl font-medium tracking-tight">
+              <span
+                aria-hidden
+                className="font-mono text-sm font-normal text-muted-foreground"
+              >
+                {index(position)}
+              </span>
+              {section.heading}
+            </h2>
+            <div className="grid gap-4 sm:pl-10">
+              {section.blocks.map((block, blockIndex) => (
+                <Block key={blockIndex} block={block} />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <p className="border-t pt-8 text-sm">
+          <Link href={document.related.href} className={linkClass}>
+            {document.related.label}
+          </Link>
+        </p>
+      </div>
+    </article>
   )
 }

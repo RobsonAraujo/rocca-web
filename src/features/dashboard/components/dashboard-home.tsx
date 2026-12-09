@@ -1,55 +1,60 @@
+import { GhostStrata } from "@/components/product/strata-bar"
 import { Skeleton } from "@/components/ui/skeleton"
 
 import { dashboardContent as copy } from "../content"
 
 /**
- * The signed-in home: a one-line greeting, then whatever sections the page
- * passes in (Ask Rocca, then the portfolio). The greeting stays small so
- * the chat empty state can own the first viewport. Real data only: nothing
- * here is simulated.
+ * The signed-in home, portfolio first: a serif greeting, then whatever
+ * sections the page passes in, with `aside` (Ask Rocca) in a sticky column
+ * on wide screens and after the portfolio on phones. Real data only:
+ * nothing here is simulated.
  */
 export function DashboardHome({
   name,
+  aside,
   children,
 }: {
   name: string | null
+  aside?: React.ReactNode
   children?: React.ReactNode
 }) {
   return (
-    <div className="grid gap-10 sm:gap-12">
-      <h1 className="text-lg font-medium">{copy.greeting(name)}</h1>
-      {children}
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid min-w-0 content-start gap-12">
+        <h1 className="animate-rise font-display text-title">
+          {copy.greeting(name)}
+        </h1>
+        {children}
+      </div>
+      {aside && (
+        <div className="min-w-0 lg:sticky lg:top-20 lg:self-start">{aside}</div>
+      )}
     </div>
   )
 }
 
 export function DashboardHomeSkeleton() {
   return (
-    <div className="grid gap-10 sm:gap-12" aria-busy="true" aria-live="polite">
+    <div
+      className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_24rem]"
+      aria-busy="true"
+      aria-live="polite"
+    >
       <span className="sr-only">Loading your dashboard…</span>
-      <Skeleton className="h-7 w-48" />
-      <div className="border-b border-border pb-10 sm:pb-12">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-          <div className="flex flex-col items-center gap-4">
-            <Skeleton className="size-12 rounded-full" />
-            <Skeleton className="h-4 w-36" />
-            <Skeleton className="h-9 w-80 max-w-full" />
-            <Skeleton className="h-4 w-64 max-w-full" />
-          </div>
-          <div className="flex items-start gap-3">
-            <Skeleton className="size-7 shrink-0 rounded-full" />
-            <Skeleton className="h-12 w-full max-w-md" />
-          </div>
-          <Skeleton className="mt-2 h-28 w-full rounded-3xl" />
-          <div className="grid w-full gap-2 sm:grid-cols-2">
-            <Skeleton className="h-12 rounded-2xl" />
-            <Skeleton className="h-12 rounded-2xl" />
-          </div>
+      <div className="grid content-start gap-12">
+        <Skeleton className="h-11 w-64 max-w-full" />
+        <div className="grid gap-4">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-16 w-72 max-w-full" />
+          <Skeleton className="h-5 w-48" />
         </div>
+        <GhostStrata className="animate-pulse" />
       </div>
-      <div className="grid gap-3">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-14 w-64 max-w-full" />
+      <div className="grid content-start gap-5 rounded-xl bg-forest p-6">
+        <Skeleton className="h-4 w-28 bg-forest-foreground/10" />
+        <Skeleton className="h-16 w-full bg-forest-foreground/10" />
+        <Skeleton className="h-28 w-full bg-forest-foreground/10" />
+        <Skeleton className="h-40 w-full bg-forest-foreground/10" />
       </div>
     </div>
   )

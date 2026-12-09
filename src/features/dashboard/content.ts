@@ -4,6 +4,13 @@ const name = siteConfig.name
 
 export const dashboardContent = {
   metadataTitle: "Dashboard",
+  // The app chrome: where you can go and what Rocca is allowed to do.
+  shell: {
+    navLabel: "Main",
+    nav: { overview: "Overview", connect: "Connect" },
+    mode: "Read-only",
+    modeDescription: `${name} can read your accounts. It can't trade or move money.`,
+  },
   greeting: (name: string | null) => (name ? `Welcome, ${name}` : "Welcome"),
   // The agent's chat surface. It states what's true today and invents no
   // advice: there's no AI yet, and portfolio analysis must stay pull-based

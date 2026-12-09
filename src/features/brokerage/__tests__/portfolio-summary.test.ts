@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest"
 import {
   accountName,
   groupByConnection,
+  holdingsValue,
   isSyncing,
+  portfolioFacts,
+  shareOf,
   sortByValue,
   totalValue,
 } from "../portfolio-summary"
@@ -141,5 +144,88 @@ describe("isSyncing", () => {
     ]) {
       expect(isSyncing(portfolio, now)).toBe(false)
     }
+  })
+})
+
+describe("portfolioFacts", () => {
+  it("counts accounts, brokerages and the positions that loaded", () => {
+    const portfolio: Portfolio = {
+      connections: [testConnection, { ...testConnection, id: "other" }],
+      accounts: [
+        account(),
+        account({ id: "b", holdings: null }),
+        account({
+          id: "c",
+          holdings: {
+            ...testHoldings,
+            positions: [position("MSFT", 100), position("VTI", 200)],
+          },
+        }),
+      ],
+    }
+
+    expect(portfolioFacts(portfolio)).toEqual({
+      accounts: 3,
+      brokerages: 2,
+      holdings: 3,
+    })
+  })
+
+  it("is all zeros for an empty portfolio", () => {
+    expect(portfolioFacts({ connections: [], accounts: [] })).toEqual({
+      accounts: 0,
+      brokerages: 0,
+      holdings: 0,
+    })
+  })
+})
+
+describe("shareOf", () => {
+  it.each([
+    [25, 100, 0.25],
+    [0, 100, 0],
+    [100, 100, 1],
+    [150, 100, 1],
+  ])("%i of %i is %f", (part, whole, share) => {
+    expect(shareOf(part, whole)).toBe(share)
+  })
+
+  it.each([
+    [10, 0],
+    [10, -5],
+    [-10, 100],
+  ])("means nothing for %i of %i", (part, whole) => {
+    expect(shareOf(part, whole)).toBeNull()
+  })
+})
+
+describe("holdingsValue", () => {
+  it("adds positions and cash in the account's currency", () => {
+    // AAPL $638.09 + cash $596.47
+    expect(holdingsValue(testHoldings, "USD")).toBe(123456)
+  })
+
+  it("leaves out other currencies, negative cash and unknown values", () => {
+    expect(
+      holdingsValue(
+        {
+          ...testHoldings,
+          positions: [
+            { ...position("SHOP", 5000), currency: "CAD" },
+            { ...position("VTI", 1000), currency: null },
+            position("???", null),
+          ],
+          cash: [
+            { cents: -300, currency: "USD" },
+            { cents: 700, currency: "CAD" },
+          ],
+        },
+        "USD",
+      ),
+    ).toBe(1000)
+  })
+
+  it("is zero without a currency to add up in", () => {
+    expect(holdingsValue(testHoldings, null)).toBe(0)
   })
 })

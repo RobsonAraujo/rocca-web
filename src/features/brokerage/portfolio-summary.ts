@@ -1,6 +1,7 @@
 import type { Cents } from "@/lib/money"
 
 import type {
+  AccountHoldings,
   AccountWithHoldings,
   BrokerageConnection,
   BrokeragePosition,
@@ -29,6 +30,56 @@ export function totalValue(portfolio: Portfolio): PortfolioTotal {
     }
   }
   return { cents, counted, notCounted: portfolio.accounts.length - counted }
+}
+
+export type PortfolioFacts = {
+  accounts: number
+  brokerages: number
+  /** Positions across every account whose holdings loaded. */
+  holdings: number
+}
+
+/** The counts under the total: what's connected, at a glance. */
+export function portfolioFacts(portfolio: Portfolio): PortfolioFacts {
+  return {
+    accounts: portfolio.accounts.length,
+    brokerages: portfolio.connections.length,
+    holdings: portfolio.accounts.reduce(
+      (sum, account) => sum + (account.holdings?.positions.length ?? 0),
+      0,
+    ),
+  }
+}
+
+/**
+ * `part` as a share of `whole`, from 0 to 1, for bars that set one amount
+ * against the rest. Null when the comparison means nothing: a whole of
+ * zero or less, or a negative part (cash owed on margin).
+ */
+export function shareOf(part: Cents, whole: Cents): number | null {
+  if (whole <= 0 || part < 0) return null
+  return Math.min(1, part / whole)
+}
+
+/**
+ * Everything in one account that's in `currency`, positions and cash, so
+ * each holding can show its weight. Negative amounts don't count.
+ */
+export function holdingsValue(
+  holdings: AccountHoldings,
+  currency: string | null,
+): Cents {
+  if (!currency) return 0
+  const positions = holdings.positions
+    .filter((position) => (position.currency ?? currency) === currency)
+    .reduce(
+      (sum, position) => sum + Math.max(0, position.marketValueCents ?? 0),
+      0,
+    )
+  const cash = holdings.cash
+    .filter((money) => money.currency === currency)
+    .reduce((sum, money) => sum + Math.max(0, money.cents), 0)
+  return positions + cash
 }
 
 export function isInTotal(account: AccountWithHoldings): boolean {

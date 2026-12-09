@@ -295,3 +295,25 @@ export const footer = {
   disclaimer:
     "Rocca is in development and not yet available. Nothing on this website is investment advice. Rocca is not a registered investment adviser. Investing involves risk, including possible loss of principal. Product previews are simulated. Company and brokerage names in the product preview are for illustration only; Rocca is not affiliated with or endorsed by them.",
 } as const
+
+/**
+ * Chrome and labels for the Strata landing (docs/decisions/0005). New keys
+ * only: the demo imports the exports above, so their shape stays put.
+ */
+export const landingUi = {
+  homeLabel: "Rocca home",
+  headerCta: "Join the waitlist",
+  mainNavLabel: "Main",
+  footerNavLabel: "Footer",
+  legalNavLabel: "Legal",
+  principlesLabel: "Our principles",
+  rights: "All rights reserved.",
+} as const
+
+/** The hero's simulated brief: who's speaking, and the portfolio beside it. */
+export const showcase = {
+  author: "Rocca",
+  time: "now",
+  totalLabel: "Total portfolio",
+  byAccount: "By account",
+} as const

@@ -4,7 +4,6 @@ import Link from "next/link"
 import { useActionState } from "react"
 
 import { FormMessage, SubmitButton } from "@/components/product/form-feedback"
-import { FieldSeparator } from "@/components/ui/field"
 import { routes } from "@/config/routes"
 import { EMAIL_MAX_LENGTH } from "@/lib/validation/email"
 
@@ -21,7 +20,7 @@ import {
 import { initialAuthFormState } from "../types"
 
 import { CaptchaField } from "./captcha-field"
-import { AuthField } from "./form-parts"
+import { AuthDivider, AuthField } from "./form-parts"
 import { GoogleButton } from "./google-button"
 
 const consentLinkClass =
@@ -41,7 +40,7 @@ export function SignUpForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
   return (
     <div className="space-y-5">
       <GoogleButton next={next} />
-      <FieldSeparator>{copy.divider}</FieldSeparator>
+      <AuthDivider />
 
       <form action={action} className="space-y-4">
         <FormMessage tone="error">{getFormError(state)}</FormMessage>

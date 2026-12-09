@@ -29,14 +29,13 @@ function oklchToHex(l: number, c: number, h: number) {
     .join("")}`
 }
 
-function readRootTokens() {
-  const css = readFileSync(
-    new URL("../../../app/globals.css", import.meta.url),
-    "utf8",
-  )
-  const root = css.slice(css.indexOf(":root {"))
+/** The oklch() custom properties of one block, as hex. First one wins. */
+function readBlock(css: string, selector: string) {
+  const start = css.indexOf(`${selector} {`)
+  if (start === -1) throw new Error(`${selector} not found in globals.css`)
+  const block = css.slice(start, css.indexOf("\n}", start))
   const tokens = new Map<string, string>()
-  for (const match of root.matchAll(
+  for (const match of block.matchAll(
     /--([a-z-]+):\s*oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g,
   )) {
     const [, name, l, c, h] = match
@@ -45,6 +44,18 @@ function readRootTokens() {
     }
   }
   return tokens
+}
+
+/** What production renders: the Strata block over the base :root values. */
+function readProductionTokens() {
+  const css = readFileSync(
+    new URL("../../../app/globals.css", import.meta.url),
+    "utf8",
+  )
+  return new Map([
+    ...readBlock(css, ":root"),
+    ...readBlock(css, ':root:has([data-theme="rocca"])'),
+  ])
 }
 
 describe("emailColors", () => {
@@ -58,6 +69,6 @@ describe("emailColors", () => {
     ["brand", "brand"],
     ["brandForeground", "brand-foreground"],
   ] as const)("%s matches --%s in globals.css", (key, token) => {
-    expect(emailColors[key]).toBe(readRootTokens().get(token))
+    expect(emailColors[key]).toBe(readProductionTokens().get(token))
   })
 })

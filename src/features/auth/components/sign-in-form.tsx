@@ -4,7 +4,6 @@ import Link from "next/link"
 import { useActionState } from "react"
 
 import { FormMessage, SubmitButton } from "@/components/product/form-feedback"
-import { FieldSeparator } from "@/components/ui/field"
 import { routes } from "@/config/routes"
 import { EMAIL_MAX_LENGTH } from "@/lib/validation/email"
 
@@ -17,7 +16,7 @@ import { PASSWORD_MAX_LENGTH } from "../schema"
 import { initialAuthFormState } from "../types"
 
 import { CaptchaField } from "./captcha-field"
-import { AuthField } from "./form-parts"
+import { AuthDivider, AuthField } from "./form-parts"
 import { GoogleButton } from "./google-button"
 
 export function SignInForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
@@ -36,7 +35,7 @@ export function SignInForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
   return (
     <div className="space-y-5">
       <GoogleButton next={next} />
-      <FieldSeparator>{copy.divider}</FieldSeparator>
+      <AuthDivider />
 
       <form action={action} className="space-y-4">
         <FormMessage tone="error">{formError}</FormMessage>
@@ -60,7 +59,7 @@ export function SignInForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
           labelAside={
             <Link
               href={routes.forgotPassword}
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:underline focus-visible:outline-none"
+              className="relative rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors duration-300 ease-out-quint outline-none after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
               {copy.signIn.forgotPassword}
             </Link>

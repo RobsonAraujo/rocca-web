@@ -6,7 +6,7 @@ import { NewsSkeleton } from "@/features/news/components/news-card"
 import { NewsWidget } from "@/features/news/components/news-widget"
 
 export const viewport: Viewport = {
-  themeColor: "#fbfaf7",
+  themeColor: "#f9f7f1",
   colorScheme: "light",
 }
 

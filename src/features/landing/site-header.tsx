@@ -1,48 +1,49 @@
 import Link from "next/link"
 
-import { Logo } from "@/components/layout/logo"
+import { BrandLogo } from "@/components/layout/logo"
 import { buttonVariants } from "@/components/ui/button"
-import { demoCta, navLinks } from "@/features/landing/content"
+import { demoCta, landingUi, navLinks } from "@/features/landing/content"
 import { DEMO_PATH } from "@/features/preview/constants"
 import { cn } from "@/lib/utils"
 
-import { Container, focusRing, navLinkClass } from "./primitives"
+import { Container } from "./primitives"
 
+const cell =
+  "flex items-center px-4 text-sm text-muted-foreground transition-colors duration-300 ease-out-quint outline-none hover:bg-muted hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+
+/** A header of ruled cells: logo, section links, then the two ways in. */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <Container className="flex h-16 items-center justify-between gap-6">
-        <a href="#top" aria-label="Rocca home" className={focusRing}>
-          <Logo />
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <Container className="flex h-14 items-stretch">
+        <a
+          href="#top"
+          aria-label={landingUi.homeLabel}
+          className="flex items-center pr-5 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid md:border-r"
+        >
+          <BrandLogo className="text-2xl" markClassName="size-6" />
         </a>
-
-        <div className="flex items-center gap-8">
-          <nav
-            aria-label="Main"
-            className="hidden items-center gap-7 text-sm md:flex"
+        <nav
+          aria-label={landingUi.mainNavLabel}
+          className="hidden items-stretch md:flex"
+        >
+          {navLinks.map((link) => (
+            <a key={link.href} href={link.href} className={cell}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-stretch">
+          {/* Phones don't fit both; the hero shows the demo link right there. */}
+          <Link
+            href={DEMO_PATH}
+            className={cn(cell, "hidden border-l text-foreground sm:flex")}
           >
-            {navLinks.map((link) => (
-              <a key={link.href} href={link.href} className={navLinkClass}>
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            {/* Phones don't fit both; the hero shows the demo link right there. */}
-            <Link
-              href={DEMO_PATH}
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "hidden h-9 rounded-full px-4 sm:inline-flex",
-              )}
-            >
-              {demoCta.label}
-            </Link>
-            <a
-              href="#waitlist"
-              className={cn(buttonVariants(), "h-9 rounded-full px-4")}
-            >
-              Join the waitlist
+            {demoCta.label}
+          </Link>
+          <div className="flex items-center sm:border-l sm:pl-4">
+            <a href="#waitlist" className={cn(buttonVariants(), "h-9 px-4")}>
+              {landingUi.headerCta}
             </a>
           </div>
         </div>

@@ -26,6 +26,12 @@ export type LegalDocumentContent = {
 
 export const LEGAL_LAST_UPDATED = "November 28, 2026"
 
+/** The page chrome around the legal text (not legal text itself). */
+export const legalUi = {
+  lastUpdated: "Last updated",
+  contents: "On this page",
+} as const
+
 const name = siteConfig.name
 
 export const privacyPolicy: LegalDocumentContent = {

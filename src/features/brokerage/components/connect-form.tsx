@@ -43,7 +43,7 @@ export function ConnectForm({
             id={checkboxId}
             name={CONNECT_FIELDS.agree}
             required
-            className="mt-0.5"
+            className="mt-0.5 size-5"
           />
           <FieldLabel htmlFor={checkboxId} className="leading-snug font-normal">
             <span>

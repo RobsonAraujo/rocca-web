@@ -1,5 +1,6 @@
 // Client-safe public API of the auth feature. Server-only pieces live in ./server.
 export { AuthCard } from "./components/auth-card"
+export { AuthShell } from "./components/auth-shell"
 export { ForgotPasswordForm } from "./components/forgot-password-form"
 export { ResetPasswordForm } from "./components/reset-password-form"
 export { SignInForm } from "./components/sign-in-form"

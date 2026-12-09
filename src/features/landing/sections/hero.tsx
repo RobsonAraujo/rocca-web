@@ -1,13 +1,11 @@
-import { LockIcon, PlayIcon } from "lucide-react"
+import { ArrowRightIcon, LockIcon } from "lucide-react"
 import Link from "next/link"
 
-import { buttonVariants } from "@/components/ui/button"
 import { demoCta, hero } from "@/features/landing/content"
 import { DEMO_PATH, PREVIEW_PATH } from "@/features/preview/constants"
 import { WaitlistForm } from "@/features/waitlist/components/waitlist-form"
-import { cn } from "@/lib/utils"
 
-import { Container } from "../primitives"
+import { Container, rise } from "../primitives"
 import { ProductShowcase } from "./product-showcase"
 
 /** Renders the title with `hero.emphasis` highlighted in the brand color. */
@@ -26,58 +24,61 @@ function HeroTitle() {
   )
 }
 
+/**
+ * A serif headline, then one ruled row with the three things to do next
+ * (read, join, look), then the simulated brief on a pale field.
+ */
 export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="overflow-hidden">
-      <Container className="grid items-center gap-14 pt-14 pb-16 sm:pb-28 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-20 lg:pb-32">
-        <div className="motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
-          <p className="inline-flex h-7 items-center gap-2 rounded-full border border-border bg-card px-3 text-xs font-medium text-muted-foreground shadow-soft">
-            <span
-              className="size-1.5 rounded-full bg-brand ring-4 ring-brand/15"
-              aria-hidden
-            />
-            {hero.eyebrow}
-          </p>
+    <section id="top" aria-labelledby="hero-title">
+      <Container className="pt-16 sm:pt-24">
+        <p className="flex animate-rise items-center gap-2 font-mono text-eyebrow text-muted-foreground uppercase">
+          <span aria-hidden className="size-1.5 rounded-full bg-brand" />
+          {hero.eyebrow}
+        </p>
+        <h1
+          id="hero-title"
+          className="mt-6 max-w-[18ch] animate-rise font-display text-hero text-balance"
+          style={rise(1)}
+        >
+          <HeroTitle />
+        </h1>
 
-          <h1
-            id="hero-title"
-            className="mt-6 text-5xl leading-[1.04] font-medium tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl"
-          >
-            <HeroTitle />
-          </h1>
-
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
+        <div
+          className="mt-12 grid animate-rise gap-8 border-t border-foreground pt-6 lg:mt-16 lg:grid-cols-12 lg:gap-x-8"
+          style={rise(2)}
+        >
+          <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground lg:col-span-5">
             {hero.description}
           </p>
-
-          <div id="waitlist" className="mt-10 max-w-md scroll-mt-28 space-y-3">
-            <WaitlistForm variant="pill" successHref={PREVIEW_PATH} />
-            <p className="flex items-center gap-1.5 px-4 text-xs text-muted-foreground">
+          <div id="waitlist" className="grid scroll-mt-24 gap-3 lg:col-span-4">
+            <WaitlistForm variant="ruled" successHref={PREVIEW_PATH} />
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <LockIcon className="size-3.5 shrink-0" aria-hidden />
               {hero.note}
             </p>
           </div>
-
           {/* For visitors who want to look before they join (e.g. investors). */}
-          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="grid content-start gap-1 lg:col-span-3 lg:border-l lg:pl-8">
             <Link
               href={DEMO_PATH}
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "rounded-full px-4",
-              )}
+              className="inline-flex min-h-11 w-fit items-center gap-2 text-base font-medium text-foreground transition-colors duration-300 ease-out-quint outline-none hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
-              <PlayIcon aria-hidden />
               {demoCta.label}
+              <ArrowRightIcon aria-hidden className="size-4 text-brand" />
             </Link>
             <span className="text-sm text-muted-foreground">
               {demoCta.note}
             </span>
           </div>
         </div>
-
-        <ProductShowcase />
       </Container>
+
+      <div className="mt-16 bg-canvas py-12 sm:mt-20 sm:py-16 lg:py-20">
+        <Container>
+          <ProductShowcase />
+        </Container>
+      </div>
     </section>
   )
 }

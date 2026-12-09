@@ -41,3 +41,67 @@ export function Logo({ className }: { className?: string }) {
     </span>
   )
 }
+
+/**
+ * The Strata mark (docs/decisions/0005): the cairn redrawn as three slabs,
+ * each tilted against the one below, so it reads as balanced stones, as
+ * rock strata and as a stacked allocation at once. Production uses this
+ * pair; Logo and LogoMark stay for the demo until it is removed.
+ * Keep in sync with app/icon.svg and public/brand/rocca-mark.png.
+ */
+export function BrandMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="currentColor"
+      aria-hidden
+      className={cn("size-7 shrink-0 text-brand", className)}
+    >
+      <rect
+        x="3"
+        y="21"
+        width="26"
+        height="7.5"
+        rx="1.75"
+        transform="rotate(-1.5 16 24.75)"
+      />
+      <rect
+        x="6"
+        y="12"
+        width="19"
+        height="6.75"
+        rx="1.75"
+        transform="rotate(2.5 15.5 15.4)"
+      />
+      <rect
+        x="11.5"
+        y="3.75"
+        width="11"
+        height="6.25"
+        rx="1.75"
+        transform="rotate(-4 17 6.9)"
+      />
+    </svg>
+  )
+}
+
+/** Mark plus the serif wordmark: the name in the same voice as the statements. */
+export function BrandLogo({
+  className,
+  markClassName,
+}: {
+  className?: string
+  markClassName?: string
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-2 font-display text-3xl leading-none tracking-[-0.01em]",
+        className,
+      )}
+    >
+      <BrandMark className={markClassName} />
+      {siteConfig.name}
+    </span>
+  )
+}

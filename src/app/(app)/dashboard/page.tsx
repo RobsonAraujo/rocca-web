@@ -20,9 +20,11 @@ export default async function DashboardPage({
 }: PageProps<"/dashboard">) {
   const account = await getCurrentAccount()
   return (
-    <DashboardHome name={account.fullName}>
+    <DashboardHome
+      name={account.fullName}
+      aside={<RoccaGuide name={account.fullName} />}
+    >
       <ConnectResultToast />
-      <RoccaGuide name={account.fullName} />
       <Suspense fallback={<PortfolioSkeleton />}>
         <PortfolioSection searchParams={searchParams} />
       </Suspense>

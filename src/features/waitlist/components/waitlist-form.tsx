@@ -19,13 +19,18 @@ import { initialWaitlistState } from "../types"
  * Visual variants only; behavior is identical.
  * - `split`: input and button side by side (stacked on mobile).
  * - `pill`: input and button inside one rounded capsule.
+ * - `ruled`: input and button in one squared field, the landing's look.
  */
-export type WaitlistFormVariant = "split" | "pill"
+export type WaitlistFormVariant = "split" | "pill" | "ruled"
+
+/** `inverse` sets the form on Forest (the landing's closing band). */
+export type WaitlistFormTone = "default" | "inverse"
 
 type WaitlistFormProps = {
   className?: string
   submitLabel?: string
   variant?: WaitlistFormVariant
+  tone?: WaitlistFormTone
   /**
    * Internal path to open after a successful signup (e.g. the dashboard
    * preview). Receives `?welcome=new` or `?welcome=back` so the destination
@@ -68,15 +73,51 @@ const styles = {
     // Shorter: the capsule leaves less room for the input on small screens.
     placeholder: "Your email",
   },
+  /* Same container rule as `pill`, with the identity's 6px corners. */
+  ruled: {
+    form: "@container/waitlist",
+    success: "rounded-lg",
+    group:
+      "flex flex-col gap-2 @2xs/waitlist:flex-row @2xs/waitlist:items-center @2xs/waitlist:gap-1 @2xs/waitlist:rounded-lg @2xs/waitlist:border @2xs/waitlist:border-input @2xs/waitlist:bg-card @2xs/waitlist:p-1 @2xs/waitlist:transition-colors @2xs/waitlist:focus-within:border-ring @2xs/waitlist:focus-within:ring-3 @2xs/waitlist:focus-within:ring-ring/30 @2xs/waitlist:has-[[aria-invalid=true]]:border-destructive",
+    input:
+      "h-12 bg-card px-3.5 text-base md:text-base @2xs/waitlist:h-11 @2xs/waitlist:min-w-0 @2xs/waitlist:flex-1 @2xs/waitlist:border-0 @2xs/waitlist:bg-transparent @2xs/waitlist:focus-visible:ring-0 @2xs/waitlist:aria-invalid:ring-0",
+    button:
+      "h-12 w-full px-5 @2xs/waitlist:h-11 @2xs/waitlist:w-auto @2xs/waitlist:shrink-0",
+    error: "",
+    placeholder: "Your email",
+  },
 } satisfies Record<WaitlistFormVariant, Record<string, string>>
+
+/** Color overrides for Forest; layout comes from the variant. */
+const inverse = {
+  success: "border-lichen/40 bg-lichen/10 text-forest-foreground",
+  group:
+    "@2xs/waitlist:border-forest-foreground/30 @2xs/waitlist:bg-forest-foreground/[0.06] @2xs/waitlist:focus-within:border-lichen @2xs/waitlist:focus-within:ring-lichen/30",
+  input:
+    "border-forest-foreground/30 bg-forest-foreground/[0.06] text-forest-foreground placeholder:text-forest-muted @2xs/waitlist:bg-transparent",
+  button: "bg-lichen text-forest hover:bg-lichen/90",
+  error: "text-lichen",
+} as const
 
 export function WaitlistForm({
   className,
   submitLabel = "Join the waitlist",
   variant = "split",
+  tone = "default",
   successHref,
 }: WaitlistFormProps) {
-  const style = styles[variant]
+  const base = styles[variant]
+  const style =
+    tone === "inverse"
+      ? {
+          ...base,
+          success: cn(base.success, inverse.success),
+          group: cn(base.group, inverse.group),
+          input: cn(base.input, inverse.input),
+          button: cn(base.button, inverse.button),
+          error: cn(base.error, inverse.error),
+        }
+      : base
   const router = useRouter()
   const [state, formAction, pending] = useActionState(
     joinWaitlist,
@@ -120,7 +161,10 @@ export function WaitlistForm({
         )}
       >
         <CircleCheckIcon
-          className="mt-0.5 size-5 shrink-0 text-brand"
+          className={cn(
+            "mt-0.5 size-5 shrink-0",
+            tone === "inverse" ? "text-lichen" : "text-brand",
+          )}
           aria-hidden
         />
         <div className="space-y-1">
@@ -129,7 +173,14 @@ export function WaitlistForm({
               ? "You're already on the list."
               : "You're on the list."}
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p
+            className={cn(
+              "text-sm",
+              tone === "inverse"
+                ? "text-forest-muted"
+                : "text-muted-foreground",
+            )}
+          >
             {successHref
               ? "Opening your dashboard preview…"
               : "We'll email you as soon as your invite is ready."}

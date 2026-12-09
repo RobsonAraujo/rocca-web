@@ -1,31 +1,40 @@
-import { LogoMark } from "@/components/layout/logo"
+import { BrandMark } from "@/components/layout/logo"
 import { finalCta, hero } from "@/features/landing/content"
 import { PREVIEW_PATH } from "@/features/preview/constants"
 import { WaitlistForm } from "@/features/waitlist/components/waitlist-form"
 
 import { Container } from "../primitives"
 
+/**
+ * The page's one strong band: Forest, where Rocca speaks. It runs on into
+ * the footer, which closes it with the wordmark.
+ */
 export function FinalCta() {
   return (
-    <section aria-labelledby="final-cta-title" className="pb-20 sm:pb-28">
-      <Container>
-        <div className="flex flex-col items-center rounded-3xl border border-brand/15 bg-brand/[0.05] px-4 py-14 text-center sm:px-10 sm:py-20">
-          <LogoMark className="size-10" />
+    <section
+      aria-labelledby="final-cta-title"
+      className="bg-forest text-forest-foreground"
+    >
+      <Container className="grid gap-10 pt-20 pb-16 sm:pt-28 lg:grid-cols-12 lg:items-end lg:gap-x-8">
+        <div className="lg:col-span-7">
+          <BrandMark className="size-8 text-lichen" />
           <h2
             id="final-cta-title"
-            className="mt-6 text-4xl leading-[1.06] font-semibold tracking-[-0.04em] text-balance sm:text-5xl"
+            className="mt-8 font-display text-statement text-balance"
           >
             {finalCta.title}
           </h2>
-          <p className="mt-4 max-w-lg text-lg text-pretty text-muted-foreground">
+          <p className="mt-4 max-w-lg text-lg text-pretty text-forest-muted">
             {finalCta.description}
           </p>
+        </div>
+        <div className="grid gap-3 lg:col-span-5">
           <WaitlistForm
-            variant="pill"
+            variant="ruled"
+            tone="inverse"
             successHref={PREVIEW_PATH}
-            className="mt-9"
           />
-          <p className="mt-3 text-xs text-muted-foreground">{hero.note}</p>
+          <p className="text-xs text-forest-muted">{hero.note}</p>
         </div>
       </Container>
     </section>

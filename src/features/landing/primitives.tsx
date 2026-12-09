@@ -31,9 +31,9 @@ export function Section({
   return (
     <section
       className={cn(
-        // scroll-mt matches the sticky header height (h-16).
-        "scroll-mt-16 py-20 sm:py-24 lg:py-28",
-        tone === "muted" && "bg-secondary/60",
+        // scroll-mt matches the sticky header height (h-14).
+        "scroll-mt-14 py-20 sm:py-28",
+        tone === "muted" && "bg-canvas",
         className,
       )}
       {...props}
@@ -45,10 +45,17 @@ export function Section({
 
 /** Visible keyboard focus for plain links (header, footer, logo). */
 export const focusRing =
-  "rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+  "rounded-sm outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 
 /** Quiet navigation link used in the header and footer. */
 export const navLinkClass = cn(
-  "text-muted-foreground transition-colors hover:text-foreground",
+  "text-muted-foreground transition-colors duration-300 ease-out-quint hover:text-foreground",
   focusRing,
 )
+
+/** Two-digit index for numbered rows and cells: 0 → "01". */
+export const indexLabel = (position: number) =>
+  String(position + 1).padStart(2, "0")
+
+/** Entrance order for `animate-rise`, 70ms apart. */
+export const rise = (order: number) => ({ "--i": order }) as React.CSSProperties

@@ -1,5 +1,9 @@
 import type { Metadata } from "next"
-import { Instrument_Sans } from "next/font/google"
+import {
+  IBM_Plex_Mono,
+  Instrument_Sans,
+  Instrument_Serif,
+} from "next/font/google"
 
 import { siteConfig } from "@/config/site"
 
@@ -10,6 +14,20 @@ import "./globals.css"
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
   subsets: ["latin"],
+})
+
+// The production identity's voices (docs/decisions/0005): a serif for
+// statements and titles, a mono for labels, tickers and indexes.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+})
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
 })
 
 export const metadata: Metadata = {
@@ -42,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Smooth scrolling for in-page anchors only; Next turns it off
       // during route changes so new pages open at the top instantly.
       data-scroll-behavior="smooth"
-      className={`${instrumentSans.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${instrumentSerif.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
