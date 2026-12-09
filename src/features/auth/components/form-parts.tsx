@@ -16,9 +16,7 @@ import { authContent as copy } from "../content"
 /** "or" between Google and the email form, with room above the first label. */
 export function AuthDivider() {
   return (
-    <FieldSeparator className="my-1 font-mono text-xs uppercase">
-      {copy.divider}
-    </FieldSeparator>
+    <FieldSeparator className="my-1 text-xs">{copy.divider}</FieldSeparator>
   )
 }
 

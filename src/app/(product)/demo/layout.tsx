@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#fbfaf7",
+  // The header's white, so the browser bar runs into it.
+  themeColor: "#ffffff",
   colorScheme: "light",
 }
 

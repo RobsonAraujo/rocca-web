@@ -1,7 +1,7 @@
 import { BellIcon } from "lucide-react"
 import Link from "next/link"
 
-import { LogoMark } from "@/components/layout/logo"
+import { BrandMark } from "@/components/layout/logo"
 
 import { ComingSoonButton } from "../components/coming-soon"
 import { Avatar } from "../components/navigation"
@@ -16,14 +16,14 @@ import { mobile } from "../data"
  */
 export function MobileAppBar() {
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
+    <header className="sticky top-0 z-30 border-b border-border bg-card pt-[env(safe-area-inset-top)] md:hidden">
       <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 px-4">
         <Link
           href="/"
           aria-label="Rocca home"
           className="justify-self-start rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <LogoMark className="size-7" />
+          <BrandMark className="size-7" />
         </Link>
         <CurrentPageTitle
           className="text-base font-semibold tracking-tight"

@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#fbfaf7",
+  // The header's white, so the browser bar runs into it.
+  themeColor: "#ffffff",
   colorScheme: "light",
   // Lets the app bar and tab bar extend under the notch and home indicator
   // (they pad themselves with env(safe-area-inset-*)).

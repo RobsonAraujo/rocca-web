@@ -6,7 +6,8 @@ import { NewsSkeleton } from "@/features/news/components/news-card"
 import { NewsWidget } from "@/features/news/components/news-widget"
 
 export const viewport: Viewport = {
-  themeColor: "#f9f7f1",
+  // Night: the header sits on the Night hero at the top of the page.
+  themeColor: "#111815",
   colorScheme: "light",
 }
 

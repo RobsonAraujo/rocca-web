@@ -17,25 +17,15 @@ export function Container({
   )
 }
 
-type SectionProps = React.ComponentProps<"section"> & {
-  /** `muted` sets the section on a soft band to separate it from neighbors. */
-  tone?: "default" | "muted"
-}
-
 export function Section({
-  tone = "default",
   className,
   children,
   ...props
-}: SectionProps) {
+}: React.ComponentProps<"section">) {
   return (
     <section
-      className={cn(
-        // scroll-mt matches the sticky header height (h-14).
-        "scroll-mt-14 py-20 sm:py-28",
-        tone === "muted" && "bg-canvas",
-        className,
-      )}
+      // scroll-mt matches the fixed header height (h-16).
+      className={cn("scroll-mt-16 py-20 sm:py-28", className)}
       {...props}
     >
       <Container>{children}</Container>
@@ -47,15 +37,9 @@ export function Section({
 export const focusRing =
   "rounded-sm outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 
-/** Quiet navigation link used in the header and footer. */
-export const navLinkClass = cn(
-  "text-muted-foreground transition-colors duration-300 ease-out-quint hover:text-foreground",
-  focusRing,
-)
+/** A small rounded label on the light canvas, like an app chip. */
+export const chip =
+  "inline-flex h-8 items-center gap-2 rounded-full bg-card px-3.5 text-sm font-medium ring-1 ring-foreground/10"
 
-/** Two-digit index for numbered rows and cells: 0 → "01". */
-export const indexLabel = (position: number) =>
-  String(position + 1).padStart(2, "0")
-
-/** Entrance order for `animate-rise`, 70ms apart. */
+/** Entrance order for `animate-rise`, 60ms apart. */
 export const rise = (order: number) => ({ "--i": order }) as React.CSSProperties

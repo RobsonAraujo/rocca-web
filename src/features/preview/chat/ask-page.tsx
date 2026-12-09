@@ -2,14 +2,15 @@
 
 import { SquarePenIcon } from "lucide-react"
 
-import { LogoMark } from "@/components/layout/logo"
 import { Button } from "@/components/ui/button"
+import { eyebrowClass } from "@/components/product/section-heading"
 import { cn } from "@/lib/utils"
 
 import { ComingSoonButton } from "../components/coming-soon"
 import { ask } from "../data"
 import { useChat } from "./chat-state"
 import { ASK_INPUT_ID, ChatComposer, ComposerNote } from "./composer"
+import { RoccaAvatar } from "./message"
 import { ChatThread, Starters } from "./thread"
 
 /** Starts over, like ChatGPT's "New chat". */
@@ -55,9 +56,7 @@ function History({ className }: { className?: string }) {
       <NewChatButton />
       {current && (
         <div>
-          <p className="px-2 text-xs font-medium text-muted-foreground">
-            {history.today}
-          </p>
+          <p className={cn("px-2", eyebrowClass)}>{history.today}</p>
           <p
             aria-current="true"
             className="mt-1 truncate rounded-lg bg-secondary px-2 py-1.5 text-sm font-medium"
@@ -67,9 +66,7 @@ function History({ className }: { className?: string }) {
         </div>
       )}
       <div>
-        <p className="px-2 text-xs font-medium text-muted-foreground">
-          {history.earlier}
-        </p>
+        <p className={cn("px-2", eyebrowClass)}>{history.earlier}</p>
         <ul className="mt-1 space-y-0.5">
           {history.items.map((item) => (
             <li key={item}>
@@ -104,10 +101,8 @@ export function AskPage() {
       <div className="mx-auto w-full max-w-3xl">
         {empty ? (
           <div className="flex min-h-[calc(100svh-15rem)] flex-col justify-center py-6">
-            <span className="mx-auto grid size-12 place-items-center rounded-full bg-brand">
-              <LogoMark className="size-7 text-brand-foreground" />
-            </span>
-            <h1 className="mt-5 text-center text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+            <RoccaAvatar className="mx-auto size-12" markClassName="size-7" />
+            <h1 className="mt-5 text-center text-section text-balance">
               {ask.greeting}
             </h1>
             <p className="mt-2 text-center text-sm text-muted-foreground">

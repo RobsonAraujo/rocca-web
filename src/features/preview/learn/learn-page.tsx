@@ -20,8 +20,8 @@ import {
 import { Fragment, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import type { Tone } from "@/components/product/tone"
-import { toneClasses } from "@/components/product/tone"
+import { type Tone, toneClasses } from "@/components/product/tone"
+import { eyebrowClass } from "@/components/product/section-heading"
 import { illustrations } from "@/features/landing/content"
 import { cn } from "@/lib/utils"
 
@@ -133,9 +133,7 @@ function LevelPanel({ className }: { className?: string }) {
       <div className="flex items-center gap-4">
         <LevelBadge key={current.level} level={current.level} />
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">
-            {learnPage.level.label(current.level)}
-          </p>
+          <p className={eyebrowClass}>{learnPage.level.label(current.level)}</p>
           <p className="text-xl font-semibold tracking-tight">{current.name}</p>
           <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-attention">
             <ZapIcon className="size-3.5 fill-current" aria-hidden />
@@ -232,10 +230,7 @@ function CourseHero() {
           </p>
           <SimulatedBadge className="w-fit xl:hidden" />
         </div>
-        <h1
-          id="course-title"
-          className="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-        >
+        <h1 id="course-title" className="mt-4 text-title text-balance">
           {learnPage.title(persona?.name ?? null)}
         </h1>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-pretty text-muted-foreground">
@@ -298,7 +293,7 @@ function LessonCard({
   return (
     <>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground">
+        <p className={eyebrowClass}>
           {learnPage.lessonOf(
             position(concept.id) + 1,
             concepts.length,
@@ -726,7 +721,7 @@ function AchievementsCard() {
         <h2 id="achievements-title" className="text-sm font-semibold">
           {learnPage.achievements.title}
         </h2>
-        <p className="text-xs font-medium text-muted-foreground tabular-nums">
+        <p className={cn(eyebrowClass, "tabular-nums")}>
           {learnPage.achievements.count(earned, achievements.length)}
         </p>
       </div>

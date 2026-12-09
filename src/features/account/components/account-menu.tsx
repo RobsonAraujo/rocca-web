@@ -41,7 +41,7 @@ type AccountMenuProps = {
 }
 
 const triggerClass =
-  "flex min-h-11 items-center gap-2.5 rounded-md px-1.5 text-sm outline-none transition-colors duration-300 ease-out-quint hover:bg-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring aria-expanded:bg-muted"
+  "press flex min-h-11 items-center gap-2 rounded-full p-1 text-sm font-medium outline-none transition hover:bg-foreground/5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring aria-expanded:bg-foreground/5 sm:pr-3"
 
 /**
  * Who is signed in, and the account actions. A popover under the avatar on
@@ -53,7 +53,7 @@ export function AccountMenu({ label, children }: AccountMenuProps) {
     <>
       {/* Decorative: the name beside it (or its sr-only copy) names the button. */}
       <Avatar aria-hidden>
-        <AvatarFallback className="bg-forest font-mono text-xs font-medium text-lichen">
+        <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
           {getInitials(label)}
         </AvatarFallback>
       </Avatar>
@@ -71,9 +71,9 @@ export function AccountMenu({ label, children }: AccountMenuProps) {
     return (
       <Popover>
         <PopoverTrigger className={triggerClass}>{trigger}</PopoverTrigger>
-        <PopoverContent align="end" className="w-72 gap-0 p-0">
-          <div className="grid gap-1 border-b px-4 py-3">
-            <PopoverDescription className="font-mono text-eyebrow uppercase">
+        <PopoverContent align="end" className="w-72 gap-0 rounded-xl p-0">
+          <div className="grid gap-1 border-b px-4 py-3.5">
+            <PopoverDescription className="text-eyebrow uppercase">
               {copy.signedInAs}
             </PopoverDescription>
             <PopoverTitle className="truncate">{label}</PopoverTitle>
@@ -91,12 +91,12 @@ export function AccountMenu({ label, children }: AccountMenuProps) {
       <DrawerTrigger className={triggerClass}>{trigger}</DrawerTrigger>
       <DrawerContent>
         <DrawerHeader className="gap-1 px-5 pt-2 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-          <DrawerDescription className="font-mono text-eyebrow uppercase">
+          <DrawerDescription className="text-eyebrow uppercase">
             {copy.signedInAs}
           </DrawerDescription>
           <DrawerTitle className="truncate text-section">{label}</DrawerTitle>
         </DrawerHeader>
-        <div className="border-t px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] [&_button]:h-12 [&_button]:w-full">
+        <div className="px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] [&_button]:h-12 [&_button]:w-full [&_button]:rounded-lg">
           {children}
         </div>
       </DrawerContent>
@@ -106,7 +106,7 @@ export function AccountMenu({ label, children }: AccountMenuProps) {
 
 export function AccountMenuSkeleton() {
   return (
-    <div className="flex items-center gap-2.5 px-1.5" aria-hidden>
+    <div className="flex items-center gap-2 p-1" aria-hidden>
       <Skeleton className="size-8 rounded-full" />
       <Skeleton className="hidden h-4 w-24 sm:block" />
     </div>

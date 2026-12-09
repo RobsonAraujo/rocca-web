@@ -1,7 +1,7 @@
 import { BellIcon } from "lucide-react"
 import Link from "next/link"
 
-import { Logo } from "@/components/layout/logo"
+import { BrandLogo } from "@/components/layout/logo"
 import { cn } from "@/lib/utils"
 
 import { shell } from "../data"
@@ -15,7 +15,10 @@ export { Avatar }
 export const focusRing =
   "rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 
-/** Always on screen somewhere: the top bar on wide screens, else the page header. */
+/**
+ * Always on screen somewhere: the top bar on wide screens, else the page
+ * header. A mono status chip, like the app's mode status.
+ */
 export function SimulatedBadge({
   label = shell.badge,
   className,
@@ -26,11 +29,11 @@ export function SimulatedBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground",
+        "inline-flex items-center gap-2 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-eyebrow text-foreground uppercase",
         className,
       )}
     >
-      <span className="size-1.5 rounded-full bg-brand" aria-hidden />
+      <span className="size-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
       {label}
     </span>
   )
@@ -64,7 +67,7 @@ export function TopBar({ className }: { className?: string }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur-md",
+        "sticky top-0 z-20 border-b border-border bg-card",
         className,
       )}
     >
@@ -74,7 +77,7 @@ export function TopBar({ className }: { className?: string }) {
           aria-label="Rocca home"
           className={cn("shrink-0 lg:hidden", focusRing)}
         >
-          <Logo />
+          <BrandLogo />
         </Link>
         <AskTrigger className="w-full max-w-sm" />
         <div className="ml-auto flex items-center gap-2">

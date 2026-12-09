@@ -15,7 +15,6 @@ export const TYPE_SCALE = [
   "eyebrow",
   "hero",
   "statement",
-  "wordmark",
 ] as const
 
 /**

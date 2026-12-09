@@ -6,15 +6,19 @@ import { describe, expect, it } from "vitest"
 
 import { cn, TYPE_SCALE } from "../utils"
 
-/** The `--text-*` sizes declared in globals.css, without their sub-properties. */
+/**
+ * The `--text-*` sizes declared in globals.css, without their sub-properties.
+ * Once each: a theme scope may override a size it already declared.
+ */
 function typeScaleInCss() {
   const css = readFileSync(
     new URL("../../app/globals.css", import.meta.url),
     "utf8",
   )
-  return [...css.matchAll(/--text-([a-z-]+?):/g)]
+  const names = [...css.matchAll(/--text-([a-z-]+?):/g)]
     .map(([, name]) => name)
     .filter((name): name is string => !!name && !name.includes("--"))
+  return [...new Set(names)]
 }
 
 describe("cn", () => {

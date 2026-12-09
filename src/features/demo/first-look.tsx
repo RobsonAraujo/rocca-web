@@ -11,6 +11,7 @@ import Link from "next/link"
 import { buttonVariants } from "@/components/ui/button"
 import type { Tone } from "@/components/product/tone"
 import { toneClasses } from "@/components/product/tone"
+import { eyebrowClass } from "@/components/product/section-heading"
 import { PREVIEW_PATH } from "@/features/preview/constants"
 import { NvdaExposureBar } from "@/features/preview/learn/exposure-bar"
 import { cn } from "@/lib/utils"
@@ -71,12 +72,8 @@ export function FirstLook() {
   const { nvda, savings, tax } = findings
   return (
     <div className="mx-auto max-w-4xl">
-      <p className="text-sm font-medium text-muted-foreground">
-        {copy.eyebrow}
-      </p>
-      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-        {copy.title}
-      </h1>
+      <p className={eyebrowClass}>{copy.eyebrow}</p>
+      <h1 className="mt-1 text-section text-balance">{copy.title}</h1>
 
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         <Finding

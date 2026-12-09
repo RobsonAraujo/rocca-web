@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest"
 import { DashboardHome } from "../dashboard-home"
 
 describe("DashboardHome", () => {
-  it("greets the user by name", () => {
-    render(<DashboardHome name="Maya" />)
+  it("greets the user by first name", () => {
+    render(<DashboardHome name="Maya Chen" />)
     expect(
       screen.getByRole("heading", { level: 1, name: "Welcome, Maya" }),
     ).toBeInTheDocument()

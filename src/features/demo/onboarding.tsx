@@ -44,9 +44,7 @@ export function Onboarding() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        {copy.title}
-      </h1>
+      <h1 className="text-section">{copy.title}</h1>
       <p
         id={questionId}
         className="mt-1 text-lg text-muted-foreground sm:text-xl"

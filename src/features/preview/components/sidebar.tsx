@@ -8,7 +8,7 @@ import {
 import Link from "next/link"
 import { useState } from "react"
 
-import { Logo } from "@/components/layout/logo"
+import { BrandLogo } from "@/components/layout/logo"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
@@ -53,7 +53,7 @@ export function Sidebar() {
               aria-label="Rocca home"
               className={cn("flex h-7 items-center px-1.5", focusRing)}
             >
-              <Logo />
+              <BrandLogo />
             </Link>
           )}
           {/* Icon only in both states, so its tooltip is always on. */}

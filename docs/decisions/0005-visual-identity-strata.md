@@ -1,6 +1,6 @@
 # 0005: Visual identity "Strata", scoped to production
 
-- Status: accepted
+- Status: superseded by [0006](0006-visual-identity-app.md)
 - Date: 2026-12-08
 
 ## Context

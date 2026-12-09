@@ -2,10 +2,11 @@ import { BanknoteIcon } from "lucide-react"
 
 import { formatMoney, formatQuantity, formatUnitPrice } from "@/lib/money"
 
-import { formatShare } from "../allocation"
 import { brokerageContent } from "../content"
 import { holdingsValue, shareOf, sortByValue } from "../portfolio-summary"
 import type { AccountHoldings, BrokeragePosition, PositionKind } from "../types"
+
+import { HoldingRow, TickerTile } from "./holding-row"
 
 const copy = brokerageContent.portfolio.holdings
 
@@ -22,7 +23,8 @@ const UNIT: Record<PositionKind, "share" | "contract" | "unit"> = {
 /**
  * Cash, then every position largest first, as a list rather than a table:
  * the value leads, and "3.5 shares at $182.31" sits underneath for whoever
- * wants it. A hairline under each holding shows its weight in the account.
+ * wants it. A hairline under each holding shows its weight in the account
+ * (see HoldingRow).
  * Values are exact (see lib/money).
  */
 export function HoldingsList({
@@ -44,7 +46,7 @@ export function HoldingsList({
   return (
     <ul aria-label={copy.caption(accountName)} className="divide-y">
       {holdings.cash.map((cash) => (
-        <Row
+        <HoldingRow
           key={cash.currency}
           tile={
             <span className="grid size-11 place-items-center rounded-md bg-muted hatch text-foreground">
@@ -59,19 +61,15 @@ export function HoldingsList({
           }
           value={formatMoney(cash.cents, cash.currency)}
           weight={weight(cash.cents, cash.currency)}
+          weightSuffix={copy.weightSuffix}
         />
       ))}
       {sortByValue(holdings.positions).map((position, index) => {
         const currency = position.currency ?? fallbackCurrency
         return (
-          <Row
+          <HoldingRow
             key={`${position.symbol}-${index}`}
-            tile={
-              <span className="grid size-11 place-items-center rounded-md bg-muted font-mono text-xs font-medium">
-                {/* Five fit the tile in mono: whole mutual fund tickers (FXAIX). */}
-                {position.symbol.slice(0, 5) || "?"}
-              </span>
-            }
+            tile={<TickerTile symbol={position.symbol} />}
             title={
               <>
                 {position.symbol || copy.unknown}
@@ -90,55 +88,11 @@ export function HoldingsList({
                 : copy.unknown
             }
             weight={weight(position.marketValueCents, currency)}
+            weightSuffix={copy.weightSuffix}
           />
         )
       })}
     </ul>
-  )
-}
-
-function Row({
-  tile,
-  title,
-  detail,
-  value,
-  weight,
-}: {
-  tile: React.ReactNode
-  title: React.ReactNode
-  detail?: string
-  value: string
-  weight: number | null
-}) {
-  return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3">
-      <span aria-hidden>{tile}</span>
-      <span className="grid min-w-0 gap-0.5">
-        <span className="truncate font-medium">{title}</span>
-        {detail && (
-          <span className="truncate text-sm text-muted-foreground">
-            {detail}
-          </span>
-        )}
-      </span>
-      <span className="grid justify-items-end gap-0.5">
-        <span className="tabular-nums">{value}</span>
-        {weight !== null && (
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
-            {formatShare(weight)}
-            <span className="sr-only">{copy.weightSuffix}</span>
-          </span>
-        )}
-      </span>
-      {weight !== null && (
-        <span aria-hidden className="col-start-2 col-end-4 h-0.5 bg-muted">
-          <span
-            className="block h-full animate-grow-x bg-brand-800"
-            style={{ width: `${weight * 100}%` }}
-          />
-        </span>
-      )}
-    </li>
   )
 }
 

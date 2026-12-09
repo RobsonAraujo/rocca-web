@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CircleAlertIcon } from "lucide-react"
+import { ChevronRightIcon, CircleAlertIcon } from "lucide-react"
 
 import { InfoTip } from "@/components/product/info-tip"
 import { Money } from "@/components/product/money"
@@ -8,7 +8,6 @@ import { formatMoney } from "@/lib/money"
 
 import { formatShare } from "../allocation"
 import { brokerageContent } from "../content"
-import { isInTotal } from "../portfolio-summary"
 import type { AccountWithHoldings } from "../types"
 
 import { AccountSheet } from "./account-sheet"
@@ -18,19 +17,22 @@ import { LocalTime } from "./local-time"
 const copy = brokerageContent.portfolio.account
 
 /**
- * An account as one ledger row: name and status, its share of the total,
- * the value and an arrow. Selecting it opens the detail (cash and every
+ * An account as one list row: name and status, its share of the total,
+ * the value and a chevron. Selecting it opens the detail (cash and every
  * position), so the first screen stays calm.
  */
 export function AccountRow({
   account,
   name,
   brokerageName,
+  inTotal,
   share,
 }: {
   account: AccountWithHoldings
   name: string
   brokerageName: string
+  /** Whether the portfolio total adds this account up (see TotalScope). */
+  inTotal: boolean
   /** Part of the portfolio total, or null when it isn't in the total. */
   share: number | null
 }) {
@@ -54,14 +56,23 @@ export function AccountRow({
                 <span id={titleId} className="truncate font-medium">
                   {name}
                 </span>
-                <AccountBadges account={account} />
+                <AccountBadges account={account} inTotal={inTotal} />
               </span>
-              <span className="truncate font-mono text-xs text-muted-foreground">
-                {account.maskedNumber} · {rowStatus(account)}
+              <span className="truncate text-sm text-muted-foreground">
+                <span className="font-mono text-xs">
+                  {account.maskedNumber}
+                </span>
+                {" · "}
+                {rowStatus(account)}
               </span>
             </span>
-            {share !== null && <ShareBar share={share} />}
-            <span className="text-base tabular-nums">
+            {share !== null ? (
+              <ShareBar share={share} />
+            ) : (
+              // Holds the column, so values line up under the ledger's labels.
+              <span aria-hidden className="hidden w-32 shrink-0 sm:block" />
+            )}
+            <span className="shrink-0 text-right text-base font-medium tabular-nums sm:w-32">
               {account.totalValue
                 ? formatMoney(
                     account.totalValue.cents,
@@ -69,9 +80,9 @@ export function AccountRow({
                   )
                 : brokerageContent.portfolio.holdings.unknown}
             </span>
-            <ArrowRightIcon
+            <ChevronRightIcon
               aria-hidden
-              className="size-4 shrink-0 text-muted-foreground transition-colors duration-300 ease-out-quint group-hover:text-foreground"
+              className="-mr-1 size-5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
             />
           </>
         }
@@ -83,9 +94,7 @@ export function AccountRow({
             </p>
             {account.isPaper && (
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Badge variant="secondary" className="font-mono uppercase">
-                  {copy.paper}
-                </Badge>
+                <Badge variant="secondary">{copy.paper}</Badge>
                 <InfoTip label={copy.paperLabel}>{copy.paperTip}</InfoTip>
               </p>
             )}
@@ -110,7 +119,7 @@ export function AccountRow({
             />
           )}
           {account.holdings && (
-            <p className="font-mono text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {copy.updated}&nbsp;
               <LocalTime iso={account.holdings.updatedAt} />
             </p>
@@ -141,20 +150,18 @@ function ShareBar({ share }: { share: number }) {
   )
 }
 
-function AccountBadges({ account }: { account: AccountWithHoldings }) {
+function AccountBadges({
+  account,
+  inTotal,
+}: {
+  account: AccountWithHoldings
+  inTotal: boolean
+}) {
   if (account.isPaper) {
-    return (
-      <Badge variant="secondary" className="font-mono uppercase">
-        {copy.paper}
-      </Badge>
-    )
+    return <Badge variant="secondary">{copy.paper}</Badge>
   }
-  if (!isInTotal(account)) {
-    return (
-      <Badge variant="outline" className="font-mono uppercase">
-        {copy.notInTotal}
-      </Badge>
-    )
+  if (!inTotal) {
+    return <Badge variant="outline">{copy.notInTotal}</Badge>
   }
   return null
 }

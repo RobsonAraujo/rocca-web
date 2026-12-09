@@ -33,7 +33,10 @@ function useActiveHref(items: readonly NavItem[]) {
 const focus =
   "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 
-/** Header links on tablets and up. The current one sits on a 2px rule. */
+/**
+ * Header links on tablets and up, one ruled cell each. The current page is
+ * underlined on the header's bottom rule.
+ */
 export function AppNav({
   items,
   label,
@@ -53,7 +56,7 @@ export function AppNav({
               href={item.href}
               aria-current={item.href === current ? "page" : undefined}
               className={cn(
-                "relative flex items-center px-4 text-sm text-muted-foreground transition-colors duration-300 ease-out-quint hover:text-foreground aria-[current=page]:text-foreground",
+                "relative flex items-center px-4 text-sm text-muted-foreground transition-colors duration-300 ease-out-quint hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
                 "after:absolute after:inset-x-4 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 after:ease-out-quint aria-[current=page]:after:scale-x-100",
                 focus,
               )}
@@ -68,8 +71,9 @@ export function AppNav({
 }
 
 /**
- * The phone tab bar, like a native app: fixed to the bottom, clear of the
- * home indicator, every target at least 64px tall.
+ * The phone tab bar, like a native app: fixed to the bottom over a blurred
+ * backdrop, clear of the home indicator, every target at least 56px tall.
+ * The current tab takes the brand tint.
  */
 export function AppTabBar({
   items,
@@ -85,12 +89,12 @@ export function AppTabBar({
     <nav
       aria-label={label}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)]",
+        "fixed inset-x-0 bottom-0 z-30 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150",
         className,
       )}
     >
       <ul
-        className="grid"
+        className="grid px-2"
         style={{
           gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
         }}
@@ -101,8 +105,7 @@ export function AppTabBar({
               href={item.href}
               aria-current={item.href === current ? "page" : undefined}
               className={cn(
-                "relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors duration-300 ease-out-quint aria-[current=page]:text-foreground [&_svg]:size-5",
-                "before:absolute before:inset-x-8 before:top-0 before:h-0.5 before:scale-x-0 before:bg-foreground before:transition-transform before:duration-300 before:ease-out-quint aria-[current=page]:before:scale-x-100",
+                "flex min-h-14 press flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground transition aria-[current=page]:text-primary [&_svg]:size-6 [&_svg]:stroke-[1.75]",
                 focus,
               )}
             >

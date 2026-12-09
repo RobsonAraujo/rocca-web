@@ -5,13 +5,13 @@ import {
   PiggyBankIcon,
   PlayIcon,
   ReceiptIcon,
-  SparklesIcon,
 } from "lucide-react"
 
 import { OrderLines } from "@/components/product/order-lines"
 import { toneClasses } from "@/components/product/tone"
 import { cn } from "@/lib/utils"
 
+import { RoccaAvatar } from "../chat/message"
 import { ComingSoonButton } from "../components/coming-soon"
 import { Delta } from "../components/delta"
 import { Greeting } from "../components/greeting"
@@ -60,9 +60,7 @@ function BalanceHero() {
       <p id="m-balance-label" className="text-sm text-muted-foreground">
         <Greeting /> · {mobile.hero.label}
       </p>
-      <p className="mt-1 text-[2.5rem] leading-none font-semibold tracking-tight tabular-nums">
-        {portfolio.value}
-      </p>
+      <p className="mt-2 text-display tabular-nums">{portfolio.value}</p>
       <p className="mt-3 flex items-center gap-1.5 text-sm">
         <Delta value={weekChange.amount} />
         <span className="text-muted-foreground">{weekChange.label}</span>
@@ -83,7 +81,7 @@ function AskBar() {
         pressable,
       )}
     >
-      <SparklesIcon className="size-5 shrink-0 text-brand" aria-hidden />
+      <RoccaAvatar className="-ml-1.5 size-8" markClassName="size-4" />
       <span className="flex-1 truncate text-[15px]">{mobile.askBar}</span>
       <MicIcon className="size-5 shrink-0" aria-hidden />
     </SheetTrigger>

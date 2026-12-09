@@ -27,9 +27,7 @@ export function PageHeader({
       )}
     >
       <div>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-          {title}
-        </h1>
+        <h1 className="text-section">{title}</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">

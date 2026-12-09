@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
 import { type Tone, toneClasses } from "./tone"
 
 /**
- * A calm, well-drawn message: a layer of its tone's tint under a rule in
- * the tone's color, an icon, a short title and a sentence. For risk, sync
+ * A calm, well-drawn message: a rounded callout in its tone's tint, an
+ * icon, a short title and a sentence. For risk, sync
  * and connection states, which should inform without alarming.
  *
  * `role` is opt-in: pass "status" for live progress or "alert" for a
@@ -38,9 +38,8 @@ export function Notice({
     <Alert
       role={role}
       className={cn(
-        "flex flex-col gap-3 rounded-none border-0 border-t px-4 py-3.5 sm:flex-row sm:items-center",
-        toneClasses[tone].soft,
-        toneClasses[tone].rule,
+        "flex flex-col gap-3 rounded-lg border-0 px-4 py-3.5 sm:flex-row sm:items-center",
+        toneClasses[tone].callout,
         className,
       )}
     >

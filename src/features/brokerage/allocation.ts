@@ -1,6 +1,6 @@
 import type { Cents } from "@/lib/money"
 
-import { isInTotal, TOTAL_CURRENCY } from "./portfolio-summary"
+import { countsIn, TOTAL_CURRENCY, type TotalScope } from "./portfolio-summary"
 import type { Portfolio, PositionKind } from "./types"
 
 /*
@@ -49,17 +49,21 @@ export type Allocation = {
 }
 
 /**
- * Adds up positions and cash by category, over the accounts in the total
- * and only in its currency, so it never mixes dollars with other money.
+ * Adds up positions and cash by category, over the accounts in `scope`
+ * and only in the total's currency, so it never mixes dollars with other
+ * money (or real money with pretend money).
  */
-export function allocationByCategory(portfolio: Portfolio): Allocation {
+export function allocationByCategory(
+  portfolio: Portfolio,
+  scope: TotalScope = "real",
+): Allocation {
   const sums = new Map<AllocationCategory, Cents>()
   const add = (category: AllocationCategory, cents: Cents) =>
     sums.set(category, (sums.get(category) ?? 0) + cents)
   let missingAccounts = 0
 
   for (const account of portfolio.accounts) {
-    if (!isInTotal(account)) continue
+    if (!countsIn(account, scope)) continue
     if (!account.holdings) {
       missingAccounts += 1
       continue

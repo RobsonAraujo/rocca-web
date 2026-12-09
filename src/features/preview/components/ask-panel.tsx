@@ -1,6 +1,6 @@
 "use client"
 
-import { Maximize2Icon, SparklesIcon } from "lucide-react"
+import { Maximize2Icon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 
 import { NewChatButton } from "../chat/ask-page"
 import { useChat } from "../chat/chat-state"
+import { RoccaAvatar } from "../chat/message"
 import { ASK_INPUT_ID, ChatComposer, ComposerNote } from "../chat/composer"
 import { ChatThread } from "../chat/thread"
 import { ASK_PATH } from "../constants"
@@ -91,18 +92,18 @@ export function AskPanel() {
 }
 
 const triggerClass =
-  "flex h-9 scroll-mt-24 items-center gap-2.5 rounded-lg border border-border bg-card pr-1.5 pl-3 text-left text-sm text-muted-foreground transition-colors outline-none hover:border-input hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+  "flex h-9 scroll-mt-24 items-center gap-2.5 rounded-full border border-border bg-card pr-1.5 pl-1.5 text-left text-sm text-muted-foreground transition-colors outline-none hover:border-input hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
 
 function TriggerContent() {
   return (
     <>
-      <SparklesIcon className="size-4 shrink-0 text-brand" aria-hidden />
+      <RoccaAvatar className="size-6" markClassName="size-3.5" />
       <span className="min-w-0 flex-1 truncate">
         {shell.askTrigger.placeholder}
       </span>
       <kbd
         aria-hidden
-        className="hidden h-6 items-center rounded-md border border-border bg-secondary px-1.5 font-sans text-[11px] font-medium text-muted-foreground sm:inline-flex"
+        className="hidden h-6 items-center rounded-full border border-border bg-secondary px-2 font-mono text-[11px] text-muted-foreground sm:inline-flex"
       >
         ⌘K
       </kbd>

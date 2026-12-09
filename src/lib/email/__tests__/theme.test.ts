@@ -46,16 +46,12 @@ function readBlock(css: string, selector: string) {
   return tokens
 }
 
-/** What production renders: the Strata block over the base :root values. */
-function readProductionTokens() {
+function readThemeTokens() {
   const css = readFileSync(
     new URL("../../../app/globals.css", import.meta.url),
     "utf8",
   )
-  return new Map([
-    ...readBlock(css, ":root"),
-    ...readBlock(css, ':root:has([data-theme="rocca"])'),
-  ])
+  return readBlock(css, ":root")
 }
 
 describe("emailColors", () => {
@@ -69,6 +65,6 @@ describe("emailColors", () => {
     ["brand", "brand"],
     ["brandForeground", "brand-foreground"],
   ] as const)("%s matches --%s in globals.css", (key, token) => {
-    expect(emailColors[key]).toBe(readProductionTokens().get(token))
+    expect(emailColors[key]).toBe(readThemeTokens().get(token))
   })
 })

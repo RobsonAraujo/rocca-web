@@ -6,6 +6,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { eyebrowClass } from "@/components/product/section-heading"
 
 import { ComingSoonButton } from "../components/coming-soon"
 import { Delta } from "../components/delta"
@@ -54,9 +55,7 @@ export function MovesWidget({ className }: { className?: string }) {
       </p>
 
       <div className={cn(panelSection, "mt-auto")}>
-        <h3 className="text-xs font-medium text-muted-foreground">
-          {moves.upcomingTitle}
-        </h3>
+        <h3 className={eyebrowClass}>{moves.upcomingTitle}</h3>
         <ul className="mt-2 space-y-2 text-sm">
           {moves.upcoming.map((event) => (
             <li
@@ -130,10 +129,13 @@ export function TrackRecordWidget({ className }: { className?: string }) {
       {/* Wide panels: the numbers beside the misses; narrow: stacked. */}
       <div className="grid gap-5 md:grid-cols-2 md:gap-8">
         <div>
-          <dl className="grid grid-cols-3 divide-x divide-border rounded-lg border border-border">
+          <dl className="grid grid-cols-3 divide-x divide-border border-y border-border">
             {trackRecord.stats.map((stat) => (
-              <div key={stat.label} className="min-w-0 px-3 py-2.5">
-                <dt className="truncate text-xs text-muted-foreground">
+              <div
+                key={stat.label}
+                className="flex min-w-0 flex-col justify-between gap-1 px-3 py-3 first:pl-0"
+              >
+                <dt className={cn(eyebrowClass, "text-balance")}>
                   {stat.label}
                 </dt>
                 <dd
@@ -161,9 +163,7 @@ export function TrackRecordWidget({ className }: { className?: string }) {
         </div>
 
         <div>
-          <h3 className="text-xs font-medium text-muted-foreground">
-            {trackRecord.missesTitle}
-          </h3>
+          <h3 className={eyebrowClass}>{trackRecord.missesTitle}</h3>
           <ul className="mt-1 divide-y divide-border text-sm">
             {trackRecord.misses.map((miss) => (
               <li

@@ -6,13 +6,13 @@ import {
   GraduationCapIcon,
   HouseIcon,
   MenuIcon,
-  SparklesIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 
+import { RoccaAvatar } from "../chat/message"
 import { ComingSoonButton } from "../components/coming-soon"
 import { LEARN_PATH, PORTFOLIO_PATH, PREVIEW_PATH } from "../constants"
 import { mobile } from "../data"
@@ -52,7 +52,7 @@ function TabItem({ tab, pathname }: { tab: Tab; pathname: string }) {
           aria-current={current ? "page" : undefined}
           className={cn(
             itemClass,
-            current ? "text-brand" : "text-muted-foreground",
+            current ? "text-primary" : "text-muted-foreground",
           )}
         >
           {content}
@@ -92,9 +92,10 @@ export function MobileTabBar() {
             handle={askSheet}
             className="-mt-5 flex flex-col items-center gap-1 text-[11px] font-medium text-foreground select-none"
           >
-            <span className="grid size-14 place-items-center rounded-full bg-brand text-brand-foreground shadow-float ring-4 ring-card transition-transform active:scale-95">
-              <SparklesIcon className="size-6" aria-hidden />
-            </span>
+            <RoccaAvatar
+              className="size-14 shadow-float ring-4 ring-card transition-transform active:scale-95"
+              markClassName="size-7"
+            />
             {mobile.tabs.ask}
           </SheetTrigger>
         </li>

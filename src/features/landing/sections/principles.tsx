@@ -1,25 +1,21 @@
 import { landingUi, principles } from "@/features/landing/content"
+import { cn } from "@/lib/utils"
 
-import { Container, indexLabel } from "../primitives"
+import { chip, Container } from "../primitives"
 
 /** Trust row under the hero: the three promises that lower the risk of signing up. */
 export function Principles() {
   return (
-    <section aria-label={landingUi.principlesLabel}>
+    <section aria-label={landingUi.principlesLabel} className="pt-16 sm:pt-20">
       <Container>
-        <ul className="grid border-b md:grid-cols-3 md:divide-x">
-          {principles.map(({ label }, position) => (
+        <ul className="flex flex-wrap justify-center gap-2 sm:gap-3">
+          {principles.map(({ icon: Icon, label }) => (
             <li
               key={label}
-              className="flex items-baseline gap-4 border-t py-6 md:border-t-0 md:px-6 md:py-8 md:first:pl-0"
+              className={cn(chip, "h-auto min-h-11 px-4 py-2 text-left")}
             >
-              <span
-                aria-hidden
-                className="font-mono text-sm text-muted-foreground"
-              >
-                {indexLabel(position)}
-              </span>
-              <span className="text-lg text-balance">{label}</span>
+              <Icon aria-hidden className="size-4 shrink-0 text-brand" />
+              {label}
             </li>
           ))}
         </ul>

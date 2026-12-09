@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { Logo } from "@/components/layout/logo"
+import { BrandLogo } from "@/components/layout/logo"
 import { footer } from "@/features/landing/content"
 import {
   SimulatedBadge,
@@ -18,15 +18,15 @@ import { StepProgress } from "./step-progress"
  */
 export function DemoFlowShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-svh flex-col bg-canvas text-foreground selection:bg-brand/15">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur-md">
+    <div className="flex min-h-svh flex-col bg-canvas text-foreground selection:bg-lichen selection:text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-card">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-4 px-4 sm:px-6">
           <Link
             href="/"
             aria-label={flow.home}
             className={cn("shrink-0", focusRing)}
           >
-            <Logo />
+            <BrandLogo />
           </Link>
           <StepProgress className="mx-auto hidden sm:flex" />
           <div className="ml-auto flex items-center gap-3 sm:ml-0">

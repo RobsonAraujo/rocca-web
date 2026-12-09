@@ -7,7 +7,7 @@ import { dashboardContent } from "../content"
 const copy = dashboardContent.guide
 
 const quiet =
-  "text-forest-foreground/70 hover:bg-forest-foreground/10 hover:text-forest-foreground disabled:opacity-100"
+  "rounded-full text-forest-muted hover:bg-forest-foreground/10 hover:text-forest-foreground disabled:opacity-100"
 
 /**
  * Where questions will be typed: a field and its toolbar on Forest. Nothing
@@ -17,7 +17,7 @@ export function GuideComposer() {
   return (
     <div
       aria-disabled="true"
-      className="rounded-lg border border-forest-foreground/20 bg-forest-foreground/[0.04] p-1.5"
+      className="rounded-2xl bg-forest-raised p-1.5 ring-1 ring-forest-foreground/10"
     >
       <label htmlFor="rocca-guide-input" className="sr-only">
         {copy.inputLabel}
@@ -27,7 +27,7 @@ export function GuideComposer() {
         rows={2}
         disabled
         placeholder={copy.placeholder}
-        className="field-sizing-content max-h-40 min-h-16 w-full resize-none bg-transparent px-2.5 py-2 text-base leading-relaxed text-forest-foreground outline-none placeholder:text-forest-foreground/70 disabled:cursor-not-allowed"
+        className="field-sizing-content max-h-40 min-h-16 w-full resize-none bg-transparent px-2.5 py-2 text-base leading-relaxed text-forest-foreground outline-none placeholder:text-forest-muted disabled:cursor-not-allowed"
       />
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1">
@@ -68,7 +68,7 @@ export function GuideComposer() {
             size="icon-sm"
             disabled
             aria-label={copy.send}
-            className="bg-lichen text-forest disabled:opacity-60"
+            className="rounded-full bg-lichen text-forest disabled:opacity-60"
           >
             <ArrowUpIcon aria-hidden />
           </Button>

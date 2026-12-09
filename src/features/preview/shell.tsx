@@ -29,7 +29,7 @@ export function PreviewShell({ children }: { children: React.ReactNode }) {
     // No grey tap flash and no double-tap zoom delay: taps feel native.
     <DemoStateProvider>
       <ChatProvider>
-        <div className="min-h-svh touch-manipulation bg-canvas text-foreground [-webkit-tap-highlight-color:transparent] selection:bg-brand/15">
+        <div className="min-h-svh touch-manipulation bg-canvas text-foreground [-webkit-tap-highlight-color:transparent] selection:bg-lichen selection:text-foreground">
           <Sidebar />
           {/* Next sibling of the sidebar: follows its width as it collapses. */}
           <div className="transition-[padding] duration-200 ease-out motion-reduce:transition-none lg:pl-64 lg:peer-data-[state=collapsed]/sidebar:pl-18">

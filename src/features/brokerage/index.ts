@@ -6,6 +6,6 @@ export {
   ConnectBrokerageSkeleton,
 } from "./components/connect-brokerage"
 export { ConnectResultToast } from "./components/connect-result-toast"
-export { PortfolioSkeleton } from "./components/portfolio-states"
+export { PortfolioSkeleton } from "./components/portfolio-skeleton"
 export { brokerageContent } from "./content"
 export type { ConnectBrokerageState } from "./types"

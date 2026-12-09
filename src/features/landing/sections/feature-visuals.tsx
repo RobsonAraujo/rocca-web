@@ -16,18 +16,18 @@ import { cn } from "@/lib/utils"
  * width) secondary details drop out instead of colliding.
  */
 const panel =
-  "@container w-full max-w-sm rounded-lg border border-border bg-card p-4"
+  "@container w-full max-w-sm rounded-2xl bg-card p-4 shadow-soft ring-1 ring-foreground/5"
 
 /** Hidden when the panel is too narrow to show it beside the main label. */
 const roomy = "hidden @[17rem]:inline"
 
-/** Every account as a ledger row: where it lives and what Rocca may do there. */
+/** Every account as a list row: where it lives and what Rocca may do there. */
 export function AccountsVisual() {
   const { accounts } = illustrations
   return (
     <div className={panel}>
       <div className="flex items-baseline justify-between gap-3 border-b pb-2.5">
-        <span className="font-mono text-xs text-muted-foreground uppercase">
+        <span className="text-xs font-medium text-muted-foreground">
           {showcase.totalLabel}
         </span>
         <span className="text-sm font-semibold tabular-nums">
@@ -47,7 +47,7 @@ export function AccountsVisual() {
               </span>
             </span>
             <span className="flex items-center gap-2">
-              <span className="rounded-sm border px-1 font-mono text-xs text-muted-foreground uppercase">
+              <span className="rounded-full bg-muted px-2 text-xs text-muted-foreground">
                 {account.access}
               </span>
               <span className="font-medium tabular-nums">{account.value}</span>
@@ -64,7 +64,7 @@ export function MovesVisual() {
   return (
     <div className={panel}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="font-mono text-xs text-muted-foreground uppercase">
+        <span className="text-xs font-medium text-muted-foreground">
           {moves.title}
         </span>
         <span className={cn("text-xs font-medium text-gain", roomy)}>
@@ -78,9 +78,9 @@ export function MovesVisual() {
             className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 text-xs"
           >
             <span className="font-medium">{move.symbol}</span>
-            <span className="h-1.5 overflow-hidden bg-muted">
+            <span className="h-2 overflow-hidden rounded-full bg-muted">
               <span
-                className="block h-full bg-brand-800"
+                className="block h-full rounded-full bg-brand"
                 style={{ width: `${move.share}%` }}
               />
             </span>
@@ -102,7 +102,7 @@ export function ApprovalVisual() {
         <p className="text-sm font-medium">{approval.title}</p>
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-sm px-1.5 py-0.5 font-mono text-xs uppercase",
+            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
             toneClasses.attention.tile,
           )}
         >
@@ -123,13 +123,13 @@ export function ApprovalVisual() {
       <div className="mt-4 grid grid-cols-2 gap-2">
         <span
           className={cn(
-            "inline-flex h-8 items-center justify-center gap-1 rounded-md bg-primary text-xs font-medium text-primary-foreground",
+            "inline-flex h-8 items-center justify-center gap-1 rounded-full bg-primary text-xs font-semibold text-primary-foreground",
           )}
         >
           <CheckIcon className="size-3.5" aria-hidden />
           {order.approve}
         </span>
-        <span className="inline-flex h-8 items-center justify-center rounded-md border border-border text-xs font-medium text-muted-foreground">
+        <span className="inline-flex h-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
           {order.dismiss}
         </span>
       </div>

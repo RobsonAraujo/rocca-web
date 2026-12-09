@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils"
 
 import { AppNav, AppTabBar, type NavItem } from "./app-nav"
 import { BrandLogo } from "./logo"
-import { productionTheme } from "./theme"
 
 type AppShellProps = {
   /** Where the logo leads: the app's home. */
@@ -13,7 +12,7 @@ type AppShellProps = {
   nav?: readonly NavItem[]
   /** Accessible name for the navigation landmark. */
   navLabel?: string
-  /** A short state shown in its own header cell, e.g. the agent's mode. */
+  /** A short state shown as a chip beside the account, e.g. the agent's mode. */
   status?: React.ReactNode
   /** Right end of the header, e.g. the account menu. */
   actions?: React.ReactNode
@@ -21,9 +20,11 @@ type AppShellProps = {
 }
 
 /**
- * Chrome for the signed-in app and the legal pages: a header of ruled cells
- * and, on phones, a bottom tab bar. Knows nothing about users or features:
- * the route layout composes it with the pieces it needs.
+ * Chrome for the signed-in app and the legal pages: a header split into
+ * ruled cells (the logo, the sections with the current one underlined, the
+ * status and the account), like the landing's; on phones, a bottom tab bar
+ * like a native app. Knows nothing about users or features: the route
+ * layout composes it with the pieces it needs.
  *
  * `--app-inset-bottom` is the room the tab bar takes, so sticky actions in
  * a page can sit just above it (`bottom-(--app-inset-bottom)`).
@@ -38,15 +39,14 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div
-      {...productionTheme}
       className={cn(
         "flex min-h-full flex-1 flex-col bg-background [--app-inset-bottom:0px]",
         nav &&
-          "max-sm:[--app-inset-bottom:calc(4rem+env(safe-area-inset-bottom))]",
+          "max-sm:[--app-inset-bottom:calc(3.5rem+env(safe-area-inset-bottom))]",
       )}
     >
-      <header className="sticky top-0 z-30 border-b bg-background">
-        <div className="mx-auto flex h-14 max-w-7xl items-stretch px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b bg-card">
+        <div className="mx-auto flex h-14 max-w-6xl items-stretch px-4 sm:px-6">
           <Link
             href={homeHref}
             className={cn(
@@ -54,7 +54,7 @@ export function AppShell({
               nav && "sm:border-r",
             )}
           >
-            <BrandLogo className="text-2xl" markClassName="size-6" />
+            <BrandLogo />
           </Link>
           {nav && (
             <AppNav items={nav} label={navLabel} className="hidden sm:flex" />
@@ -73,7 +73,7 @@ export function AppShell({
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-[calc(var(--app-inset-bottom)+3rem)] sm:px-6 sm:pt-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-[calc(var(--app-inset-bottom)+3rem)] sm:px-6 sm:pt-10">
         {children}
       </main>
       {nav && <AppTabBar items={nav} label={navLabel} className="sm:hidden" />}

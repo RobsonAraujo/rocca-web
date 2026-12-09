@@ -9,32 +9,34 @@ import { faq } from "@/features/landing/content"
 
 import { Section } from "../primitives"
 
+/** Questions as rounded rows in two columns, each opening in place. */
 export function Faq() {
   return (
     <Section id="faq" aria-labelledby="faq-title">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-8">
-        <SectionHeading
-          index="04"
-          eyebrow={faq.eyebrow}
-          title={faq.title}
-          id="faq-title"
-          size="lg"
-          className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start"
-        />
+      <SectionHeading
+        eyebrow={faq.eyebrow}
+        title={faq.title}
+        id="faq-title"
+        size="lg"
+        align="center"
+      />
 
-        <Accordion className="border-y border-foreground lg:col-span-8">
-          {faq.items.map((item) => (
-            <AccordionItem key={item.question} value={item.question}>
-              <AccordionTrigger className="min-h-16 gap-4 py-5 text-lg font-medium transition-colors duration-300 ease-out-quint hover:text-brand hover:no-underline">
-                {item.question}
-              </AccordionTrigger>
-              <AccordionContent className="max-w-prose pb-6 text-base leading-relaxed text-muted-foreground">
-                <p>{item.answer}</p>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </div>
+      <Accordion className="mt-12 grid items-start gap-3 md:grid-cols-2">
+        {faq.items.map((item) => (
+          <AccordionItem
+            key={item.question}
+            value={item.question}
+            className="rounded-lg bg-card px-5 ring-1 ring-foreground/10 not-last:border-b-0"
+          >
+            <AccordionTrigger className="min-h-16 gap-4 py-4 text-base font-semibold hover:no-underline">
+              {item.question}
+            </AccordionTrigger>
+            <AccordionContent className="pb-5 text-base leading-relaxed text-muted-foreground">
+              <p>{item.answer}</p>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </Section>
   )
 }

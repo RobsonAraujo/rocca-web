@@ -25,7 +25,7 @@ function MobilePortfolioHero() {
         <span className="sr-only">{page.title}: </span>
         {kpis.value.label}
       </h1>
-      <p className="mt-1 text-[2.5rem] leading-none font-semibold tracking-tight tabular-nums">
+      <p className="mt-2 text-display tabular-nums">
         {preview.portfolio.value}
       </p>
       <p className="mt-3 flex items-center gap-1.5 text-sm">

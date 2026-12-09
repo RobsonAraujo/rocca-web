@@ -3,8 +3,8 @@ import { dashboardContent } from "../content"
 const copy = dashboardContent.shell
 
 /**
- * The agent's mode, always in view: a Lichen dot on Forest reads as "on",
- * and the label says what that means. Rocca is read-only today.
+ * The agent's mode, always in view: a mono label beside a Forest dot, and the
+ * label says what that means. Rocca is read-only today.
  */
 export function ModeStatus() {
   return (
