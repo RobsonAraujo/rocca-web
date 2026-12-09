@@ -64,8 +64,13 @@ export function AccountRow({
                 {rowStatus(account)}
               </span>
             </span>
-            {share !== null && <ShareBar share={share} />}
-            <span className="text-base font-medium tabular-nums">
+            {share !== null ? (
+              <ShareBar share={share} />
+            ) : (
+              // Holds the column, so values line up under the ledger's labels.
+              <span aria-hidden className="hidden w-32 shrink-0 sm:block" />
+            )}
+            <span className="shrink-0 text-right text-base font-medium tabular-nums sm:w-32">
               {account.totalValue
                 ? formatMoney(
                     account.totalValue.cents,

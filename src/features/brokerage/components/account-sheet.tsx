@@ -36,7 +36,7 @@ export function AccountSheet({
 
   return (
     <Drawer swipeDirection={wide ? "right" : "down"} showSwipeHandle={!wide}>
-      <DrawerTrigger className="group flex min-h-16 w-full items-center gap-4 px-4 py-3 text-left transition-colors outline-none hover:bg-muted/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:bg-muted aria-expanded:bg-muted sm:px-5">
+      <DrawerTrigger className="group flex min-h-16 w-full items-center gap-4 px-2 py-3 text-left transition-colors outline-none hover:bg-muted/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:bg-muted aria-expanded:bg-muted">
         {trigger}
       </DrawerTrigger>
       <DrawerContent className="data-[swipe-axis=x]:sm:[--drawer-content-width:28rem]">

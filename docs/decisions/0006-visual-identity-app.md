@@ -51,11 +51,14 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 
 - Tried in this round and rejected in review: a lowercase r whose arm is a pebble, then a green app-icon tile with a cairn of flat stones. The owner preferred Strata's mark.
 
-**Brought back from Strata** (inside the App's cards):
+**Brought back from Strata.** The landing keeps the App layout with these details. The dashboard went further: the owner found Strata's dashboard "more powerful", so it is a flat ledger again, set in Geist.
 
-- The portfolio total's foot: accounts, brokerages and holdings as three ruled columns with mono labels.
+- The app header is split into ruled cells like the landing's, with the current section underlined on its bottom rule. The agent's mode is a mono label.
+- The dashboard sections sit flat on the page, not in cards. Each opens with an ink rule and a mono label (`SectionHeading` size `md`). The Ask Rocca card is the one surface.
+- The portfolio total: accounts, brokerages and holdings as three ruled columns with mono labels.
 - "Where your money is": a tall block chart with each share inside its block, cash not invested hatched (`hatch`), and a ruled legend with square swatches and mono percentages (`components/product/segmented-bar.tsx`).
-- Each account's share of the total and each holding's weight in its account as a dark hairline bar with a mono percentage.
+- Each account's share of the total and each holding's weight in its account as a dark hairline bar with a mono percentage. On wide screens the accounts ledger has column labels (account, share of total, value), and every row keeps those columns.
+- New in this round: "What you own most", the five largest holdings added up by symbol across the accounts in the total (`top-holdings.ts`). Its percentages share the allocation's base, so the two sections agree. It states facts and makes no judgment.
 - Mono uppercase section labels in the app.
 - The Ask Rocca card in Forest with Lichen.
 - The landing's closing band and footer (logo, tagline, links, fine print), now on Night and without the large wordmark.

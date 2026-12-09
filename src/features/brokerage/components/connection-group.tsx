@@ -16,8 +16,9 @@ import { ReconnectButton } from "./reconnect-button"
 const copy = brokerageContent.connection
 
 /**
- * One brokerage login as a grouped list: a header row (logo, name, status,
- * ⋯), a calm notice when it needs attention, then its accounts as rows.
+ * One brokerage login as a ledger block: an ink-ruled header row (logo,
+ * name, status, ⋯), a calm notice when it needs attention, then its
+ * accounts as ruled rows.
  * Managing the connection lives in the "⋯" menu, so nothing destructive
  * sits next to the money.
  */
@@ -38,20 +39,17 @@ export function ConnectionGroup({
   const { brokerageName } = connection
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="grid overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
-    >
-      <div className="flex min-h-16 items-center gap-3 px-4 py-3 sm:px-5">
-        <Avatar className="size-9 rounded-lg after:rounded-lg">
+    <section aria-labelledby={titleId} className="grid">
+      <div className="flex min-h-14 items-center gap-3 border-t border-foreground py-2">
+        <Avatar className="size-8 rounded-md after:rounded-md">
           {connection.logoUrl && (
             <AvatarImage
               src={connection.logoUrl}
               alt=""
-              className="rounded-lg"
+              className="rounded-md"
             />
           )}
-          <AvatarFallback className="rounded-lg text-xs font-semibold">
+          <AvatarFallback className="rounded-md font-mono text-xs font-medium">
             {brokerageName.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
@@ -79,9 +77,7 @@ export function ConnectionGroup({
       </div>
 
       {(connection.disabled || connection.degraded) && (
-        // Padding on a wrapper: the notice is full width, so margins on it
-        // would push it past the card's edge.
-        <div className="px-3 pb-3 sm:px-4">
+        <div className="pb-2">
           {connection.disabled ? (
             <Notice
               tone="attention"
@@ -104,7 +100,7 @@ export function ConnectionGroup({
       )}
 
       {accounts.length === 0 && !syncing && (
-        <p className="border-t px-4 py-4 text-sm text-muted-foreground sm:px-5">
+        <p className="border-t py-4 text-sm text-muted-foreground">
           {copy.noAccounts(brokerageName)}
         </p>
       )}

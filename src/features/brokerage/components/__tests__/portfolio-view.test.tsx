@@ -98,6 +98,16 @@ describe("PortfolioView", () => {
     ).toBeInTheDocument()
   })
 
+  it("lists what the user owns most, with its share of the money", () => {
+    renderView()
+
+    const top = screen.getByRole("region", { name: "What you own most" })
+    const [apple] = within(top).getAllByRole("listitem")
+    expect(apple).toHaveTextContent(/AAPL.*Apple Inc\./)
+    expect(apple).toHaveTextContent("Stock · In 1 account")
+    expect(apple).toHaveTextContent(/\$638.*52% of your money/)
+  })
+
   it("lists accounts under their brokerage as rows, with exact values", () => {
     renderView()
 

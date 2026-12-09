@@ -9,8 +9,8 @@ const headingVariants = cva("grid gap-3", {
     size: {
       /** Landing sections: a pill label over a large two-tone title. */
       lg: "",
-      /** App sections and sheets. */
-      md: "",
+      /** App sections: opened by an ink rule, like a ledger's. */
+      md: "border-t border-foreground pt-3",
       /** Inside a card. */
       sm: "gap-1.5",
     },

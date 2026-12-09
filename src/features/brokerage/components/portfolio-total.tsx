@@ -2,7 +2,6 @@ import type { CSSProperties } from "react"
 
 import { InfoTip } from "@/components/product/info-tip"
 import { Money } from "@/components/product/money"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
 
 import { brokerageContent } from "../content"
 import {
@@ -15,9 +14,8 @@ import type { Portfolio } from "../types"
 const copy = brokerageContent.portfolio
 
 /**
- * The answer to "how's my money?": a card with the total as the largest
- * thing on screen, then what's connected as three ruled columns along its
- * foot.
+ * The answer to "how's my money?": the total as the largest thing on
+ * screen, then what's connected as three ruled columns.
  */
 export function PortfolioTotal({
   portfolio,
@@ -36,39 +34,38 @@ export function PortfolioTotal({
   ]
 
   return (
-    <Card className="min-w-0 animate-rise gap-6" style={style}>
-      <CardContent className="grid gap-2">
-        <p className="font-mono text-eyebrow text-muted-foreground uppercase">
-          {copy.totalLabel}
-        </p>
-        <p className="text-display tabular-nums">
-          <Money cents={total.cents} currency={TOTAL_CURRENCY} />
-        </p>
-        <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-          <span>
-            {copy.totalCounted(total.counted)}
-            {total.notCounted > 0 && <>. {copy.notCounted(total.notCounted)}</>}
-          </span>
-          {total.notCounted > 0 && (
-            <InfoTip label={copy.notCountedLabel}>{copy.notCountedTip}</InfoTip>
-          )}
-        </p>
-      </CardContent>
-      <CardFooter className="bg-transparent p-0">
-        <dl aria-label={copy.facts.label} className="grid w-full grid-cols-3">
-          {cells.map((cell) => (
-            <div
-              key={cell.label}
-              className="grid min-w-0 gap-1 border-l px-3.5 py-4 first:border-l-0 first:pl-(--card-spacing) sm:px-(--card-spacing)"
-            >
-              <dt className="truncate font-mono text-eyebrow text-muted-foreground uppercase">
-                {cell.label}
-              </dt>
-              <dd className="text-2xl tabular-nums">{cell.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardFooter>
-    </Card>
+    <div className="min-w-0 animate-rise" style={style}>
+      <p className="font-mono text-eyebrow text-muted-foreground uppercase">
+        {copy.totalLabel}
+      </p>
+      <p className="mt-3 text-display tabular-nums">
+        <Money cents={total.cents} currency={TOTAL_CURRENCY} />
+      </p>
+      <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-base text-muted-foreground">
+        <span>
+          {copy.totalCounted(total.counted)}
+          {total.notCounted > 0 && <>. {copy.notCounted(total.notCounted)}</>}
+        </span>
+        {total.notCounted > 0 && (
+          <InfoTip label={copy.notCountedLabel}>{copy.notCountedTip}</InfoTip>
+        )}
+      </p>
+      <dl
+        aria-label={copy.facts.label}
+        className="mt-8 grid grid-cols-3 border-y"
+      >
+        {cells.map((cell) => (
+          <div
+            key={cell.label}
+            className="grid min-w-0 gap-1 border-l py-3 pl-4 first:border-l-0 first:pl-0"
+          >
+            <dt className="truncate font-mono text-eyebrow text-muted-foreground uppercase">
+              {cell.label}
+            </dt>
+            <dd className="text-2xl tabular-nums">{cell.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }

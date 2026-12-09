@@ -3,7 +3,6 @@ import type { CSSProperties } from "react"
 import { InfoTip } from "@/components/product/info-tip"
 import { SectionHeading } from "@/components/product/section-heading"
 import { SegmentedBar } from "@/components/product/segmented-bar"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { formatMoneyRounded } from "@/lib/money"
 import { cn } from "@/lib/utils"
 
@@ -63,9 +62,9 @@ const LOOK: Record<
 }
 
 /**
- * "Where your money is": a card with the portfolio as a block chart, one
- * block per type of investment with its share inside, and a ruled legend
- * with a plain-English (i) for each. Hidden when there's nothing to split.
+ * "Where your money is": the portfolio as a block chart, one block per type
+ * of investment with its share inside, and a ruled legend with a
+ * plain-English (i) for each. Hidden when there's nothing to split.
  */
 export function AllocationBreakdown({
   portfolio,
@@ -89,72 +88,65 @@ export function AllocationBreakdown({
   return (
     <section
       aria-labelledby="allocation-title"
-      className="group/allocation animate-rise"
+      className="group/allocation grid animate-rise gap-6"
       style={style}
     >
-      <Card>
-        <CardHeader>
-          <SectionHeading
-            size="sm"
-            eyebrow={copy.eyebrow}
-            title={copy.title}
-            id="allocation-title"
-          />
-        </CardHeader>
-        <CardContent className="grid gap-5">
-          <SegmentedBar
-            label={barLabel}
-            className="h-20 sm:h-24"
-            segments={pieces.map((slice) => ({
-              key: slice.category,
-              share: slice.share ?? 0,
-              label: formatShare(slice.share ?? 0),
-              className: cn(
-                LOOK[slice.category].fill,
-                "transition-opacity duration-300 ease-out-quint group-has-[li:hover]/allocation:opacity-30",
-                LOOK[slice.category].focus,
-              ),
-            }))}
-          />
+      <SectionHeading
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        id="allocation-title"
+      />
+      <SegmentedBar
+        label={barLabel}
+        className="h-24 sm:h-28"
+        segments={pieces.map((slice) => ({
+          key: slice.category,
+          share: slice.share ?? 0,
+          label: formatShare(slice.share ?? 0),
+          className: cn(
+            LOOK[slice.category].fill,
+            "transition-opacity duration-300 ease-out-quint group-has-[li:hover]/allocation:opacity-30",
+            LOOK[slice.category].focus,
+          ),
+        }))}
+      />
 
-          <ul className="border-b">
-            {slices.map((slice) => {
-              const { label, tip } = copy.categories[slice.category]
-              return (
-                <li
-                  key={slice.category}
-                  data-category={slice.category}
-                  className="flex min-h-12 items-center gap-3 border-t py-2.5 text-base"
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "size-3 shrink-0 rounded-[3px]",
-                      LOOK[slice.category].swatch,
-                    )}
-                  />
-                  <span className="flex min-w-0 flex-1 items-center gap-1">
-                    <span className="truncate">{label}</span>
-                    <InfoTip label={copy.tipLabel(label)}>{tip}</InfoTip>
-                  </span>
-                  <span className="tabular-nums">
-                    {formatMoneyRounded(slice.cents, TOTAL_CURRENCY)}
-                  </span>
-                  <span className="w-12 shrink-0 text-right font-mono text-sm text-muted-foreground tabular-nums">
-                    {slice.share === null ? "—" : formatShare(slice.share)}
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
+      <ul className="border-b">
+        {slices.map((slice) => {
+          const { label, tip } = copy.categories[slice.category]
+          return (
+            <li
+              key={slice.category}
+              data-category={slice.category}
+              className="flex min-h-12 items-center gap-3 border-t py-2.5 text-base"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "size-3 shrink-0 rounded-[3px]",
+                  LOOK[slice.category].swatch,
+                )}
+              />
+              <span className="flex min-w-0 flex-1 items-center gap-1">
+                <span className="truncate">{label}</span>
+                <InfoTip label={copy.tipLabel(label)}>{tip}</InfoTip>
+              </span>
+              <span className="tabular-nums">
+                {formatMoneyRounded(slice.cents, TOTAL_CURRENCY)}
+              </span>
+              <span className="w-12 shrink-0 text-right font-mono text-sm text-muted-foreground tabular-nums">
+                {slice.share === null ? "—" : formatShare(slice.share)}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
 
-          {missingAccounts > 0 && (
-            <p className="text-sm text-muted-foreground">
-              {copy.missing(missingAccounts)}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      {missingAccounts > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {copy.missing(missingAccounts)}
+        </p>
+      )}
     </section>
   )
 }

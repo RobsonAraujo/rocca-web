@@ -113,11 +113,24 @@ export const brokerageContent = {
         },
       },
     },
+    // The largest positions across accounts: facts, never a judgment.
+    topHoldings: {
+      title: "What you own most",
+      eyebrow: "By holding",
+      description: "Your largest holdings, added up across accounts.",
+      listLabel: "Your largest holdings",
+      inAccounts: (count: number) =>
+        count === 1 ? "In 1 account" : `In ${count} accounts`,
+      others: (count: number) =>
+        `Plus ${count} smaller ${count === 1 ? "holding" : "holdings"}. Open an account to see everything in it.`,
+      shareSuffix: " of your money",
+    },
     accounts: {
       title: "Your accounts",
       eyebrow: "By brokerage",
       description: "Select an account to see what's in it.",
       shareSuffix: " of your total",
+      columns: { account: "Account", share: "Share of total", value: "Value" },
     },
     sync: {
       loadingTitle: "Loading your accounts",

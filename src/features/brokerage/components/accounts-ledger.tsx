@@ -13,8 +13,8 @@ import { ConnectionGroup } from "./connection-group"
 const copy = brokerageContent.portfolio
 
 /**
- * Every brokerage and its accounts, like a native app's settings: one
- * grouped list per brokerage, and a last group to add one more.
+ * Every brokerage and its accounts as a ledger: column labels on wide
+ * screens, one ruled block per brokerage, and a last row to add one more.
  */
 export function AccountsLedger({
   portfolio,
@@ -26,15 +26,24 @@ export function AccountsLedger({
   const total = totalValue(portfolio).cents
 
   return (
-    <section aria-labelledby="accounts-title" className="grid gap-4 pt-4">
+    <section aria-labelledby="accounts-title" className="grid gap-6">
       <SectionHeading
         eyebrow={copy.accounts.eyebrow}
         title={copy.accounts.title}
         id="accounts-title"
         description={copy.accounts.description}
-        className="px-1"
       />
-      <div className="grid gap-4">
+      <div className="grid gap-8">
+        {/* Labels for the row columns (see AccountRow); each row also says its share aloud. */}
+        <p
+          aria-hidden
+          className="-mb-6 hidden items-center gap-4 px-2 font-mono text-eyebrow text-muted-foreground uppercase sm:flex"
+        >
+          <span className="flex-1">{copy.accounts.columns.account}</span>
+          <span className="w-32">{copy.accounts.columns.share}</span>
+          <span className="w-32 text-right">{copy.accounts.columns.value}</span>
+          <span className="w-4" />
+        </p>
         {groupByConnection(portfolio).map(({ connection, accounts }) => (
           <ConnectionGroup
             key={connection.id}
@@ -47,14 +56,9 @@ export function AccountsLedger({
       </div>
       <Link
         href={routes.connectBrokerage}
-        className="flex min-h-14 press items-center gap-3 rounded-xl bg-card px-4 text-base font-medium text-brand ring-1 ring-foreground/10 transition outline-none hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid sm:px-5"
+        className="flex min-h-14 items-center gap-3 border-y px-2 text-base font-medium text-brand transition-colors outline-none hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       >
-        <span
-          aria-hidden
-          className="grid size-8 place-items-center rounded-full bg-brand-50"
-        >
-          <PlusIcon className="size-4" />
-        </span>
+        <PlusIcon aria-hidden className="size-4" />
         {copy.connectAnother}
       </Link>
     </section>

@@ -10,18 +10,19 @@ import { AccountsLedger } from "./accounts-ledger"
 import { AllocationBreakdown } from "./allocation-breakdown"
 import { PortfolioSync } from "./portfolio-sync"
 import { PortfolioTotal } from "./portfolio-total"
+import { TopHoldings } from "./top-holdings"
 
 const copy = brokerageContent.portfolio
 
-/** Entrance order for the cards, 60ms apart (see `animate-rise`). */
+/** Entrance order for the sections, 60ms apart (see `animate-rise`). */
 const rise = (index: number) => ({ "--i": index }) as CSSProperties
 
 /**
- * The user's real portfolio, one question at a time, each on its own card:
- * how much (the total), where it is (by type), then each brokerage and its
- * accounts as grouped lists. `aside` is a column the page can fill beside
- * the money on wide screens. While SnapTrade is still syncing, a notice
- * waits for its webhooks.
+ * The user's real portfolio as a ledger, one question per ruled section:
+ * how much (the total), where it is (by type), what they own most (by
+ * holding), then each brokerage and its accounts. `aside` is a column the
+ * page can fill beside the money on wide screens. While SnapTrade is still
+ * syncing, a notice waits for its webhooks.
  */
 export function PortfolioView({
   portfolio,
@@ -38,7 +39,7 @@ export function PortfolioView({
     <section
       aria-label={copy.title}
       className={cn(
-        "grid gap-4 sm:gap-6",
+        "grid gap-12 lg:gap-x-12",
         aside && "lg:grid-cols-[minmax(0,1fr)_20rem]",
       )}
     >
@@ -50,13 +51,14 @@ export function PortfolioView({
         </div>
       )}
 
-      <div className="grid min-w-0 content-start gap-4 sm:gap-6">
+      <div className="grid min-w-0 content-start gap-14">
         {syncing && (
           <PortfolioSync key={eventsVersion ?? "none"} since={eventsVersion} />
         )}
         <AllocationBreakdown portfolio={portfolio} style={rise(2)} />
+        <TopHoldings portfolio={portfolio} style={rise(3)} />
         <AccountsLedger portfolio={portfolio} syncing={syncing} />
-        <p className="flex items-start gap-2 px-1 text-sm text-muted-foreground">
+        <p className="-mt-8 flex items-start gap-2 text-sm text-muted-foreground">
           <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
           {copy.liveNote}
         </p>
