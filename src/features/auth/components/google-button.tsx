@@ -27,7 +27,7 @@ export function GoogleButton({ next }: { next: string }) {
         type="submit"
         variant="outline"
         disabled={pending}
-        className="h-12 w-full bg-card text-sm"
+        className="h-12 w-full press rounded-full bg-card text-sm font-semibold"
       >
         {pending ? (
           <Loader2Icon className="animate-spin" aria-hidden />

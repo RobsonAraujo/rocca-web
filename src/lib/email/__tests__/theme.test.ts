@@ -46,7 +46,7 @@ function readBlock(css: string, selector: string) {
   return tokens
 }
 
-/** What production renders: the Strata block over the base :root values. */
+/** What production renders: the production block over the base :root values. */
 function readProductionTokens() {
   const css = readFileSync(
     new URL("../../../app/globals.css", import.meta.url),

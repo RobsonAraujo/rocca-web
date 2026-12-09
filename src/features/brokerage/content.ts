@@ -83,7 +83,6 @@ export const brokerageContent = {
     allocation: {
       title: "Where your money is",
       eyebrow: "By type",
-      description: "Your investments, by type",
       barLabel: "Your money by type of investment",
       tipLabel: (label: string) => `What does “${label}” mean?`,
       missing: (count: number) =>

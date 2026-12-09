@@ -22,8 +22,8 @@ export const toneClasses: Record<
     text: string
     soft: string
     solid: string
-    /** A rule in the tone's color (Strata notices). */
-    rule: string
+    /** A tinted callout surface (notices); text on it keeps 4.5:1. */
+    callout: string
   }
 > = {
   brand: {
@@ -33,7 +33,7 @@ export const toneClasses: Record<
     text: "text-brand",
     soft: "bg-brand/[0.06]",
     solid: "bg-brand text-brand-foreground hover:bg-brand/90",
-    rule: "border-brand",
+    callout: "bg-brand-50",
   },
   attention: {
     tile: "bg-attention/10 text-attention",
@@ -41,7 +41,7 @@ export const toneClasses: Record<
     text: "text-attention",
     soft: "bg-attention/[0.06]",
     solid: "bg-attention text-white hover:bg-attention/90",
-    rule: "border-attention",
+    callout: "bg-attention/10",
   },
   control: {
     tile: "bg-control/10 text-control",
@@ -49,7 +49,7 @@ export const toneClasses: Record<
     text: "text-control",
     soft: "bg-control/[0.06]",
     solid: "bg-control text-white hover:bg-control/90",
-    rule: "border-control",
+    callout: "bg-control/10",
   },
   learn: {
     tile: "bg-learn/10 text-learn",
@@ -57,7 +57,7 @@ export const toneClasses: Record<
     text: "text-learn",
     soft: "bg-learn/[0.06]",
     solid: "bg-learn text-white hover:bg-learn/90",
-    rule: "border-learn",
+    callout: "bg-learn/10",
   },
 }
 

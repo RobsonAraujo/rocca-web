@@ -297,8 +297,8 @@ export const footer = {
 } as const
 
 /**
- * Chrome and labels for the Strata landing (docs/decisions/0005). New keys
- * only: the demo imports the exports above, so their shape stays put.
+ * Chrome and labels for the production landing (docs/decisions/0006). New
+ * keys only: the demo imports the exports above, so their shape stays put.
  */
 export const landingUi = {
   homeLabel: "Rocca home",
@@ -316,4 +316,22 @@ export const showcase = {
   time: "now",
   totalLabel: "Total portfolio",
   byAccount: "By account",
+} as const
+
+/**
+ * The dark band where Rocca speaks: the kind of question people will ask.
+ * The answer beside them is `preview.messages`, labeled as simulated.
+ */
+export const agentBand = {
+  eyebrow: "Ask Rocca",
+  title: "Ask about your money in plain English.",
+  description:
+    "Rocca answers from all your accounts at once, shows its reasoning, and by default waits for your OK before anything moves.",
+  questionsLabel: "Questions you can ask",
+  questions: [
+    "What's in all my accounts?",
+    "Why did my portfolio move this week?",
+    "What would selling NVDA cost in taxes?",
+    "Explain index funds like I'm new",
+  ],
 } as const

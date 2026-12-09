@@ -50,7 +50,10 @@ export function SubmitButton({
     <Button
       type="submit"
       disabled={pending}
-      className={cn("h-12 w-full text-sm", className)}
+      className={cn(
+        "h-12 w-full press rounded-full text-sm font-semibold",
+        className,
+      )}
     >
       {pending && <Loader2Icon className="animate-spin" aria-hidden />}
       {pending ? pendingLabel : label}

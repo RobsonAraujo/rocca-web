@@ -22,7 +22,7 @@ const UNIT: Record<PositionKind, "share" | "contract" | "unit"> = {
 /**
  * Cash, then every position largest first, as a list rather than a table:
  * the value leads, and "3.5 shares at $182.31" sits underneath for whoever
- * wants it. A hairline under each holding shows its weight in the account.
+ * wants it. A thin bar under each holding shows its weight in the account.
  * Values are exact (see lib/money).
  */
 export function HoldingsList({
@@ -47,7 +47,7 @@ export function HoldingsList({
         <Row
           key={cash.currency}
           tile={
-            <span className="grid size-11 place-items-center rounded-md bg-muted hatch text-foreground">
+            <span className="grid size-11 place-items-center rounded-full bg-brand-50 text-brand">
               <BanknoteIcon className="size-5" />
             </span>
           }
@@ -67,7 +67,7 @@ export function HoldingsList({
           <Row
             key={`${position.symbol}-${index}`}
             tile={
-              <span className="grid size-11 place-items-center rounded-md bg-muted font-mono text-xs font-medium">
+              <span className="grid size-11 place-items-center rounded-full bg-muted font-mono text-xs font-medium">
                 {/* Five fit the tile in mono: whole mutual fund tickers (FXAIX). */}
                 {position.symbol.slice(0, 5) || "?"}
               </span>
@@ -122,18 +122,21 @@ function Row({
         )}
       </span>
       <span className="grid justify-items-end gap-0.5">
-        <span className="tabular-nums">{value}</span>
+        <span className="font-medium tabular-nums">{value}</span>
         {weight !== null && (
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+          <span className="text-xs text-muted-foreground tabular-nums">
             {formatShare(weight)}
             <span className="sr-only">{copy.weightSuffix}</span>
           </span>
         )}
       </span>
       {weight !== null && (
-        <span aria-hidden className="col-start-2 col-end-4 h-0.5 bg-muted">
+        <span
+          aria-hidden
+          className="col-start-2 col-end-4 h-1 overflow-hidden rounded-full bg-muted"
+        >
           <span
-            className="block h-full animate-grow-x bg-brand-800"
+            className="block h-full animate-grow-x rounded-full bg-brand"
             style={{ width: `${weight * 100}%` }}
           />
         </span>

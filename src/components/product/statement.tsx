@@ -16,7 +16,7 @@ export function Statement({
   text: string
   as?: "p" | "h1" | "h2" | "h3"
   id?: string
-  /** On Forest: the quiet part uses the Forest's muted text. */
+  /** On Night: the quiet part uses Night's muted text. */
   inverse?: boolean
   className?: string
 }) {
@@ -28,7 +28,7 @@ export function Statement({
         <>
           {" "}
           <span
-            className={inverse ? "text-forest-muted" : "text-muted-foreground"}
+            className={inverse ? "text-night-muted" : "text-muted-foreground"}
           >
             {rest}
           </span>

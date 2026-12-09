@@ -21,7 +21,7 @@ export function SiteHeader() {
           aria-label={landingUi.homeLabel}
           className="flex items-center pr-5 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid md:border-r"
         >
-          <BrandLogo className="text-2xl" markClassName="size-6" />
+          <BrandLogo />
         </a>
         <nav
           aria-label={landingUi.mainNavLabel}

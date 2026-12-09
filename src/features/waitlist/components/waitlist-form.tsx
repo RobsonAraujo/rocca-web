@@ -18,12 +18,11 @@ import { initialWaitlistState } from "../types"
 /**
  * Visual variants only; behavior is identical.
  * - `split`: input and button side by side (stacked on mobile).
- * - `pill`: input and button inside one rounded capsule.
- * - `ruled`: input and button in one squared field, the landing's look.
+ * - `pill`: input and button inside one rounded capsule, the landing's look.
  */
-export type WaitlistFormVariant = "split" | "pill" | "ruled"
+export type WaitlistFormVariant = "split" | "pill"
 
-/** `inverse` sets the form on Forest (the landing's closing band). */
+/** `inverse` sets the form on Night (the landing's closing panel). */
 export type WaitlistFormTone = "default" | "inverse"
 
 type WaitlistFormProps = {
@@ -68,35 +67,22 @@ const styles = {
     input:
       "h-11 rounded-full bg-card px-4 text-base shadow-sm md:text-base dark:bg-transparent @2xs/waitlist:h-10 @2xs/waitlist:min-w-0 @2xs/waitlist:flex-1 @2xs/waitlist:border-0 @2xs/waitlist:bg-transparent @2xs/waitlist:shadow-none @2xs/waitlist:focus-visible:ring-0 @2xs/waitlist:aria-invalid:ring-0",
     button:
-      "h-11 w-full rounded-full px-5 @2xs/waitlist:h-10 @2xs/waitlist:w-auto @2xs/waitlist:shrink-0",
+      "press h-11 w-full rounded-full px-5 font-semibold @2xs/waitlist:h-10 @2xs/waitlist:w-auto @2xs/waitlist:shrink-0",
     error: "px-4",
     // Shorter: the capsule leaves less room for the input on small screens.
     placeholder: "Your email",
   },
-  /* Same container rule as `pill`, with the identity's 6px corners. */
-  ruled: {
-    form: "@container/waitlist",
-    success: "rounded-lg",
-    group:
-      "flex flex-col gap-2 @2xs/waitlist:flex-row @2xs/waitlist:items-center @2xs/waitlist:gap-1 @2xs/waitlist:rounded-lg @2xs/waitlist:border @2xs/waitlist:border-input @2xs/waitlist:bg-card @2xs/waitlist:p-1 @2xs/waitlist:transition-colors @2xs/waitlist:focus-within:border-ring @2xs/waitlist:focus-within:ring-3 @2xs/waitlist:focus-within:ring-ring/30 @2xs/waitlist:has-[[aria-invalid=true]]:border-destructive",
-    input:
-      "h-12 bg-card px-3.5 text-base md:text-base @2xs/waitlist:h-11 @2xs/waitlist:min-w-0 @2xs/waitlist:flex-1 @2xs/waitlist:border-0 @2xs/waitlist:bg-transparent @2xs/waitlist:focus-visible:ring-0 @2xs/waitlist:aria-invalid:ring-0",
-    button:
-      "h-12 w-full px-5 @2xs/waitlist:h-11 @2xs/waitlist:w-auto @2xs/waitlist:shrink-0",
-    error: "",
-    placeholder: "Your email",
-  },
 } satisfies Record<WaitlistFormVariant, Record<string, string>>
 
-/** Color overrides for Forest; layout comes from the variant. */
+/** Color overrides for Night; layout comes from the variant. */
 const inverse = {
-  success: "border-lichen/40 bg-lichen/10 text-forest-foreground",
+  success: "border-night-accent/40 bg-night-accent/10 text-night-foreground",
   group:
-    "@2xs/waitlist:border-forest-foreground/30 @2xs/waitlist:bg-forest-foreground/[0.06] @2xs/waitlist:focus-within:border-lichen @2xs/waitlist:focus-within:ring-lichen/30",
+    "@2xs/waitlist:border-night-foreground/20 @2xs/waitlist:bg-night-raised @2xs/waitlist:shadow-none @2xs/waitlist:focus-within:border-night-accent @2xs/waitlist:focus-within:ring-night-accent/30",
   input:
-    "border-forest-foreground/30 bg-forest-foreground/[0.06] text-forest-foreground placeholder:text-forest-muted @2xs/waitlist:bg-transparent",
-  button: "bg-lichen text-forest hover:bg-lichen/90",
-  error: "text-lichen",
+    "border-night-foreground/20 bg-night-raised text-night-foreground shadow-none placeholder:text-night-muted @2xs/waitlist:bg-transparent",
+  button: "bg-night-accent text-night hover:bg-night-accent/90",
+  error: "text-night-accent",
 } as const
 
 export function WaitlistForm({
@@ -163,7 +149,7 @@ export function WaitlistForm({
         <CircleCheckIcon
           className={cn(
             "mt-0.5 size-5 shrink-0",
-            tone === "inverse" ? "text-lichen" : "text-brand",
+            tone === "inverse" ? "text-night-accent" : "text-brand",
           )}
           aria-hidden
         />
@@ -176,9 +162,7 @@ export function WaitlistForm({
           <p
             className={cn(
               "text-sm",
-              tone === "inverse"
-                ? "text-forest-muted"
-                : "text-muted-foreground",
+              tone === "inverse" ? "text-night-muted" : "text-muted-foreground",
             )}
           >
             {successHref

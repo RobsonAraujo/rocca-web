@@ -3,18 +3,16 @@ import { dashboardContent } from "../content"
 const copy = dashboardContent.shell
 
 /**
- * The agent's mode, always in view: a Lichen dot on Forest reads as "on",
- * and the label says what that means. Rocca is read-only today.
+ * The agent's mode, always in view: a chip with a live green dot, and the
+ * label says what that means. Rocca is read-only today.
  */
 export function ModeStatus() {
   return (
-    <p className="flex items-center gap-2 font-mono text-eyebrow text-foreground uppercase">
+    <p className="flex h-8 items-center gap-2 rounded-full border bg-card px-3 text-xs font-medium text-foreground">
       <span
         aria-hidden
-        className="grid size-4 place-items-center rounded-full bg-forest"
-      >
-        <span className="size-1.5 rounded-full bg-lichen" />
-      </span>
+        className="size-2 rounded-full bg-primary ring-4 ring-primary/15"
+      />
       {copy.mode}
       <span className="sr-only">: {copy.modeDescription}</span>
     </p>

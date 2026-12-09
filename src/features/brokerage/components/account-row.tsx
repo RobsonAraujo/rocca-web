@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CircleAlertIcon } from "lucide-react"
+import { ChevronRightIcon, CircleAlertIcon } from "lucide-react"
 
 import { InfoTip } from "@/components/product/info-tip"
 import { Money } from "@/components/product/money"
@@ -18,8 +18,8 @@ import { LocalTime } from "./local-time"
 const copy = brokerageContent.portfolio.account
 
 /**
- * An account as one ledger row: name and status, its share of the total,
- * the value and an arrow. Selecting it opens the detail (cash and every
+ * An account as one list row: name and status, its share of the total,
+ * the value and a chevron. Selecting it opens the detail (cash and every
  * position), so the first screen stays calm.
  */
 export function AccountRow({
@@ -56,12 +56,16 @@ export function AccountRow({
                 </span>
                 <AccountBadges account={account} />
               </span>
-              <span className="truncate font-mono text-xs text-muted-foreground">
-                {account.maskedNumber} · {rowStatus(account)}
+              <span className="truncate text-sm text-muted-foreground">
+                <span className="font-mono text-xs">
+                  {account.maskedNumber}
+                </span>
+                {" · "}
+                {rowStatus(account)}
               </span>
             </span>
             {share !== null && <ShareBar share={share} />}
-            <span className="text-base tabular-nums">
+            <span className="text-base font-medium tabular-nums">
               {account.totalValue
                 ? formatMoney(
                     account.totalValue.cents,
@@ -69,9 +73,9 @@ export function AccountRow({
                   )
                 : brokerageContent.portfolio.holdings.unknown}
             </span>
-            <ArrowRightIcon
+            <ChevronRightIcon
               aria-hidden
-              className="size-4 shrink-0 text-muted-foreground transition-colors duration-300 ease-out-quint group-hover:text-foreground"
+              className="-mr-1 size-5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
             />
           </>
         }
@@ -83,9 +87,7 @@ export function AccountRow({
             </p>
             {account.isPaper && (
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Badge variant="secondary" className="font-mono uppercase">
-                  {copy.paper}
-                </Badge>
+                <Badge variant="secondary">{copy.paper}</Badge>
                 <InfoTip label={copy.paperLabel}>{copy.paperTip}</InfoTip>
               </p>
             )}
@@ -110,7 +112,7 @@ export function AccountRow({
             />
           )}
           {account.holdings && (
-            <p className="font-mono text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {copy.updated}&nbsp;
               <LocalTime iso={account.holdings.updatedAt} />
             </p>
@@ -121,17 +123,20 @@ export function AccountRow({
   )
 }
 
-/** The account's slice of the total: a hairline bar and its percent. */
+/** The account's slice of the total: a thin rounded bar and its percent. */
 function ShareBar({ share }: { share: number }) {
   return (
     <span className="hidden w-32 shrink-0 items-center gap-3 sm:flex">
-      <span aria-hidden className="h-1 flex-1 bg-muted">
+      <span
+        aria-hidden
+        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+      >
         <span
-          className="block h-full animate-grow-x bg-brand-800"
+          className="block h-full animate-grow-x rounded-full bg-brand"
           style={{ width: `${share * 100}%` }}
         />
       </span>
-      <span className="w-9 text-right font-mono text-xs text-muted-foreground tabular-nums">
+      <span className="w-9 text-right text-xs text-muted-foreground tabular-nums">
         {formatShare(share)}
         <span className="sr-only">
           {brokerageContent.portfolio.accounts.shareSuffix}
@@ -143,18 +148,10 @@ function ShareBar({ share }: { share: number }) {
 
 function AccountBadges({ account }: { account: AccountWithHoldings }) {
   if (account.isPaper) {
-    return (
-      <Badge variant="secondary" className="font-mono uppercase">
-        {copy.paper}
-      </Badge>
-    )
+    return <Badge variant="secondary">{copy.paper}</Badge>
   }
   if (!isInTotal(account)) {
-    return (
-      <Badge variant="outline" className="font-mono uppercase">
-        {copy.notInTotal}
-      </Badge>
-    )
+    return <Badge variant="outline">{copy.notInTotal}</Badge>
   }
   return null
 }
