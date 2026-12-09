@@ -67,9 +67,7 @@ export function SidePanel({
           <Drawer.Popup className={cn(popupClass, widths[size])}>
             <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
               <div className="min-w-0">
-                <Drawer.Title className="text-base font-semibold tracking-tight">
-                  {title}
-                </Drawer.Title>
+                <Drawer.Title className="text-card-title">{title}</Drawer.Title>
                 {description && (
                   <Drawer.Description className="mt-0.5 text-[13px] text-muted-foreground">
                     {description}

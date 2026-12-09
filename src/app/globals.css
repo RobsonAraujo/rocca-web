@@ -13,7 +13,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Fonts read variables, so each theme scope sets its own (see below). */
+  /* Fonts read variables set in :root (see below). */
   --font-sans: var(--ui-font-sans);
   --font-heading: var(--ui-font-heading);
   /* Tickers, masked numbers and figures in tables. Never below 12px. */
@@ -66,7 +66,7 @@
   --color-attention: var(--attention);
   --color-control: var(--control);
   --color-learn: var(--learn);
-  /* Production only: the dark surfaces and their accent (see the block below). */
+  /* The dark surfaces and their accent (see :root). */
   --color-night: var(--night);
   --color-night-raised: var(--night-raised);
   --color-night-foreground: var(--night-foreground);
@@ -76,7 +76,7 @@
   --color-forest-foreground: var(--forest-foreground);
   --color-forest-muted: var(--forest-muted);
   --color-lichen: var(--lichen);
-  /* Radii read variables, so each theme scope sets its own (see below). */
+  /* Radii read variables set in :root (see below). */
   --radius-sm: var(--ui-radius-sm);
   --radius-md: var(--ui-radius-md);
   --radius-lg: var(--ui-radius-lg);
@@ -89,31 +89,31 @@
 @theme {
   /*
    * Type scale. The sophistication comes from the jump between levels:
-   * money and page titles are large and medium weight, with tight tracking.
+   * money and page titles are large and semibold, with tight tracking.
    * Body text stays on Tailwind's text-base (16px) and text-sm (14px).
    */
   --text-display: clamp(2.625rem, 1.9rem + 3vw, 4rem);
   --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 500;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 600;
   --text-title: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
   --text-title--line-height: 1.05;
-  --text-title--letter-spacing: -0.025em;
-  --text-title--font-weight: 500;
+  --text-title--letter-spacing: -0.035em;
+  --text-title--font-weight: 600;
   --text-section: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
   --text-section--line-height: 1.12;
-  --text-section--letter-spacing: -0.02em;
-  --text-section--font-weight: 500;
-  --text-card-title: 1.1875rem;
+  --text-section--letter-spacing: -0.03em;
+  --text-section--font-weight: 600;
+  --text-card-title: 1.0625rem;
   --text-card-title--line-height: 1.3;
-  --text-card-title--letter-spacing: -0.01em;
-  --text-card-title--font-weight: 500;
+  --text-card-title--letter-spacing: -0.015em;
+  --text-card-title--font-weight: 600;
   /* Small uppercase metadata labels: pair with `uppercase`. */
   --text-eyebrow: 0.75rem;
   --text-eyebrow--line-height: 1rem;
-  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--letter-spacing: 0.04em;
   --text-eyebrow--font-weight: 500;
-  /* Production only: the landing headline and the section statements. */
+  /* The landing headline and the section statements. */
   --text-hero: clamp(2.75rem, 1.6rem + 4.8vw, 5.5rem);
   --text-hero--line-height: 1;
   --text-hero--letter-spacing: -0.045em;
@@ -124,8 +124,8 @@
   --text-statement--font-weight: 600;
 
   /* Short and ease-out: the interface responds, it doesn't perform. */
-  --default-transition-duration: 160ms;
-  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   /*
    * Measured on the App references (docs/decisions/0006): entrances use the
    * expo curve at ~575ms, hovers and presses the quint curve at 200ms.
@@ -183,45 +183,50 @@
    * `soft` for resting surfaces that float (auth card), `lift` only on hover
    * of something clickable, `float` for the product showcase.
    */
-  --shadow-soft: 0 1px 2px 0 oklch(0.2 0.012 260 / 0.05);
+  --shadow-soft: 0 1px 2px 0 oklch(0.19 0.012 165 / 0.05);
   --shadow-lift:
-    0 1px 2px 0 oklch(0.2 0.012 260 / 0.04),
-    0 10px 24px -12px oklch(0.2 0.012 260 / 0.18);
+    0 1px 2px 0 oklch(0.19 0.012 165 / 0.04),
+    0 10px 24px -12px oklch(0.19 0.012 165 / 0.18);
   --shadow-float:
-    0 1px 2px 0 oklch(0.2 0.012 260 / 0.04),
-    0 24px 48px -20px oklch(0.2 0.012 260 / 0.2);
+    0 1px 2px 0 oklch(0.19 0.012 165 / 0.04),
+    0 24px 48px -20px oklch(0.19 0.012 165 / 0.2);
 }
 
 /*
- * Theme tokens: warm paper background, ink text and buttons,
- * emerald used sparingly as the brand accent.
+ * The identity, "App" (docs/decisions/0006): a cool neutral field with white
+ * surfaces on it, like a native app's grouped background. Green is the one
+ * accent: Forest for what you press, the brand green for the logo, gains
+ * and highlights.
  */
 :root {
   color-scheme: light;
-  --background: oklch(0.985 0.003 90);
+  --background: oklch(0.975 0.003 165);
   /*
    * App canvas: a step below the white cards, so surfaces read by their
    * hairline border alone, without shadows.
    */
-  --canvas: oklch(0.968 0.003 90);
-  --foreground: oklch(0.2 0.012 260);
+  --canvas: oklch(0.956 0.004 165);
+  --foreground: oklch(0.19 0.012 165);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.012 260);
+  --card-foreground: oklch(0.19 0.012 165);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.012 260);
-  --primary: oklch(0.2 0.012 260);
-  --primary-foreground: oklch(0.985 0.003 90);
-  --secondary: oklch(0.955 0.004 90);
-  --secondary-foreground: oklch(0.2 0.012 260);
-  --muted: oklch(0.955 0.004 90);
-  --muted-foreground: oklch(0.48 0.01 260);
-  --accent: oklch(0.955 0.004 90);
-  --accent-foreground: oklch(0.2 0.012 260);
+  --popover-foreground: oklch(0.19 0.012 165);
+  --primary: oklch(0.29 0.055 162);
+  --primary-foreground: oklch(0.99 0.003 165);
+  --secondary: oklch(0.94 0.005 165);
+  --secondary-foreground: oklch(0.19 0.012 165);
+  --muted: oklch(0.95 0.004 165);
+  --muted-foreground: oklch(0.48 0.012 165);
+  --accent: oklch(0.94 0.005 165);
+  --accent-foreground: oklch(0.19 0.012 165);
   /* A sober red: 6.5:1 on white. Money UI shouldn't shout. */
   --destructive: oklch(0.5 0.15 27);
-  --border: oklch(0.9 0.005 90);
-  --input: oklch(0.88 0.005 90);
-  --ring: oklch(0.52 0.12 162 / 50%);
+  /* Separators inside grouped lists and between surfaces. */
+  --border: oklch(0.905 0.005 165);
+  /* Field and checkbox outlines: 3:1 on the field, so the control is findable. */
+  --input: oklch(0.64 0.012 165);
+  /* Opaque, because components already fade it (`ring-ring/50`). */
+  --ring: oklch(0.45 0.1 162);
   /* Same value as --brand-600; kept literal so email/theme.test.ts can read it. */
   --brand: oklch(0.52 0.12 162);
   --brand-foreground: oklch(0.985 0.003 90);
@@ -244,86 +249,17 @@
   --gain: oklch(0.47 0.1 158);
   --loss: oklch(0.52 0.11 25);
   /*
-   * Accents that give each idea in the dashboard its own identity. All pass
-   * 4.5:1 as text on white and on their own 10% tint.
-   * attention = needs your action, control = autonomy, rules and the agent's
-   * mode, learn = lessons and explanations.
+   * Accents that give each idea its own identity. All pass 4.5:1 as text on
+   * white and on their own 10% tint. attention = needs your action,
+   * control = autonomy, rules and the agent's mode, learn = lessons.
    */
-  --attention: oklch(0.53 0.14 55);
+  --attention: oklch(0.51 0.14 55);
   --control: oklch(0.52 0.19 292);
   --learn: oklch(0.51 0.15 245);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --ui-font-sans: var(--font-instrument-sans);
-  --ui-font-heading: var(--font-instrument-sans);
-  --ui-font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace;
-  /* Cards 16px, controls 12px, small pieces 6–8px; pills use rounded-full. */
-  --ui-radius-sm: 0.375rem;
-  --ui-radius-md: 0.5rem;
-  --ui-radius-lg: 0.75rem;
-  --ui-radius-xl: 1rem;
-  --ui-radius-2xl: 1.25rem;
-  --ui-radius-3xl: 1.5rem;
-  --ui-radius-4xl: 1.75rem;
-}
-
-/*
- * The production identity, "App" (docs/decisions/0006). It applies only
- * while a production root (landing, auth, legal, app shell) is on the page:
- * those roots carry `data-theme="rocca"` (components/layout/theme.ts).
- * /demo and /preview don't, so they keep the values above unchanged. The
- * selector sits on :root so portals (sheets, dialogs, toasts) follow.
- *
- * When the demo is removed: move these values into :root, delete this block
- * and the marker, and let Logo/LogoMark take over from BrandLogo/BrandMark.
- */
-:root:has([data-theme="rocca"]) {
-  /*
-   * A cool neutral field with white surfaces on it, like a native app's
-   * grouped background. Green is the one accent: Forest for what you
-   * press, the brand green for the logo, gains and highlights.
-   */
-  --background: oklch(0.975 0.003 165);
-  --canvas: oklch(0.956 0.004 165);
-  --foreground: oklch(0.19 0.012 165);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.012 165);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.012 165);
-  --primary: oklch(0.29 0.055 162);
-  --primary-foreground: oklch(0.99 0.003 165);
-  --secondary: oklch(0.94 0.005 165);
-  --secondary-foreground: oklch(0.19 0.012 165);
-  --muted: oklch(0.95 0.004 165);
-  --muted-foreground: oklch(0.48 0.012 165);
-  --accent: oklch(0.94 0.005 165);
-  --accent-foreground: oklch(0.19 0.012 165);
-  /* Separators inside grouped lists and between surfaces. */
-  --border: oklch(0.905 0.005 165);
-  /* Field and checkbox outlines: 3:1 on the field, so the control is findable. */
-  --input: oklch(0.64 0.012 165);
-  /* Opaque, because components already fade it (`ring-ring/50`). */
-  --ring: oklch(0.45 0.1 162);
-  /* A step darker than the base value, so it keeps 4.5:1 on its own tint. */
-  --attention: oklch(0.51 0.14 55);
   /*
    * Night: the landing's dark bands (hero, agent band, closing band and
    * footer) and the auth panel. Forest: Ask Rocca, where the agent talks to
-   * you in the app. Lichen is the accent on both, and lives only there.
+   * you. Lichen is the accent on both, and lives only there.
    */
   --night: oklch(0.2 0.012 165);
   --night-raised: oklch(0.26 0.012 165);
@@ -334,10 +270,24 @@
   --forest-foreground: oklch(0.97 0.012 100);
   --forest-muted: oklch(0.8 0.035 150);
   --lichen: oklch(0.9 0.11 120);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
   --ui-font-sans: var(--font-geist);
   --ui-font-heading: var(--font-geist);
   --ui-font-mono: var(--font-geist-mono);
   /* Controls 14px, surfaces 24px, sheets 28px; chips and badges are pills. */
+  --radius: 0.875rem;
   --ui-radius-sm: 0.5rem;
   --ui-radius-md: 0.625rem;
   --ui-radius-lg: 0.875rem;
@@ -345,20 +295,6 @@
   --ui-radius-2xl: 1.75rem;
   --ui-radius-3xl: 2rem;
   --ui-radius-4xl: 2.25rem;
-  --radius: 0.875rem;
-  /* App large titles: semibold, tight. */
-  --text-display--font-weight: 600;
-  --text-display--letter-spacing: -0.045em;
-  --text-title--font-weight: 600;
-  --text-title--letter-spacing: -0.035em;
-  --text-section--font-weight: 600;
-  --text-section--letter-spacing: -0.03em;
-  --text-card-title: 1.0625rem;
-  --text-card-title--font-weight: 600;
-  --text-card-title--letter-spacing: -0.015em;
-  --text-eyebrow--letter-spacing: 0.04em;
-  --default-transition-duration: 200ms;
-  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /*

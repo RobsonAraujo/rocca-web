@@ -1,7 +1,6 @@
 import Link from "next/link"
 
 import { BrandLogo } from "@/components/layout/logo"
-import { productionTheme } from "@/components/layout/theme"
 import { GhostBar } from "@/components/product/segmented-bar"
 import { routes } from "@/config/routes"
 import { siteConfig } from "@/config/site"
@@ -17,10 +16,7 @@ const homeLink =
  */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      {...productionTheme}
-      className="flex min-h-full flex-1 bg-background lg:p-3"
-    >
+    <div className="flex min-h-full flex-1 bg-background lg:p-3">
       <main className="flex flex-1 flex-col px-5 py-6 sm:px-10 sm:py-8">
         <Link href={routes.home} className={`${homeLink} lg:hidden`}>
           <BrandLogo />

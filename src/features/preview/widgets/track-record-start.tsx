@@ -3,6 +3,7 @@
 import { HistoryIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { eyebrowClass } from "@/components/product/section-heading"
 
 import { Panel } from "../components/panel"
 import { trackRecord } from "../data"
@@ -56,9 +57,7 @@ export function TrackRecordStart({ className }: { className?: string }) {
           </p>
         </div>
         <div>
-          <h3 className="text-xs font-medium text-muted-foreground">
-            {trackRecord.missesTitle}
-          </h3>
+          <h3 className={eyebrowClass}>{trackRecord.missesTitle}</h3>
           <p className="mt-2 text-sm text-pretty text-muted-foreground">
             {firstRun.noMisses}
           </p>

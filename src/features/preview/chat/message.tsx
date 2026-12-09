@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 
-import { LogoMark } from "@/components/layout/logo"
+import { BrandMark } from "@/components/layout/logo"
 import { cn } from "@/lib/utils"
 
 import { WaitlistNote } from "../components/waitlist-note"
@@ -112,11 +112,25 @@ export function UserMessage({ children }: { children: string }) {
   )
 }
 
-/** Rocca's mark beside its answers. */
-export function RoccaAvatar() {
+/**
+ * Rocca's mark: Lichen on a Forest disc, wherever Rocca speaks (beside its
+ * answers, on the Ask field and button). Size the disc and the mark.
+ */
+export function RoccaAvatar({
+  className,
+  markClassName,
+}: {
+  className?: string
+  markClassName?: string
+}) {
   return (
-    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand">
-      <LogoMark className="size-4 text-brand-foreground" />
+    <span
+      className={cn(
+        "grid size-7 shrink-0 place-items-center rounded-full bg-forest",
+        className,
+      )}
+    >
+      <BrandMark className={cn("size-4 text-lichen", markClassName)} />
     </span>
   )
 }

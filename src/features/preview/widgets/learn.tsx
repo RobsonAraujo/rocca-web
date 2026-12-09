@@ -1,5 +1,7 @@
 import { GraduationCapIcon, PlayIcon, SparklesIcon } from "lucide-react"
 
+import { eyebrowClass } from "@/components/product/section-heading"
+
 import { Panel } from "../components/panel"
 import { learn } from "../data"
 import {
@@ -51,9 +53,7 @@ export function LearnWidget({ className }: { className?: string }) {
         </div>
 
         <div className="sm:col-span-2 lg:col-span-1">
-          <p className="text-xs font-medium text-muted-foreground">
-            {learn.conceptsLabel}
-          </p>
+          <p className={eyebrowClass}>{learn.conceptsLabel}</p>
           <ConceptChips />
         </div>
       </div>

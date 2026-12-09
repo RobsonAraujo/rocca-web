@@ -1,17 +1,11 @@
 import type { Metadata } from "next"
-import { Geist, Geist_Mono, Instrument_Sans } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 
 import { siteConfig } from "@/config/site"
 
 import "./globals.css"
 
-// The demo's typeface (/demo and /preview keep it until they're removed).
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
-  subsets: ["latin"],
-})
-
-// The production identity (docs/decisions/0006): one sans for interface,
+// The identity (docs/decisions/0006): one sans for interface,
 // titles and money (tabular figures line amounts up), and its mono for
 // tickers and masked numbers. Both variable, so every weight is one file.
 const geist = Geist({
@@ -54,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Smooth scrolling for in-page anchors only; Next turns it off
       // during route changes so new pages open at the top instantly.
       data-scroll-behavior="smooth"
-      className={`${instrumentSans.variable} ${geist.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

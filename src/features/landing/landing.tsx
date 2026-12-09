@@ -1,4 +1,3 @@
-import { productionTheme } from "@/components/layout/theme"
 import { Toaster } from "@/components/ui/sonner"
 
 import { AgentBand } from "./sections/agent-band"
@@ -24,10 +23,7 @@ import { SiteHeader } from "./site-header"
  */
 export function Landing({ news }: { news?: React.ReactNode } = {}) {
   return (
-    <div
-      {...productionTheme}
-      className="flex min-h-svh flex-col bg-background text-foreground selection:bg-lichen selection:text-foreground"
-    >
+    <div className="flex min-h-svh flex-col bg-background text-foreground selection:bg-lichen selection:text-foreground">
       <SiteHeader />
       <main className="flex-1">
         <Hero />

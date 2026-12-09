@@ -1,6 +1,7 @@
 import { ArrowRightIcon, MessageCircleQuestionIcon } from "lucide-react"
 
 import { OrderLines } from "@/components/product/order-lines"
+import { eyebrowClass } from "@/components/product/section-heading"
 import { cn } from "@/lib/utils"
 
 import { panelClass, panelLinkClass } from "../components/panel"
@@ -88,9 +89,7 @@ export function SuggestionWidget({ className }: { className?: string }) {
       <TrimPreview className="mt-4" />
 
       <div className="mt-3">
-        <p className="text-xs font-medium text-muted-foreground">
-          {order.title}
-        </p>
+        <p className={eyebrowClass}>{order.title}</p>
         <OrderLines lines={order.lines} className="mt-1" />
       </div>
 

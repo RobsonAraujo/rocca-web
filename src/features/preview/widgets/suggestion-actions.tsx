@@ -14,7 +14,7 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { OrderLines } from "@/components/product/order-lines"
-import { toneClasses } from "@/components/product/tone"
+import { eyebrowClass } from "@/components/product/section-heading"
 import { cn } from "@/lib/utils"
 
 import { demo, suggestion } from "../data"
@@ -190,9 +190,7 @@ function Receipt() {
           <CheckIcon className="size-4" aria-hidden />
         </span>
         <div>
-          <p className="text-xs font-medium text-muted-foreground">
-            {receipt.eyebrow}
-          </p>
+          <p className={eyebrowClass}>{receipt.eyebrow}</p>
           <p className="font-semibold">{receipt.title}</p>
         </div>
       </div>
@@ -263,7 +261,7 @@ export function DecisionBar() {
             <Button
               type="button"
               onClick={approve}
-              className={cn("h-10 rounded-lg text-sm", toneClasses.brand.solid)}
+              className="h-10 rounded-lg text-sm"
             >
               <CheckIcon aria-hidden />
               {order.approve}
@@ -300,10 +298,7 @@ export function MobileDecision({ why }: { why: React.ReactNode }) {
           <Button
             type="button"
             onClick={approve}
-            className={cn(
-              "h-12 w-full rounded-2xl text-base",
-              toneClasses.brand.solid,
-            )}
+            className="h-12 w-full rounded-2xl text-base"
           >
             <CheckIcon className="size-5" aria-hidden />
             {order.approve}

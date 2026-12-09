@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils"
 
 import { AppNav, AppTabBar, type NavItem } from "./app-nav"
 import { BrandLogo } from "./logo"
-import { productionTheme } from "./theme"
 
 type AppShellProps = {
   /** Where the logo leads: the app's home. */
@@ -40,7 +39,6 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div
-      {...productionTheme}
       className={cn(
         "flex min-h-full flex-1 flex-col bg-background [--app-inset-bottom:0px]",
         nav &&

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useState } from "react"
 
 import { cn } from "@/lib/utils"
+import { eyebrowClass } from "@/components/product/section-heading"
 
 import { Delta } from "../components/delta"
 import { LineChart } from "../components/line-chart"
@@ -24,9 +25,7 @@ function ByAccount() {
   const { accounts } = portfolio
   return (
     <div className={panelSection}>
-      <p className="text-xs font-medium text-muted-foreground">
-        {portfolio.byAccount}
-      </p>
+      <p className={eyebrowClass}>{portfolio.byAccount}</p>
       <div
         role="img"
         aria-label={accounts.map((a) => `${a.name} ${a.share}%`).join(", ")}
@@ -118,15 +117,10 @@ export function PortfolioHero({ className }: { className?: string }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2
-            id="portfolio-title"
-            className="text-[13px] font-medium text-muted-foreground"
-          >
+          <h2 id="portfolio-title" className={eyebrowClass}>
             {portfolio.title}
           </h2>
-          <p className="mt-1.5 text-[2.5rem] leading-none font-semibold tracking-tight tabular-nums">
-            {value}
-          </p>
+          <p className="mt-2 text-display tabular-nums">{value}</p>
           <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <Delta value={amount}>
               {/* The percent keeps its own node: "(+3.4%)" reads as one figure. */}

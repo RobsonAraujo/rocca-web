@@ -77,15 +77,18 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 - Tappable surfaces shrink to 0.98 when pressed (`press`): native touch feedback.
 - All of it turns off under `prefers-reduced-motion`. There are no scroll reveals.
 
-**Scope.** The same scoping as 0005, with new values:
+**Scope.** One theme for the whole site. The owner asked for `/demo` and `/preview` to match the site, so the scoping from 0005 is gone:
 
-- The tokens live in `:root:has([data-theme="rocca"])`.
-- `:root` keeps the demo's values.
-- The sans font now reads `--ui-font-sans` as well, so `/demo` and `/preview` keep Instrument Sans.
-
-## When the demo is removed
-
-The steps in 0005 still apply. Instrument Sans can then leave `app/layout.tsx`.
+- The tokens live in `:root`. The `data-theme="rocca"` marker, `components/layout/theme.ts` and Instrument Sans are removed.
+- The cairn `Logo`/`LogoMark` pair is deleted. `BrandLogo` and `BrandMark` are the only logo, everywhere.
+- The demo and the preview keep their layout (sidebar, cards, the native phone shell) and take the identity's details:
+  - mono uppercase labels (`eyebrowClass` in `components/product/section-heading.tsx`, shared with `SectionHeading`);
+  - titles and totals on the type scale (`text-section`, `text-title`, `text-display`);
+  - Forest for Approve, the main action;
+  - Rocca's mark as Lichen on a Forest disc wherever Rocca speaks (`RoccaAvatar`: answers, the Ask field, the Ask button in the tab bar);
+  - the mode and "Simulated" chips as mono status labels, like the app's mode status;
+  - the track record's figures as ruled cells, like the dashboard's highlights.
+- Simulated data keeps its "Simulated" labels.
 
 ## Rejected alternatives
 

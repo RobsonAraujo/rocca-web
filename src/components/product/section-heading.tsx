@@ -22,12 +22,16 @@ const headingVariants = cva("grid gap-3", {
   defaultVariants: { size: "md", align: "start" },
 })
 
+/** A small label over a group: mono, uppercase, quiet. */
+export const eyebrowClass =
+  "font-mono text-eyebrow text-muted-foreground uppercase"
+
 const eyebrowVariants = cva("text-eyebrow uppercase", {
   variants: {
     size: {
       lg: "inline-flex h-7 w-fit items-center rounded-full border bg-card px-3 text-foreground",
-      md: "font-mono text-muted-foreground",
-      sm: "font-mono text-muted-foreground",
+      md: eyebrowClass,
+      sm: eyebrowClass,
     },
   },
   defaultVariants: { size: "md" },

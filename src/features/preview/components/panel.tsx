@@ -61,14 +61,14 @@ export function Panel({
     >
       <header
         className={cn(
-          "flex items-start justify-between gap-4 pt-4",
+          "flex items-start justify-between gap-3 pt-4",
           panelPadding,
         )}
       >
         <div className="min-w-0">
           <h2
             id={titleId}
-            className="flex items-center gap-2 text-sm font-semibold tracking-tight"
+            className="flex items-center gap-2 text-card-title text-balance"
           >
             {Icon && (
               <Icon

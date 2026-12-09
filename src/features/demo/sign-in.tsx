@@ -4,7 +4,7 @@ import { CircleUserRoundIcon, Loader2Icon, MailIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useId, useState, useTransition } from "react"
 
-import { LogoMark } from "@/components/layout/logo"
+import { BrandMark } from "@/components/layout/logo"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -49,10 +49,8 @@ export function SignIn() {
   return (
     <div className="mx-auto max-w-sm">
       <div className="rounded-2xl bg-card p-6 shadow-soft ring-1 ring-border sm:p-8">
-        <LogoMark className="size-10" />
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight">
-          {copy.title}
-        </h1>
+        <BrandMark className="size-10" />
+        <h1 className="mt-5 text-section">{copy.title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{copy.description}</p>
 
         <Button
