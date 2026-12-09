@@ -68,7 +68,7 @@ The references came from a new Awwwards MCP search (AI agent, trading, finance a
 - The Ask Rocca card in Forest with Lichen.
 - The landing's closing band and footer (logo, tagline, links, fine print), now on Night and without the large wordmark.
 
-**Landing header.** The owner kept Strata's header: a bar split into ruled cells (logo, section links, the demo link, the waitlist button). It spans the full width (content up to 90rem, wider than the page's 72rem container) and is 64px tall. At the top of the page it has no surface of its own: it sits on the Night hero in light type, with the logo and the button in Lichen and faint rules. Once the page scrolls it turns into a light, blurred bar (`HeaderFrame`). A floating pill header was tried and rejected.
+**Landing header.** The owner kept Strata's header: a bar split into ruled cells (logo, section links, the demo link, the waitlist button). It spans the full width (content up to 90rem, wider than the page's 72rem container) and is 64px tall. At the top of the page it has no surface of its own: it sits on the Night hero in light type, with the logo and the button in Lichen and faint rules. Once the page scrolls it turns into a solid white bar (`HeaderFrame`); a translucent, blurred bar was tried first and the owner preferred white. A floating pill header was tried and rejected.
 
 **Motion.** CSS only:
 

@@ -25,7 +25,7 @@ const cell = cn(
  * A header of ruled cells across the full width: logo, section links, then
  * the two ways in. At the top it has no surface of its own: it sits on the
  * Night hero in light type, with the logo and the button in Lichen. Once
- * the page scrolls it becomes a light, blurred bar (see HeaderFrame).
+ * the page scrolls it becomes a solid white bar (see HeaderFrame).
  */
 export function SiteHeader() {
   return (
@@ -33,7 +33,7 @@ export function SiteHeader() {
       className={cn(
         "fixed inset-x-0 top-0 z-40 border-b text-night-foreground transition-[background-color,border-color,color] duration-300 ease-out-quint",
         rule,
-        "data-solid:bg-background/90 data-solid:text-foreground data-solid:backdrop-blur-xl data-solid:backdrop-saturate-150",
+        "data-solid:bg-card data-solid:text-foreground",
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-[90rem] items-stretch px-4 sm:px-6 lg:px-10">
