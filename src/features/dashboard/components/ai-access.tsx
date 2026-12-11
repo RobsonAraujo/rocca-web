@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { createContext, useContext, useState, useTransition } from "react"
 import { toast } from "sonner"
 
@@ -23,7 +24,9 @@ const AiAccessContext = createContext<AiAccess | null>(null)
 /**
  * Whether this user turned AI answers on, shared by the switch and the
  * chat. The switch flips at once and rolls back if the server refuses; the
- * server checks it again on every question.
+ * server checks it again on every question. Once saved, the page refreshes
+ * its server data, so what else reads the switch (the Overview card,
+ * Rocca's take) follows without a reload.
  */
 export function AiAccessProvider({
   initial,
@@ -34,6 +37,7 @@ export function AiAccessProvider({
 }) {
   const [enabled, setLocal] = useState(initial)
   const [pending, startTransition] = useTransition()
+  const router = useRouter()
 
   function setEnabled(next: boolean) {
     const previous = enabled
@@ -42,6 +46,7 @@ export function AiAccessProvider({
       const result = await setAiAccessAction(next)
       if (result.status === "ok") {
         toast.success(next ? copy.turnedOn : copy.turnedOff)
+        router.refresh()
       } else {
         setLocal(previous)
         toast.error(copy.switchFailed)

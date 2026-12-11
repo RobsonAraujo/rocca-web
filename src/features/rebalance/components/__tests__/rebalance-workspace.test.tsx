@@ -112,6 +112,36 @@ describe("RebalanceWorkspace", () => {
     expect(fetchMock).toHaveBeenCalledOnce()
   })
 
+  it("explains in plain English unless the user switches it off", async () => {
+    const outcome = toProposal(recommendationFixture(), {
+      leftOut: [],
+      accountsLeftOut: 0,
+    })
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: "ok", data: outcome })),
+      )
+      .mockReturnValueOnce(new Promise(() => {}))
+    const user = userEvent.setup()
+    renderWorkspace(true)
+
+    await user.click(screen.getByRole("button", { name: "Run proposal" }))
+    const take = await screen.findByRole("region", { name: "Rocca's take" })
+    expect(
+      within(take).getByRole("button", { name: "Explain simply" }),
+    ).toHaveAttribute("aria-pressed", "true")
+    await user.click(
+      within(take).getByRole("button", { name: "Explain this proposal" }),
+    )
+
+    const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit]
+    expect(url).toBe("/dashboard/rebalance/explain")
+    expect(JSON.parse(String(init.body))).toEqual({
+      scope: "all",
+      style: "simple",
+    })
+  })
+
   it("explains a failure with a way forward", async () => {
     fetchMock.mockResolvedValueOnce(
       new Response(

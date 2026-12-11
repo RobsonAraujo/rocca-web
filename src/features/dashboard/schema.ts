@@ -18,7 +18,8 @@ export const askRequestSchema = z.object({
     .refine((turns) => turns.at(-1)?.role === "user", {
       message: "The last turn must be the user's question.",
     }),
-  style: z.enum(["standard", "simple"]).default("standard"),
+  // Plain English unless the user switches it off: Rocca is for beginners.
+  style: z.enum(["standard", "simple"]).default("simple"),
 })
 
 export type AskRequest = z.infer<typeof askRequestSchema>

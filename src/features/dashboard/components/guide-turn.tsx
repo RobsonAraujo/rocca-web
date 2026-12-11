@@ -27,6 +27,8 @@ import { cn } from "@/lib/utils"
 import { dashboardContent } from "../content"
 import type { Turn } from "../conversation"
 
+import { useGuide } from "./guide-provider"
+
 const copy = dashboardContent.guide
 
 const bubble = "rounded-2xl px-4 py-3 text-sm leading-relaxed text-pretty"
@@ -90,13 +92,13 @@ export function GuideTurn({
             <AnswerBlocks show={turn.show} proposal={turn.proposal} />
           )}
           {turn.proposal && (
-            <Link
+            <ChatLink
               href={routes.rebalance}
               className="inline-flex items-center gap-1 text-sm font-medium text-lichen underline-offset-4 hover:underline"
             >
               {copy.seeProposal}
               <ArrowRightIcon aria-hidden className="size-3.5" />
-            </Link>
+            </ChatLink>
           )}
           {turn.ai.waitedSeconds > 5 && (
             <p className="font-mono text-eyebrow text-forest-muted uppercase">
@@ -107,6 +109,12 @@ export function GuideTurn({
       )}
     </li>
   )
+}
+
+/** A link out of the chat: it closes the dialog so the page shows. */
+function ChatLink(props: React.ComponentProps<typeof Link>) {
+  const { close } = useGuide()
+  return <Link {...props} onClick={close} />
 }
 
 function ErrorBubble({
@@ -133,21 +141,21 @@ function ErrorBubble({
           </Button>
         )}
         {error.code === "not_connected" && (
-          <Link
+          <ChatLink
             href={routes.connectBrokerage}
             className="text-sm font-medium text-lichen underline-offset-4 hover:underline"
           >
             {rebalanceContent.connect}
-          </Link>
+          </ChatLink>
         )}
         {(error.code === "ai_rate_limited" ||
           error.code === "ai_not_configured") && (
-          <Link
+          <ChatLink
             href={routes.rebalance}
             className="text-sm font-medium text-lichen underline-offset-4 hover:underline"
           >
             {rebalanceContent.goRebalance}
-          </Link>
+          </ChatLink>
         )}
       </div>
     </div>

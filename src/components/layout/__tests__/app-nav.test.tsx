@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import { activeHref, AppNav, AppTabBar } from "../app-nav"
+import { activeHref, AppNav, AppTabBar, AppTabButton } from "../app-nav"
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard/brokerages/connect",
@@ -42,6 +42,31 @@ describe.each([
     )
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute(
       "aria-current",
+    )
+  })
+})
+
+describe("AppTabBar with an action", () => {
+  it("puts the action in the middle, between the links", () => {
+    render(
+      <AppTabBar
+        items={items}
+        label="Main"
+        action={<AppTabButton icon={<svg />} label="Ask" />}
+      />,
+    )
+
+    const cells = within(
+      screen.getByRole("navigation", { name: "Main" }),
+    ).getAllByRole("listitem")
+    expect(cells.map((cell) => cell.textContent)).toEqual([
+      "Overview",
+      "Ask",
+      "Connect",
+    ])
+    expect(screen.getByRole("button", { name: "Ask" })).toHaveAttribute(
+      "type",
+      "button",
     )
   })
 })

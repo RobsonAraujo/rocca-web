@@ -51,7 +51,8 @@ export function RoccasTake({
   aiTier: AiTierStatus
 }) {
   const [state, setState] = useState<TakeState>({ status: "idle" })
-  const [simple, setSimple] = useState(false)
+  // On by default: Rocca is for people new to investing.
+  const [simple, setSimple] = useState(true)
   const { post, abort } = useAbortablePost()
 
   async function explain() {

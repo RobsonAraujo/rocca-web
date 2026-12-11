@@ -142,6 +142,19 @@ describe("AI requests", () => {
     expect(deps.engine.explain).not.toHaveBeenCalled()
   })
 
+  it("explains in plain English unless asked otherwise", async () => {
+    const deps = testDeps()
+    vi.mocked(getRebalanceDeps).mockResolvedValue(deps)
+
+    await handleProposalExplain(post({ scope: "all" }))
+    await handleProposalExplain(post({ scope: "all", style: "standard" }))
+
+    expect(vi.mocked(deps.engine.explain).mock.calls.map((c) => c[1])).toEqual([
+      "simple",
+      "standard",
+    ])
+  })
+
   it("refuses past the daily limit", async () => {
     vi.mocked(getAiQuota).mockReturnValue(createInMemoryQuota(0))
     const deps = testDeps()

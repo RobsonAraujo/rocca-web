@@ -16,6 +16,8 @@ type AppShellProps = {
   status?: React.ReactNode
   /** Right end of the header, e.g. the account menu. */
   actions?: React.ReactNode
+  /** An AppTabButton in the middle of the phone tab bar, e.g. "Ask". */
+  tabAction?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -35,6 +37,7 @@ export function AppShell({
   navLabel = "Main",
   status,
   actions,
+  tabAction,
   children,
 }: AppShellProps) {
   return (
@@ -76,7 +79,14 @@ export function AppShell({
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-[calc(var(--app-inset-bottom)+3rem)] sm:px-6 sm:pt-10">
         {children}
       </main>
-      {nav && <AppTabBar items={nav} label={navLabel} className="sm:hidden" />}
+      {nav && (
+        <AppTabBar
+          items={nav}
+          label={navLabel}
+          action={tabAction}
+          className="sm:hidden"
+        />
+      )}
     </div>
   )
 }

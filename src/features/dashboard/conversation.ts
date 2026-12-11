@@ -30,6 +30,20 @@ export type Turn =
     }
   | { id: string; role: "assistant"; status: "stopped" }
 
+/**
+ * One Ask Rocca conversation, titled by its first question. Kept in memory
+ * for the tab's life only: answers carry portfolio numbers, which we don't
+ * store (docs/snaptrade-rules.md, rule 2).
+ */
+export type Conversation = { id: string; title: string; turns: Turn[] }
+
+/** Whether an answer is on its way in these turns. */
+export function isAnswering(turns: readonly Turn[]): boolean {
+  return turns.some(
+    (turn) => turn.role === "assistant" && turn.status === "pending",
+  )
+}
+
 export type ChatMessage = { role: "user" | "assistant"; content: string }
 
 /**

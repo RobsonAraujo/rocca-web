@@ -10,7 +10,8 @@ import { MAX_QUESTION_LENGTH } from "../schema"
 
 const copy = dashboardContent.guide
 
-const quiet =
+/** A ghost button on Forest that stays out of the way until hovered. */
+export const quiet =
   "rounded-full text-forest-muted hover:bg-forest-foreground/10 hover:text-forest-foreground disabled:opacity-100"
 
 /**
@@ -19,6 +20,7 @@ const quiet =
  * answers; attaching and voice aren't built yet and say so by their state.
  */
 export function GuideComposer({
+  inputRef,
   value,
   onChange,
   onSubmit,
@@ -27,6 +29,8 @@ export function GuideComposer({
   simple,
   onSimpleChange,
 }: {
+  /** The textarea, for focusing it from outside (the dialog, on open). */
+  inputRef?: React.Ref<HTMLTextAreaElement>
   value: string
   onChange: (value: string) => void
   onSubmit: () => void
@@ -51,6 +55,7 @@ export function GuideComposer({
         {copy.inputLabel}
       </label>
       <textarea
+        ref={inputRef}
         id="rocca-guide-input"
         rows={2}
         value={value}

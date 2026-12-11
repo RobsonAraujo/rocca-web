@@ -24,6 +24,29 @@ export const dashboardContent = {
   guide: {
     title: `Ask ${name}`,
     loading: `Loading Ask ${name}…`,
+    /** The phone tab bar's item that opens the chat. */
+    tab: "Ask",
+    open: `Open Ask ${name}`,
+    newChat: "New chat",
+    close: "Close",
+    /** Earlier conversations, kept in this tab only (never stored). */
+    history: {
+      label: "Conversations",
+      show: "History",
+      empty: "Your conversations show up here.",
+      // Why they don't survive a reload, in plain words. Must stay true:
+      // answers carry portfolio numbers, which we don't store
+      // (docs/snaptrade-rules.md, rule 2).
+      note: "Beta: conversations stay in this tab only and clear when you reload the page. We don't save anything about your accounts.",
+      answering: "Answering",
+      remove: (title: string) => `Delete “${title}”`,
+    },
+    /** The Overview card that opens the chat. */
+    entry: {
+      prompt: `Ask ${name} about your money…`,
+      note: `Plain-English answers from your accounts. ${name} can't trade or move money.`,
+      startersLabel: "Questions to start with",
+    },
     mode: "Read-only",
     modeLabel: "Mode: read-only",
     greeting: "What do you want to know about your money?",
@@ -55,11 +78,11 @@ export const dashboardContent = {
       firstName
         ? `Hi ${firstName} — ask me about your accounts in plain English. I answer from your live holdings and the model's numbers, and I can't trade.`
         : `Ask me about your accounts in plain English. I answer from your live holdings and the model's numbers, and I can't trade.`,
-    aiOff: "Turn on AI above to ask questions (beta).",
+    aiOff: "Turn on AI below to ask questions (beta).",
     unavailable: "Answers are off on this server right now.",
     inputLabel: "Your question",
     placeholder: `Ask ${name} about your accounts…`,
-    placeholderOff: "Turn on AI above to ask…",
+    placeholderOff: "Turn on AI to ask…",
     send: "Send",
     attach: "Attach a statement",
     voice: "Ask out loud",

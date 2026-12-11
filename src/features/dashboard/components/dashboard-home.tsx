@@ -4,6 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { dashboardContent as copy } from "../content"
 import { firstName } from "../first-name"
 
+import { GuideEntrySkeleton } from "./guide-entry"
+
 const columns =
   "grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_24rem]"
 
@@ -11,8 +13,9 @@ const columns =
  * The signed-in home, portfolio first: a short greeting by first name, so
  * the total below is the largest thing on screen, then whatever sections
  * the page passes in, laid out flat as a ledger, with
- * `aside` (Ask Rocca) in a sticky column on wide screens and after the
- * portfolio on phones. Real data only: nothing here is simulated.
+ * `aside` (the card that opens Ask Rocca) in a sticky column on wide
+ * screens and after the portfolio on phones. Real data only: nothing here
+ * is simulated.
  */
 export function DashboardHome({
   name,
@@ -54,24 +57,8 @@ export function DashboardHomeSkeleton() {
           </div>
           <GhostWaffle className="animate-pulse" />
         </div>
-        <RoccaGuideSkeleton />
+        <GuideEntrySkeleton />
       </div>
-    </div>
-  )
-}
-
-/** The Ask Rocca card while it loads, on its own or inside the page's. */
-export function RoccaGuideSkeleton() {
-  return (
-    <div
-      className="grid content-start gap-4 rounded-xl bg-forest p-6"
-      aria-busy="true"
-    >
-      <span className="sr-only">{copy.guide.loading}</span>
-      <Skeleton className="h-8 w-32 bg-forest-foreground/10" />
-      <Skeleton className="h-14 w-full bg-forest-foreground/10" />
-      <Skeleton className="h-20 w-full bg-forest-foreground/10" />
-      <Skeleton className="h-28 w-full bg-forest-foreground/10" />
     </div>
   )
 }

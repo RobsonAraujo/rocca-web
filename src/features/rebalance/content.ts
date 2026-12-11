@@ -297,7 +297,7 @@ export const rebalanceContent = {
     beta: "Beta · AI",
     ask: "Explain this proposal",
     simple: "Explain simply",
-    off: "Turn on AI in Ask Rocca on your dashboard to get a written summary.",
+    off: `Open Ask ${name} and turn on AI to get a written summary.`,
     flagged:
       "The summary didn't pass our checks, so we're not showing it. The numbers above are unaffected.",
     timing: (seconds: number, tier: string) =>

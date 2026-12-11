@@ -70,7 +70,8 @@ export async function handleProposalRun(request: Request): Promise<Response> {
 
 const explainRequestSchema = z.object({
   scope: scopeSchema,
-  style: z.enum(["standard", "simple"]).default("standard"),
+  // Plain English unless the user switches it off: Rocca is for beginners.
+  style: z.enum(["standard", "simple"]).default("simple"),
 })
 
 export type ExplainData = WithoutUsage<
