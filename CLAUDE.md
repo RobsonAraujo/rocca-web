@@ -172,6 +172,7 @@ Breaking SnapTrade's terms can switch off connections for every user. Read [docs
 
 - **Never persist** positions, prices or market values (SnapTrade's "Market Data"): no snapshots, history, server cache or training data. The portfolio is read live. Storing it needs SnapTrade's written authorization, a Privacy Policy update and user consent first.
 - **Never send brokerage data to a third party** (LLM providers, analytics, error tracking) without written consent from the user **and** SnapTrade. Keep it out of prompts, logs and events.
+  - **(beta exception)** AI answers ("Ask Rocca", "Rocca's take") send holdings to the engine's AI provider for users who turn on the AI switch, before SnapTrade's OK ([rule 3](docs/snaptrade-rules.md#3-we-dont-share-data-with-third-parties-ai-providers-included--), [ADR 0007](docs/decisions/0007-portfolio-engine.md)). Don't widen it (no new fields, features or users without the switch). Remind the owner before launch, and whenever a task touches AI or brokerage data.
 - **Analysis is pull-based:** while the app is read-only, portfolio analysis and suggestions run only when the user asks. No proactive alerts until SnapTrade confirms in writing.
 - **No connection without consent:** the server starts the Connection Portal only after a stored acceptance of SnapTrade's End User Terms (unchecked checkbox + separate "Agree and Continue" button).
 - **Never log SnapTrade request URLs:** the `userSecret` travels in the query string. Log the status, error code and `x-request-id` only.

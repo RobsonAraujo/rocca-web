@@ -1,0 +1,269 @@
+{
+  "status": "ok",
+  "as_of": "2026-12-08",
+  "portfolio_value_usd": 6662.45,
+  "risk_profile": "moderate",
+  "risk_calibration": {
+    "mode": "lambda",
+    "lambda": 2.5
+  },
+  "current": {
+    "expected_excess_return_annual": 0.1488,
+    "volatility_annual": 0.3003,
+    "sharpe_estimate": 0.495,
+    "effective_number_of_positions": 2.9,
+    "cash_weight": 0.2251,
+    "risk_contribution": {
+      "NVDA": 0.6099,
+      "TSLA": 0.2614,
+      "AAPL": 0.1287,
+      "VOO": 0.0,
+      "BND": 0.0
+    }
+  },
+  "after_trades": {
+    "expected_excess_return_annual": 0.1163,
+    "volatility_annual": 0.2163,
+    "sharpe_estimate": 0.538,
+    "effective_number_of_positions": 2.19,
+    "cash_weight": 0.0649,
+    "risk_contribution": {
+      "NVDA": 0.5965,
+      "TSLA": 0.0,
+      "AAPL": -0.0,
+      "VOO": 0.3976,
+      "BND": 0.0059
+    }
+  },
+  "trades": [
+    {
+      "ticker": "VOO",
+      "action": "BUY",
+      "shares": 5.784425,
+      "amount_usd": 3852.89,
+      "price": 666.08
+    },
+    {
+      "ticker": "AAPL",
+      "action": "SELL",
+      "shares": 20.5,
+      "amount_usd": 1886.21,
+      "price": 92.01
+    },
+    {
+      "ticker": "TSLA",
+      "action": "SELL",
+      "shares": 25.0,
+      "amount_usd": 1264.75,
+      "price": 50.59
+    },
+    {
+      "ticker": "BND",
+      "action": "BUY",
+      "shares": 13.996784,
+      "amount_usd": 995.59,
+      "price": 71.13
+    },
+    {
+      "ticker": "NVDA",
+      "action": "SELL",
+      "shares": 3.130858,
+      "amount_usd": 629.77,
+      "price": 201.15
+    }
+  ],
+  "position_limits": {
+    "NVDA": {
+      "min_weight": 0.15,
+      "max_weight": 0.25,
+      "target_weight": 0.2,
+      "source": "user_target"
+    },
+    "TSLA": {
+      "min_weight": 0.0,
+      "max_weight": 0.0,
+      "target_weight": 0.0,
+      "source": "not_in_targets_sold"
+    },
+    "AAPL": {
+      "min_weight": 0.0,
+      "max_weight": 0.0,
+      "target_weight": 0.0,
+      "source": "not_in_targets_sold"
+    },
+    "VOO": {
+      "min_weight": 0.55,
+      "max_weight": 0.65,
+      "target_weight": 0.6,
+      "source": "user_target"
+    },
+    "BND": {
+      "min_weight": 0.1,
+      "max_weight": 0.2,
+      "target_weight": 0.15,
+      "source": "user_target"
+    }
+  },
+  "turnover_fraction": 1.2952,
+  "assets": [
+    {
+      "ticker": "NVDA",
+      "action": "SELL",
+      "current_weight": 0.3019,
+      "model_target_weight": 0.2074,
+      "user_target_weight": 0.2,
+      "weight_after_trades": 0.2074,
+      "volatility_annual": 0.6724,
+      "momentum_zscore": -0.49,
+      "expected_excess_return_annual": 0.3321,
+      "of_which_momentum_tilt": -0.0,
+      "of_which_signal_tilt": -0.0,
+      "signal_breakdown": null,
+      "of_which_news_tilt": 0.0004,
+      "news_zscore": 0.04,
+      "news_vol_multiplier": 1.0,
+      "news_evidence": [
+        {
+          "published_at": "2026-11-19T20:42:00+00:00",
+          "source": "Investing.com",
+          "headline": "Nvidia reports record data center revenue",
+          "event_type": "earnings",
+          "direction": 0.5,
+          "confidence": 0.5,
+          "weight": 0.0373,
+          "summary": "Revenue beat estimates and guidance was raised.",
+          "url": "https://www.investing.com/news/stock-market-news/nvidia-record-data-center-revenue",
+          "scheduled_event_date": null
+        }
+      ],
+      "reason_codes": [
+        "high_risk_contribution",
+        "rebalance_to_target",
+        "model_tilt_within_tolerance"
+      ]
+    },
+    {
+      "ticker": "TSLA",
+      "action": "SELL",
+      "current_weight": 0.1898,
+      "model_target_weight": 0.0,
+      "user_target_weight": null,
+      "weight_after_trades": 0.0,
+      "volatility_annual": 0.5562,
+      "momentum_zscore": -1.17,
+      "expected_excess_return_annual": 0.1695,
+      "of_which_momentum_tilt": -0.0,
+      "of_which_signal_tilt": -0.0,
+      "signal_breakdown": null,
+      "of_which_news_tilt": 0.0,
+      "news_zscore": 0.0,
+      "news_vol_multiplier": 1.0,
+      "news_evidence": [],
+      "reason_codes": [
+        "exceeds_max_position_size",
+        "weak_recent_trend",
+        "not_in_target_allocation"
+      ]
+    },
+    {
+      "ticker": "AAPL",
+      "action": "SELL",
+      "current_weight": 0.2831,
+      "model_target_weight": 0.0,
+      "user_target_weight": null,
+      "weight_after_trades": -0.0,
+      "volatility_annual": 0.2445,
+      "momentum_zscore": 1.45,
+      "expected_excess_return_annual": 0.0576,
+      "of_which_momentum_tilt": 0.0,
+      "of_which_signal_tilt": 0.0,
+      "signal_breakdown": null,
+      "of_which_news_tilt": 0.0,
+      "news_zscore": 0.0,
+      "news_vol_multiplier": 1.0,
+      "news_evidence": [],
+      "reason_codes": [
+        "exceeds_max_position_size",
+        "strong_recent_trend",
+        "not_in_target_allocation"
+      ]
+    },
+    {
+      "ticker": "VOO",
+      "action": "BUY",
+      "current_weight": 0.0,
+      "model_target_weight": 0.5783,
+      "user_target_weight": 0.6,
+      "weight_after_trades": 0.5783,
+      "volatility_annual": 0.1737,
+      "momentum_zscore": 0.47,
+      "expected_excess_return_annual": 0.0807,
+      "of_which_momentum_tilt": 0.0,
+      "of_which_signal_tilt": 0.0,
+      "signal_breakdown": null,
+      "of_which_news_tilt": 0.0,
+      "news_zscore": 0.0,
+      "news_vol_multiplier": 1.0,
+      "news_evidence": [],
+      "reason_codes": ["rebalance_to_target", "model_tilt_within_tolerance"]
+    },
+    {
+      "ticker": "BND",
+      "action": "BUY",
+      "current_weight": 0.0,
+      "model_target_weight": 0.1494,
+      "user_target_weight": 0.15,
+      "weight_after_trades": 0.1494,
+      "volatility_annual": 0.0446,
+      "momentum_zscore": -0.25,
+      "expected_excess_return_annual": 0.0047,
+      "of_which_momentum_tilt": -0.0,
+      "of_which_signal_tilt": -0.0,
+      "signal_breakdown": null,
+      "of_which_news_tilt": 0.0,
+      "news_zscore": 0.0,
+      "news_vol_multiplier": 1.0,
+      "news_evidence": [],
+      "reason_codes": ["rebalance_to_target"]
+    }
+  ],
+  "warnings": [
+    "SPAXX: cash-equivalent position counted as cash.",
+    "BTC: security type 'crypto' is not handled by the model; ignored.",
+    "Targets add up to 95.0%; the remaining 5.0% is kept in cash.",
+    "News scored from the data provider's sentiment labels (no LLM): coarse, 3-level sentiment, scheduled event dates not detected."
+  ],
+  "solver_iterations": 37,
+  "prior": "reverse_optimisation(user_targets)",
+  "allocation_mode": "user_targets",
+  "return_model": "momentum",
+  "signal_model": null,
+  "targets_resolved": {
+    "targets": {
+      "VOO": 0.6,
+      "NVDA": 0.2,
+      "BND": 0.15
+    },
+    "cash_target": 0.05,
+    "names": {
+      "S&P 500": "VOO",
+      "NVDA": "NVDA",
+      "BND": "BND"
+    },
+    "tolerance": 0.05,
+    "untargeted_holdings": "sell"
+  },
+  "model_notes": [
+    "Expected returns are model estimates with low confidence; the momentum tilt assumes an information coefficient of 0.0.",
+    "Most of the recommendation is driven by risk (diversification, position size), not by return forecasts.",
+    "Under the CAPM prior only market exposure (beta) earns a premium; single-stock risk is treated as uncompensated, which pushes toward diversification.",
+    "Taxes, tax lots and wash-sale rules are NOT considered.",
+    "Volatility figures are annualised estimates from recent daily data.",
+    "News is used as a small tilt (IC 0.015) and to raise risk estimates around events; most news is priced in quickly, so it rarely drives a trade on its own."
+  ],
+  "coverage": {
+    "unpriced": ["MSFT"],
+    "frozen": [],
+    "fetching": ["MSFT"]
+  }
+}

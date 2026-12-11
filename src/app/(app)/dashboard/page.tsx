@@ -7,14 +7,16 @@ import { PortfolioSection } from "@/features/brokerage/server"
 import {
   dashboardContent,
   DashboardHome,
-  RoccaGuide,
+  RoccaGuideSkeleton,
 } from "@/features/dashboard"
+import { RoccaGuideSection } from "@/features/dashboard/server"
 
 export const metadata: Metadata = { title: dashboardContent.metadataTitle }
 
 // Reads the session, so it streams in behind ./loading.tsx. The portfolio
 // waits on the brokerage, so it streams in behind its own boundary (the only
-// place that reads searchParams).
+// place that reads searchParams). Ask Rocca reads the AI switch per request
+// (never cached), so it has its own boundary too.
 export default async function DashboardPage({
   searchParams,
 }: PageProps<"/dashboard">) {
@@ -22,7 +24,11 @@ export default async function DashboardPage({
   return (
     <DashboardHome
       name={account.fullName}
-      aside={<RoccaGuide name={account.fullName} />}
+      aside={
+        <Suspense fallback={<RoccaGuideSkeleton />}>
+          <RoccaGuideSection name={account.fullName} />
+        </Suspense>
+      }
     >
       <ConnectResultToast />
       <Suspense fallback={<PortfolioSkeleton />}>

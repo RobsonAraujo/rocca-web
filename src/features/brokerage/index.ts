@@ -7,5 +7,12 @@ export {
 } from "./components/connect-brokerage"
 export { ConnectResultToast } from "./components/connect-result-toast"
 export { PortfolioSkeleton } from "./components/portfolio-skeleton"
+export { formatShare } from "./allocation"
 export { brokerageContent } from "./content"
-export type { ConnectBrokerageState } from "./types"
+export { countsIn, totalScope, totalValue } from "./portfolio-summary"
+export type {
+  AccountWithHoldings,
+  ConnectBrokerageState,
+  Portfolio,
+  PositionKind,
+} from "./types"

@@ -23,7 +23,8 @@ describe("PortfolioEmpty", () => {
     ).getAllByRole("listitem")
     expect(account).toHaveTextContent("Create your account (Done)")
     expect(connect).toHaveTextContent("Connect a brokerage")
-    expect(ask).toHaveTextContent("Coming soon")
+    expect(ask).toHaveTextContent("Ask Rocca about your portfolio")
+    expect(ask).not.toHaveTextContent("Coming soon")
     expect(
       screen.getByRole("link", { name: "Connect a brokerage" }),
     ).toHaveAttribute("href", "/dashboard/brokerages/connect")

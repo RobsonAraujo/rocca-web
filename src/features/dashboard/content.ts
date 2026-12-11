@@ -7,17 +7,23 @@ export const dashboardContent = {
   // The app chrome: where you can go and what Rocca is allowed to do.
   shell: {
     navLabel: "Main",
-    nav: { overview: "Overview", connect: "Connect" },
+    nav: {
+      overview: "Overview",
+      rebalance: "Rebalance",
+      plan: "Plan",
+      connect: "Connect",
+    },
     mode: "Read-only",
     modeDescription: `${name} can read your accounts. It can't trade or move money.`,
   },
   greeting: (name: string | null) => (name ? `Welcome, ${name}` : "Welcome"),
   // The agent's chat surface. It states what's true today and invents no
-  // advice: there's no AI yet, and portfolio analysis must stay pull-based
-  // (docs/snaptrade-rules.md). Starters and the sample reply are chrome for
-  // what's coming, not answers.
+  // advice: answers come from the engine's numbers and only run when the
+  // user asks (docs/snaptrade-rules.md, rule 5). AI is a beta exception to
+  // rule 3: off until the user turns it on.
   guide: {
     title: `Ask ${name}`,
+    loading: `Loading Ask ${name}…`,
     mode: "Read-only",
     modeLabel: "Mode: read-only",
     greeting: "What do you want to know about your money?",
@@ -32,26 +38,49 @@ export const dashboardContent = {
         { action: "Trade", what: "Place orders", on: false },
         { action: "Move", what: "Transfers and withdrawals", on: false },
       ],
+      ai: {
+        action: "AI",
+        what: "Reads your holdings to answer",
+        switchLabel: "AI answers (beta)",
+        infoLabel: "About AI answers",
+        info: "Beta test only. Turning this on sends your holdings to our AI provider. We're waiting on SnapTrade's written approval before launch.",
+      },
     },
+    betaBadge: "Beta · AI test",
+    turnedOn: "AI answers on (beta)",
+    turnedOff: "AI answers off",
+    switchFailed: "We couldn't change AI answers. Try again.",
     /** Opening bubble: capability only, never a portfolio claim. */
     intro: (firstName: string | null) =>
       firstName
-        ? `Hi ${firstName} — ask me about your accounts in plain English. Chat is almost here; until then I stay read-only.`
-        : `Ask me about your accounts in plain English. Chat is almost here; until then I stay read-only.`,
+        ? `Hi ${firstName} — ask me about your accounts in plain English. I answer from your live holdings and the model's numbers, and I can't trade.`
+        : `Ask me about your accounts in plain English. I answer from your live holdings and the model's numbers, and I can't trade.`,
+    aiOff: "Turn on AI above to ask questions (beta).",
+    unavailable: "Answers are off on this server right now.",
     inputLabel: "Your question",
     placeholder: `Ask ${name} about your accounts…`,
+    placeholderOff: "Turn on AI above to ask…",
     send: "Send",
     attach: "Attach a statement",
     voice: "Ask out loud",
     explainSimply: "Explain simply",
     soon: "Coming soon",
-    soonNote: `${name} answers from your accounts · Not investment advice`,
+    footnote: `Beta · ${name} answers from your accounts · Not investment advice`,
+    conversationLabel: "Conversation",
+    you: "You",
     starters: [
+      "How risky is my portfolio?",
+      "What's driving my risk?",
+      "Rebalance me to my plan",
       "What's in my accounts?",
-      "How am I allocated?",
-      "What's my biggest holding?",
-      "Explain this like I'm new",
     ],
+    /** When the engine's checks flag the AI's wording. */
+    fallbackAnswer:
+      "I couldn't word that answer safely, so I'm not showing it. The numbers below come straight from the model.",
+    seeProposal: "See the full proposal",
+    stopped: "Stopped waiting. The question still counts toward today's limit.",
+    answeredIn: (seconds: number, tier: string) =>
+      `Answered in ${seconds} s · ${tier} AI tier`,
   },
   error: {
     title: "We couldn't load your dashboard",

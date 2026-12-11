@@ -1,0 +1,23 @@
+import { eyebrowClass } from "@/components/product/section-heading"
+
+import { planContent as copy } from "../content"
+import { getPlanForCurrentUser } from "../page-data"
+
+import { PlanForm } from "./plan-form"
+
+/** The plan editor's page: the saved plan, or the defaults. */
+export async function PlanPage() {
+  const plan = await getPlanForCurrentUser()
+  return (
+    <div className="grid max-w-3xl gap-8">
+      <header className="grid animate-rise gap-2">
+        <p className={eyebrowClass}>{copy.eyebrow}</p>
+        <h1 className="text-title">{copy.title}</h1>
+        <p className="max-w-prose text-pretty text-muted-foreground">
+          {copy.lede}
+        </p>
+      </header>
+      <PlanForm plan={plan} />
+    </div>
+  )
+}

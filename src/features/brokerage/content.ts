@@ -61,7 +61,6 @@ export const brokerageContent = {
       ask: `Ask ${name} about your portfolio`,
     },
     done: "Done",
-    soon: "Coming soon",
     assurance: `Read-only, and ${name} never sees your brokerage password.`,
   },
   portfolio: {

@@ -6,7 +6,6 @@ import { Notice } from "@/components/product/notice"
 import { SectionHeading } from "@/components/product/section-heading"
 import { StepMarker } from "@/components/product/step-marker"
 import { GhostWaffle } from "@/components/product/waffle-chart"
-import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { routes } from "@/config/routes"
 import { cn } from "@/lib/utils"
@@ -43,7 +42,7 @@ export function PortfolioEmpty({
   const steps = [
     { label: copy.steps.account, done: true },
     { label: copy.steps.connect, done: false },
-    { label: copy.steps.ask, done: false, soon: true },
+    { label: copy.steps.ask, done: false },
   ]
 
   return (
@@ -75,14 +74,12 @@ export function PortfolioEmpty({
                   "flex-1",
                   step.done
                     ? "text-muted-foreground line-through decoration-muted-foreground/40"
-                    : !step.soon && "font-medium",
-                  step.soon && "text-muted-foreground",
+                    : "font-medium",
                 )}
               >
                 {step.label}
                 {step.done && <span className="sr-only"> ({copy.done})</span>}
               </span>
-              {step.soon && <Badge variant="outline">{copy.soon}</Badge>}
             </li>
           ))}
         </ol>

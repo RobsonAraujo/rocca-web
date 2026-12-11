@@ -129,4 +129,44 @@ describe("getServerEnv", () => {
       }),
     ).toThrow(/Invalid environment variables/)
   })
+
+  describe("the portfolio engine", () => {
+    const key = "engine-key-0123456789"
+
+    it("reads the engine URL and key together", () => {
+      expect(
+        getServerEnv({
+          ROCCA_ENGINE_URL: "http://127.0.0.1:8000",
+          ROCCA_ENGINE_API_KEY: key,
+        }),
+      ).toEqual({
+        ROCCA_ENGINE_URL: "http://127.0.0.1:8000",
+        ROCCA_ENGINE_API_KEY: key,
+      })
+      expect(
+        getServerEnv({
+          ROCCA_ENGINE_URL: "https://rocca-engine.vercel.app",
+          ROCCA_ENGINE_API_KEY: key,
+        }),
+      ).toMatchObject({ ROCCA_ENGINE_URL: "https://rocca-engine.vercel.app" })
+    })
+
+    it("requires https outside localhost, since the key travels in a header", () => {
+      expect(() =>
+        getServerEnv({
+          ROCCA_ENGINE_URL: "http://rocca-engine.example.com",
+          ROCCA_ENGINE_API_KEY: key,
+        }),
+      ).toThrow(/must use https/)
+    })
+
+    it("fails when only one of the two is set", () => {
+      expect(() =>
+        getServerEnv({ ROCCA_ENGINE_URL: "http://localhost:8000" }),
+      ).toThrow(/ROCCA_ENGINE_URL and ROCCA_ENGINE_API_KEY together/)
+      expect(() => getServerEnv({ ROCCA_ENGINE_API_KEY: key })).toThrow(
+        /ROCCA_ENGINE_URL and ROCCA_ENGINE_API_KEY together/,
+      )
+    })
+  })
 })

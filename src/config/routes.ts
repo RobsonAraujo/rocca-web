@@ -16,6 +16,13 @@ export const routes = {
   brokerageCallback: "/dashboard/brokerages/callback",
   // The dashboard polls it for new SnapTrade events.
   brokerageStatus: "/dashboard/brokerages/status",
+  // The engine's proposal for the user's accounts, and the plan it follows.
+  rebalance: "/dashboard/rebalance",
+  plan: "/dashboard/plan",
+  // POSTed by the Rebalance page and the Ask Rocca chat. Need a session.
+  rebalanceRun: "/dashboard/rebalance/run",
+  rebalanceExplain: "/dashboard/rebalance/explain",
+  guideAsk: "/dashboard/guide/ask",
   // Public: SnapTrade posts its webhooks here (signature-checked).
   snaptradeWebhook: "/api/webhooks/snaptrade",
   privacy: "/privacy",

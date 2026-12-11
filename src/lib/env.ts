@@ -34,6 +34,16 @@ const serverEnvSchema = z
           "BROKERAGE_CREDENTIALS_KEY must be 32 random bytes, base64-encoded (`openssl rand -base64 32`).",
       }),
     ),
+    // The Rocca engine API (proposals, AI answers). Server to server only:
+    // the browser never sees either value. Local: http://127.0.0.1:8000.
+    ROCCA_ENGINE_URL: optional(
+      z.url().refine(isSafeEngineUrl, {
+        error:
+          "ROCCA_ENGINE_URL must use https, except on localhost or 127.0.0.1 (the API key travels in a header).",
+      }),
+    ),
+    // Sent as X-API-Key; the same value as the engine's ROCCA_ENGINE_API_KEY.
+    ROCCA_ENGINE_API_KEY: optional(z.string().min(16)),
   })
   .refine(
     (env) =>
@@ -78,6 +88,23 @@ const serverEnvSchema = z
         "Brokerage connections need NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY.",
     },
   )
+  .refine(
+    (env) =>
+      Boolean(env.ROCCA_ENGINE_URL) === Boolean(env.ROCCA_ENGINE_API_KEY),
+    {
+      error:
+        "Set ROCCA_ENGINE_URL and ROCCA_ENGINE_API_KEY together, or neither (proposals and AI answers off).",
+    },
+  )
+
+function isSafeEngineUrl(value: string) {
+  const url = new URL(value)
+  return (
+    url.protocol === "https:" ||
+    (url.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))
+  )
+}
 
 function brokerageKeys(env: {
   SNAPTRADE_CLIENT_ID?: string

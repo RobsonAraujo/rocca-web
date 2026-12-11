@@ -54,13 +54,24 @@ export function DashboardHomeSkeleton() {
           </div>
           <GhostWaffle className="animate-pulse" />
         </div>
-        <div className="grid content-start gap-4 rounded-xl bg-forest p-6">
-          <Skeleton className="h-8 w-32 bg-forest-foreground/10" />
-          <Skeleton className="h-14 w-full bg-forest-foreground/10" />
-          <Skeleton className="h-20 w-full bg-forest-foreground/10" />
-          <Skeleton className="h-28 w-full bg-forest-foreground/10" />
-        </div>
+        <RoccaGuideSkeleton />
       </div>
+    </div>
+  )
+}
+
+/** The Ask Rocca card while it loads, on its own or inside the page's. */
+export function RoccaGuideSkeleton() {
+  return (
+    <div
+      className="grid content-start gap-4 rounded-xl bg-forest p-6"
+      aria-busy="true"
+    >
+      <span className="sr-only">{copy.guide.loading}</span>
+      <Skeleton className="h-8 w-32 bg-forest-foreground/10" />
+      <Skeleton className="h-14 w-full bg-forest-foreground/10" />
+      <Skeleton className="h-20 w-full bg-forest-foreground/10" />
+      <Skeleton className="h-28 w-full bg-forest-foreground/10" />
     </div>
   )
 }

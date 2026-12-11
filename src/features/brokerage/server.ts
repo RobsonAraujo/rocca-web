@@ -13,11 +13,12 @@ import { BrokerageProviderError } from "./providers/types"
 import {
   currentTermsFor,
   getEventsVersion,
+  getPortfolio,
   hasAcceptedCurrentTerms,
   pruneOldEvents,
   recordWebhookEvent,
 } from "./service"
-import type { ConnectBrokerageState } from "./types"
+import type { ConnectBrokerageState, Portfolio } from "./types"
 
 export { PortfolioSection } from "./components/portfolio-section"
 
@@ -58,6 +59,24 @@ export async function handleBrokerageCallback(
     })
   }
   return dashboardPathFor(result)
+}
+
+/**
+ * For other features' server code (proposals, AI answers): `userId`'s
+ * portfolio, read live from the provider. Never cached or stored
+ * (docs/snaptrade-rules.md, rule 2). The caller checks the session first.
+ * Provider errors are thrown.
+ */
+export async function readPortfolio(
+  userId: string,
+): Promise<
+  | { status: "unavailable" }
+  | { status: "not_connected" }
+  | { status: "ok"; portfolio: Portfolio }
+> {
+  const deps = getBrokerageDeps()
+  if (!deps) return { status: "unavailable" }
+  return getPortfolio(userId, deps)
 }
 
 /** SnapTrade's payloads are a few hundred bytes; anything far bigger is not theirs. */

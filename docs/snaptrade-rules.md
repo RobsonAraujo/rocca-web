@@ -14,12 +14,13 @@ Read this before changing anything that touches brokerage data. The technical de
 
 ## Status legend
 
-| Mark | Meaning                                                 |
-| ---- | ------------------------------------------------------- |
-| ✅   | We follow it today                                      |
-| 🛠️   | Being built                                             |
-| ⏳   | Needed before launch                                    |
-| ⛔   | Not allowed yet. The rule says what has to happen first |
+| Mark | Meaning                                                       |
+| ---- | ------------------------------------------------------------- |
+| ✅   | We follow it today                                            |
+| 🛠️   | Being built                                                   |
+| ⏳   | Needed before launch                                          |
+| ⛔   | Not allowed yet. The rule says what has to happen first       |
+| 🧪   | Beta exception: on for testing, must be settled before launch |
 
 ## The rules
 
@@ -41,7 +42,7 @@ Read this before changing anything that touches brokerage data. The technical de
 2. Our Privacy Policy is updated. Today it promises we don't keep a copy of brokerage data.
 3. Users agree to it.
 
-### 3. We don't share data with third parties, AI providers included ⛔
+### 3. We don't share data with third parties, AI providers included ⛔ 🧪
 
 **What it says.** We may not "mine, re-sell, or re-package" users' data for third parties without written consent from **both** the user **and** SnapTrade. We may only collect data on the user's behalf.
 
@@ -54,6 +55,18 @@ Read this before changing anything that touches brokerage data. The technical de
 
 Until then, brokerage data stays out of prompts, analytics events, logs and error reports.
 
+🧪 **Beta exception (since 2026-12-10).** The repo owner decided to test AI answers during the closed beta, before SnapTrade's written OK. This breaks the rule above on purpose and has to be settled before launch ([ADR 0007](decisions/0007-portfolio-engine.md)).
+
+- **What's on.** "Ask Rocca" on the dashboard and "Rocca's take" on the Rebalance page. They send the user's holdings, weights, risk figures and proposed trades to the AI provider set in `rocca-engine` (Groq, OpenRouter, Anthropic or another). No name, email or account number.
+- **For whom.** Only users who turn on "AI answers (beta)" on the dashboard. It's off by default, and its info icon says it's a test waiting on SnapTrade's approval. The server checks the switch on every request and allows 50 requests per user per day.
+- **How to turn it off.**
+  - For one user: the switch, or set `profiles.ai_access` to false.
+  - For everyone: remove the AI key from the engine's env (it then answers `ai_not_configured`), or remove `ROCCA_ENGINE_URL` from the web's env (this also turns off the Rebalance page).
+- **Reminders.** The server logs `[guide] Beta: AI on; SnapTrade rule 3 approval pending` once per process, and the items are in [Before launch](#before-launch).
+- **Provider.** Read the provider's data terms before real users' data goes to it: free tiers can allow more use of prompts than paid ones. For the beta, prefer a paid tier whose terms say it doesn't train on API data (for example `ANTHROPIC_API_KEY` in the engine).
+
+The Rebalance page without AI doesn't break this rule: the engine is our own service and keeps nothing about the user.
+
 ### 4. We never sell data ✅
 
 **What it says.** We may not "sell, license, or purchase any data obtained from SnapTrade".
@@ -62,7 +75,7 @@ Until then, brokerage data stays out of prompts, analytics events, logs and erro
 
 **What it says.** In a read-only app like ours, trade suggestions and portfolio analysis must be "pull-based": they happen because the user asked for them.
 
-**What we do.** Nothing in Rocca analyzes a portfolio on its own.
+**What we do.** Nothing in Rocca analyzes a portfolio on its own. The Rebalance page runs a proposal only when the user presses "Run proposal", and "Ask Rocca" answers only a question the user sent.
 
 ⛔ **Proactive AI alerts or unprompted suggestions** about a user's portfolio need two things first:
 
@@ -165,20 +178,22 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 - Let users connect brokerages read-only, through SnapTrade's portal, after they accept SnapTrade's terms (`/dashboard/brokerages/connect`).
 - Show accounts, cash and positions on the dashboard, read live, with the time SnapTrade last updated them, plus a total of the real US-dollar accounts.
 - Show masked account numbers. SnapTrade only ever gives us the last four digits.
+- Propose a rebalance toward the user's plan, on request, with nothing stored (`/dashboard/rebalance`, `/dashboard/plan`).
+- 🧪 Beta only: AI answers about the user's portfolio, for users who turn them on (see rule 3).
 - Let users reconnect a broken connection and disconnect any connection.
 - Build and test for free with the test key: a simulated "SANDBOX" brokerage plus up to 5 real connections.
 
 ## What we can't do yet, and what unlocks it
 
-| We want to                                             | Unlocked by                                                                    |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Portfolio history charts, or any stored portfolio data | SnapTrade's written authorization, an updated Privacy Policy, user consent     |
-| Train or tune a model on users' portfolios             | Same as above, plus anonymization                                              |
-| Send portfolio data to an AI provider                  | SnapTrade's written OK and user consent. Send only the fields needed           |
-| Proactive alerts or suggestions                        | SnapTrade's written confirmation, and RIA registration for personalized advice |
-| Place orders                                           | RIA registration, MFA, Real-time plan, trading connections, per-order consent  |
-| Let real users connect                                 | Production access, paid plan, the items in [Before launch](#before-launch)     |
-| Open sign-up to everyone                               | A higher rate limit, webhooks, monitoring                                      |
+| We want to                                                               | Unlocked by                                                                    |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Portfolio history charts, or any stored portfolio data                   | SnapTrade's written authorization, an updated Privacy Policy, user consent     |
+| Train or tune a model on users' portfolios                               | Same as above, plus anonymization                                              |
+| Send portfolio data to an AI provider (🧪 beta exception on, see rule 3) | SnapTrade's written OK and user consent. Send only the fields needed           |
+| Proactive alerts or suggestions                                          | SnapTrade's written confirmation, and RIA registration for personalized advice |
+| Place orders                                                             | RIA registration, MFA, Real-time plan, trading connections, per-order consent  |
+| Let real users connect                                                   | Production access, paid plan, the items in [Before launch](#before-launch)     |
+| Open sign-up to everyone                                                 | A higher rate limit, webhooks, monitoring                                      |
 
 ## Before launch
 
@@ -194,6 +209,12 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 - [ ] A higher API limit, if needed.
 - [ ] A per-user limit on starting connections (each connected user costs money).
 - [ ] Lawyer review: GLBA (the FTC Safeguards Rule) and whether Brazil's LGPD applies.
+- [ ] 🧪 SnapTrade's written OK for sending portfolio data to an AI provider, or AI off for everyone (rule 3).
+- [ ] 🧪 A versioned record of each user's AI consent, append-only like `brokerage_consents`. Today the switch keeps only its current value and when it changed.
+- [ ] 🧪 A paid AI tier whose terms say it doesn't train on our prompts.
+- [ ] The final disclaimer on proposals and AI answers, reviewed (today a placeholder in `rebalance/content.ts`).
+- [ ] A rate limit on proposals (`/dashboard/rebalance/run`). Today only AI requests have one, 50 per user per day ([ADR 0007](decisions/0007-portfolio-engine.md)).
+- [ ] `rocca-engine` deployed on its production host with its own `ROCCA_ENGINE_API_KEY` (not the local one), and the same key plus its https `ROCCA_ENGINE_URL` in the web's production env.
 
 ## Runbooks
 
@@ -234,6 +255,7 @@ Not sent yet. Record each answer here with the date and who answered.
 4. Can our limit of 250 requests per minute be raised, and to what?
 5. Can we see your SOC 2 Type II report? What do you commit to telling us if SnapTrade has an incident?
 6. Does a retried webhook keep its original `eventTimestamp`? (We accept events up to 24 hours old so retries aren't dropped.)
+7. When a user holds a ticker we have no prices for, our engine fetches its price history from our market-data provider by ticker symbol alone (no quantity, no user). Is that fine?
 
 ## Sources
 
