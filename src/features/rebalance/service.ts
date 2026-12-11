@@ -1,4 +1,5 @@
 import type { Portfolio } from "@/features/brokerage"
+import type { AiTokenUsage } from "@/lib/rate-limit/token-usage"
 
 import { ALL_ACCOUNTS } from "./constants"
 import { buildEngineInput } from "./engine-input"
@@ -124,11 +125,23 @@ export type AiTiming = {
   elapsedSeconds: number
 }
 
+/**
+ * A result as the browser gets it: `usage` (the answer's tokens, for the
+ * per-user log) stays on the server.
+ */
+export type WithoutUsage<T> = T extends unknown ? Omit<T, "usage"> : never
+
 export type ExplainResult =
   | InputProblem
-  | { status: "insufficient_data" }
+  /** The AI still wrote (what's missing), so the answer used tokens. */
+  | { status: "insufficient_data"; usage: AiTokenUsage | null }
   /** `text` is null when the engine's checks flagged it: show nothing. */
-  | { status: "ok"; text: string | null; ai: AiTiming }
+  | {
+      status: "ok"
+      text: string | null
+      ai: AiTiming
+      usage: AiTokenUsage | null
+    }
 
 /**
  * "Rocca's take": an AI summary of a fresh proposal for `scope`. The text is
@@ -147,7 +160,10 @@ export async function explainFor(
     prepared.input,
     style,
   )
-  if (recommendation.status !== "ok") return { status: "insufficient_data" }
+  const usage = usageOf(explanation.ai)
+  if (recommendation.status !== "ok") {
+    return { status: "insufficient_data", usage }
+  }
 
   const { checks } = explanation
   const passes =
@@ -158,6 +174,7 @@ export async function explainFor(
     status: "ok",
     text: passes ? explanation.text.trim() : null,
     ai: timingOf(explanation.ai),
+    usage,
   }
 }
 
@@ -172,6 +189,7 @@ export type AnswerResult =
       /** Null when nothing in the portfolio could be modelled. */
       proposal: Proposal | null
       ai: AiTiming
+      usage: AiTokenUsage | null
     }
 
 /**
@@ -201,6 +219,7 @@ export async function answerFor(
     show: proposal ? showable(reply.show, reply.recommendation) : [],
     proposal,
     ai: timingOf(reply.ai),
+    usage: usageOf(reply.ai),
   }
 }
 
@@ -219,5 +238,18 @@ function timingOf(ai: EngineAiMeta): AiTiming {
     tier: ai.tier,
     waitedSeconds: Math.round(ai.waited_seconds),
     elapsedSeconds: Math.round(ai.elapsed_seconds),
+  }
+}
+
+/** The answer's tokens, or null when the provider didn't report any. */
+function usageOf(ai: EngineAiMeta): AiTokenUsage | null {
+  const input = ai.input_tokens ?? null
+  const output = ai.output_tokens ?? null
+  if (input === null && output === null) return null
+  return {
+    provider: ai.provider,
+    model: ai.model,
+    inputTokens: input ?? 0,
+    outputTokens: output ?? 0,
   }
 }

@@ -20,16 +20,15 @@ import {
   STOP_AI_NOTE,
 } from "../content"
 import { type ApiError, readApiResult } from "../feedback"
-import type { ExplainResult } from "../service"
+import type { ExplainResult, WithoutUsage } from "../service"
 import type { AiTierStatus } from "../types"
 
 import { FeedbackNotice } from "./feedback-notice"
 
 const copy = rebalanceContent.take
 
-type ExplainData = Extract<
-  ExplainResult,
-  { status: "ok" | "insufficient_data" }
+type ExplainData = WithoutUsage<
+  Extract<ExplainResult, { status: "ok" | "insufficient_data" }>
 >
 
 type TakeState =

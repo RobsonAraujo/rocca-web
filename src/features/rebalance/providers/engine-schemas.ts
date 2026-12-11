@@ -51,6 +51,10 @@ export const aiMetaSchema = z.object({
   tier: z.enum(["free", "paid", "local"]),
   waited_seconds: z.number().nonnegative(),
   elapsed_seconds: z.number().nonnegative(),
+  // What the provider reported for this answer; absent from an older engine
+  // and null when the provider doesn't report usage.
+  input_tokens: z.number().int().nonnegative().nullish(),
+  output_tokens: z.number().int().nonnegative().nullish(),
 })
 
 export const recommendationSchema = z.object({

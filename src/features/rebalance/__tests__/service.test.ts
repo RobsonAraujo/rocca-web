@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { PortfolioReadError } from "../errors"
+import type { EngineAiMeta } from "../providers/engine-schemas"
 import { EngineError, type PortfolioEngine } from "../providers/types"
 import {
   answerFor,
@@ -14,6 +15,7 @@ import {
 import {
   account,
   aiMeta,
+  aiUsage,
   fakeEngine,
   portfolio,
   recommendationFixture,
@@ -91,10 +93,11 @@ describe("explainFor", () => {
       forbidden_phrases: string[]
       has_disclaimer: boolean
     }>,
+    { ai = aiMeta, status = "ok" }: { ai?: EngineAiMeta; status?: string } = {},
   ) {
     return fakeEngine({
       explain: async () => ({
-        recommendation: recommendationFixture(),
+        recommendation: { ...recommendationFixture(), status },
         explanation: {
           text: "  **Summary.** This is not investment advice.  ",
           checks: {
@@ -104,7 +107,7 @@ describe("explainFor", () => {
             has_disclaimer: true,
             ...checks,
           },
-          ai: aiMeta,
+          ai,
         },
       }),
     })
@@ -121,6 +124,7 @@ describe("explainFor", () => {
       status: "ok",
       text: "**Summary.** This is not investment advice.",
       ai: { tier: "free", waitedSeconds: 12, elapsedSeconds: 15 },
+      usage: aiUsage,
     })
 
     for (const checks of [
@@ -136,6 +140,40 @@ describe("explainFor", () => {
       )
       expect(flagged).toMatchObject({ status: "ok", text: null })
     }
+  })
+
+  it("keeps the tokens of an answer about missing data, which still used them", async () => {
+    const result = await explainFor(
+      testUserId,
+      "all",
+      "standard",
+      testDeps(undefined, engineWith({}, { status: "insufficient_data" })),
+    )
+    expect(result).toEqual({ status: "insufficient_data", usage: aiUsage })
+  })
+
+  it("has no usage when the provider reported no tokens", async () => {
+    const unreported = { ...aiMeta, input_tokens: null, output_tokens: null }
+    const result = await explainFor(
+      testUserId,
+      "all",
+      "standard",
+      testDeps(undefined, engineWith({}, { ai: unreported })),
+    )
+    expect(result).toMatchObject({ status: "ok", usage: null })
+
+    const partial = await explainFor(
+      testUserId,
+      "all",
+      "standard",
+      testDeps(
+        undefined,
+        engineWith({}, { ai: { ...aiMeta, input_tokens: null } }),
+      ),
+    )
+    expect(partial).toMatchObject({
+      usage: { ...aiUsage, inputTokens: 0, outputTokens: 187 },
+    })
   })
 })
 
@@ -169,6 +207,7 @@ describe("answerFor", () => {
       status: "ok",
       answer: "Your swing is **30%**.",
       show: ["risk", "trades"],
+      usage: aiUsage,
     })
     expect(result.status === "ok" && result.proposal?.trades).toHaveLength(5)
     expect(engine.chat.mock.calls[0]?.[2]).toEqual({

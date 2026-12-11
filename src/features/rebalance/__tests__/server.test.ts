@@ -1,21 +1,34 @@
 // @vitest-environment node
+import { after } from "next/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { hasAiAccess } from "@/features/account/server"
 import { verifySession } from "@/lib/auth/session"
 import { createInMemoryQuota } from "@/lib/rate-limit/daily-quota"
-import { getAiQuota } from "@/lib/rate-limit"
+import { createInMemoryAiTokenLog } from "@/lib/rate-limit/token-usage"
+import { getAiQuota, getAiTokenLog } from "@/lib/rate-limit"
 
 import { getRebalanceDeps } from "../dependencies"
+import type { EngineAiMeta } from "../providers/engine-schemas"
 import {
   answerQuestion,
   handleProposalExplain,
   handleProposalRun,
 } from "../server"
 
-import { testDeps, testUserId } from "./test-utils"
+import {
+  aiMeta,
+  aiUsage,
+  fakeEngine,
+  recommendationFixture,
+  testDeps,
+  testUserId,
+} from "./test-utils"
 
-vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }))
+vi.mock("next/server", () => ({
+  connection: vi.fn(async () => {}),
+  after: vi.fn((task: () => Promise<void>) => task()),
+}))
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }))
 vi.mock("@/lib/auth/session", () => ({
   verifySession: vi.fn(),
@@ -23,7 +36,10 @@ vi.mock("@/lib/auth/session", () => ({
 }))
 vi.mock("@/features/account/server", () => ({ hasAiAccess: vi.fn() }))
 vi.mock("@/features/brokerage/server", () => ({ readPortfolio: vi.fn() }))
-vi.mock("@/lib/rate-limit", () => ({ getAiQuota: vi.fn() }))
+vi.mock("@/lib/rate-limit", () => ({
+  getAiQuota: vi.fn(),
+  getAiTokenLog: vi.fn(),
+}))
 vi.mock("../dependencies", () => ({ getRebalanceDeps: vi.fn() }))
 
 const session = {
@@ -45,6 +61,7 @@ beforeEach(() => {
   vi.mocked(getRebalanceDeps).mockResolvedValue(testDeps())
   vi.mocked(hasAiAccess).mockResolvedValue(true)
   vi.mocked(getAiQuota).mockReturnValue(createInMemoryQuota(50))
+  vi.mocked(getAiTokenLog).mockReturnValue(createInMemoryAiTokenLog())
   vi.spyOn(console, "warn").mockImplementation(() => {})
   vi.spyOn(console, "error").mockImplementation(() => {})
 })
@@ -142,5 +159,121 @@ describe("AI requests", () => {
       retryAfterSeconds: null,
     })
     expect(deps.engine.chat).not.toHaveBeenCalled()
+  })
+})
+
+describe("AI token usage", () => {
+  const ask = [{ role: "user" as const, content: "Where is my risk?" }]
+
+  /** An engine whose AI answers used `ai`'s tokens. */
+  function answeringEngine(ai: EngineAiMeta = aiMeta) {
+    return fakeEngine({
+      explain: async () => ({
+        recommendation: recommendationFixture(),
+        explanation: {
+          text: "Sells TSLA. This is not investment advice.",
+          checks: {
+            missing_traded_tickers: [],
+            unknown_tickers_mentioned: [],
+            forbidden_phrases: [],
+            has_disclaimer: true,
+          },
+          ai,
+        },
+      }),
+      chat: async () => ({
+        answer: "Mostly NVDA.",
+        show: ["risk"],
+        checks: { forbidden_phrases: [], unknown_tickers_mentioned: [] },
+        ai,
+        recommendation: recommendationFixture(),
+      }),
+    })
+  }
+
+  /** Waits for the work scheduled with after(). */
+  async function afterResponse() {
+    await Promise.all(vi.mocked(after).mock.results.map((r) => r.value))
+  }
+
+  it("records an answer's tokens after responding, and never sends them to the browser", async () => {
+    const log = createInMemoryAiTokenLog()
+    vi.mocked(getAiTokenLog).mockReturnValue(log)
+    vi.mocked(getRebalanceDeps).mockResolvedValue(
+      testDeps(undefined, answeringEngine()),
+    )
+
+    const answer = await answerQuestion(testUserId, ask, "standard")
+    const response = await handleProposalExplain(post({ scope: "all" }))
+    await afterResponse()
+
+    expect(answer.status).toBe("ok")
+    expect(response.status).toBe(200)
+    expect(answer.status === "ok" && answer.data).not.toHaveProperty("usage")
+    const body = (await response.json()) as { data: object }
+    expect(body.data).not.toHaveProperty("usage")
+    expect(log.rows()).toEqual([
+      expect.objectContaining({
+        userId: testUserId,
+        ...aiUsage,
+        inputTokens: 2 * aiUsage.inputTokens,
+        outputTokens: 2 * aiUsage.outputTokens,
+        answers: 2,
+      }),
+    ])
+  })
+
+  it("records nothing when the provider reported no tokens", async () => {
+    const log = createInMemoryAiTokenLog()
+    vi.mocked(getAiTokenLog).mockReturnValue(log)
+    vi.mocked(getRebalanceDeps).mockResolvedValue(
+      testDeps(
+        undefined,
+        answeringEngine({ ...aiMeta, input_tokens: null, output_tokens: null }),
+      ),
+    )
+
+    const answer = await answerQuestion(testUserId, ask, "standard")
+
+    expect(answer.status).toBe("ok")
+    expect(after).not.toHaveBeenCalled()
+    expect(log.rows()).toEqual([])
+  })
+
+  it("still answers when recording fails, and logs no user data", async () => {
+    vi.mocked(getAiTokenLog).mockReturnValue({
+      record: async () => {
+        throw new Error("database down")
+      },
+    })
+    vi.mocked(getRebalanceDeps).mockResolvedValue(
+      testDeps(undefined, answeringEngine()),
+    )
+
+    const answer = await answerQuestion(testUserId, ask, "standard")
+    await afterResponse()
+
+    expect(answer.status).toBe("ok")
+    expect(console.error).toHaveBeenCalledWith(
+      "[rebalance] Couldn't record AI token usage",
+      { name: "Error" },
+    )
+  })
+
+  it("records nothing for a request refused before the AI", async () => {
+    const log = createInMemoryAiTokenLog()
+    vi.mocked(getAiTokenLog).mockReturnValue(log)
+    vi.mocked(getRebalanceDeps).mockResolvedValue(
+      testDeps(undefined, answeringEngine()),
+    )
+
+    vi.mocked(hasAiAccess).mockResolvedValue(false)
+    await answerQuestion(testUserId, ask, "standard")
+    vi.mocked(hasAiAccess).mockResolvedValue(true)
+    vi.mocked(getAiQuota).mockReturnValue(createInMemoryQuota(0))
+    await answerQuestion(testUserId, ask, "standard")
+
+    expect(after).not.toHaveBeenCalled()
+    expect(log.rows()).toEqual([])
   })
 })

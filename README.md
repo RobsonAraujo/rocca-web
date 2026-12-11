@@ -443,6 +443,20 @@ Webhooks em produção (uma vez, antes de abrir as conexões):
 
 Apagar a conta de um usuário: apague o usuário no SnapTrade **antes** de apagar no Supabase (ver o runbook em [`docs/snaptrade-rules.md`](docs/snaptrade-rules.md)).
 
+### Uso de IA por usuário
+
+Cada resposta de IA (Ask Rocca e "Rocca's take") grava, depois de responder, os tokens que usou em `ai_token_usage`: um registro por usuário, dia (UTC), provedor e modelo. São só contagens, nunca o conteúdo. A tabela fica fechada para a API; leia no SQL editor do Supabase:
+
+```sql
+select user_id, date_trunc('month', day)::date as month, provider, model,
+       sum(answers) as answers, sum(input_tokens) as input, sum(output_tokens) as output
+from public.ai_token_usage
+group by 1, 2, 3, 4
+order by month desc, input + output desc;
+```
+
+Para o total por usuário, tire `provider` e `model` do `group by`. Para o custo, multiplique os tokens de cada modelo pelo preço dele. O limite por usuário hoje é de 50 pedidos por dia (`ai_usage`); ainda não há limite de tokens por mês ([ADR 0007](docs/decisions/0007-portfolio-engine.md)).
+
 ### Deploy do schema em produção
 
 **Feito por uma pessoa, depois de validar localmente.** Pré-requisito: `supabase login` com a conta dona do projeto de prod.

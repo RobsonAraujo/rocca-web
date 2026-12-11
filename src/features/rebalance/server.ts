@@ -1,11 +1,11 @@
 import "server-only"
 
-import { connection } from "next/server"
+import { after, connection } from "next/server"
 import { z } from "zod"
 
 import { hasAiAccess } from "@/features/account/server"
 import { verifySession } from "@/lib/auth/session"
-import { getAiQuota } from "@/lib/rate-limit"
+import { type AiTokenUsage, getAiQuota, getAiTokenLog } from "@/lib/rate-limit"
 import { readJsonBody } from "@/lib/validation/json-body"
 
 import { getRebalanceDeps } from "./dependencies"
@@ -25,6 +25,7 @@ import {
   explainFor,
   type ExplainResult,
   proposeFor,
+  type WithoutUsage,
 } from "./service"
 
 /* What app/ and other features call on the server. Client-safe pieces are in ./index.ts. */
@@ -72,9 +73,8 @@ const explainRequestSchema = z.object({
   style: z.enum(["standard", "simple"]).default("standard"),
 })
 
-export type ExplainData = Extract<
-  ExplainResult,
-  { status: "ok" } | { status: "insufficient_data" }
+export type ExplainData = WithoutUsage<
+  Extract<ExplainResult, { status: "ok" } | { status: "insufficient_data" }>
 >
 
 /** POST /dashboard/rebalance/explain: "Rocca's take", with AI (beta). */
@@ -95,8 +95,17 @@ export async function handleProposalExplain(
     if (denied) return apiResponse(denied)
 
     const result = await explainFor(user.id, body.scope, body.style, deps)
-    if (result.status === "ok" || result.status === "insufficient_data") {
-      return apiResponse<ExplainData>({ status: "ok", data: result })
+    if (result.status === "ok") {
+      const { usage, ...data } = result
+      recordTokens(user.id, usage)
+      return apiResponse<ExplainData>({ status: "ok", data })
+    }
+    if (result.status === "insufficient_data") {
+      recordTokens(user.id, result.usage)
+      return apiResponse<ExplainData>({
+        status: "ok",
+        data: { status: "insufficient_data" },
+      })
     }
     return apiResponse(feedbackForProblem(result))
   } catch (error) {
@@ -104,7 +113,7 @@ export async function handleProposalExplain(
   }
 }
 
-export type AnswerData = Extract<AnswerResult, { status: "ok" }>
+export type AnswerData = WithoutUsage<Extract<AnswerResult, { status: "ok" }>>
 
 /**
  * For the Ask Rocca chat: an AI answer about the signed-in user's whole
@@ -123,11 +132,30 @@ export async function answerQuestion(
     if (denied) return denied
 
     const result = await answerFor(userId, messages, style, deps)
-    if (result.status === "ok") return { status: "ok", data: result }
-    return feedbackForProblem(result)
+    if (result.status !== "ok") return feedbackForProblem(result)
+    const { usage, ...data } = result
+    recordTokens(userId, usage)
+    return { status: "ok", data }
   } catch (error) {
     return feedbackForError(error, "[guide]")
   }
+}
+
+/**
+ * Counts an AI answer's tokens for the user (by provider and model), after
+ * the response is sent. A failure here is logged and never reaches the user.
+ */
+function recordTokens(userId: string, usage: AiTokenUsage | null): void {
+  if (!usage) return
+  after(async () => {
+    try {
+      await getAiTokenLog().record(userId, usage)
+    } catch (error) {
+      console.error(`${LOG} Couldn't record AI token usage`, {
+        name: error instanceof Error ? error.name : typeof error,
+      })
+    }
+  })
 }
 
 let betaLogged = false

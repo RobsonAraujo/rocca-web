@@ -5,6 +5,7 @@ import {
   recommendationFixture,
 } from "@/features/rebalance/__tests__/test-utils"
 
+import { aiMetaSchema } from "../engine-schemas"
 import { createRoccaEngine } from "../rocca-engine"
 import { EngineError, type EngineInput } from "../types"
 
@@ -82,11 +83,26 @@ describe("createRoccaEngine", () => {
     )
 
     expect(recommendation.trades).toHaveLength(5)
-    expect(explanation).toMatchObject({ text: "Text", ai: { tier: "free" } })
+    expect(explanation).toMatchObject({
+      text: "Text",
+      ai: { tier: "free", input_tokens: 2051, output_tokens: 187 },
+    })
     expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
       explain: true,
       explain_style: "simple",
     })
+  })
+
+  it("accepts AI metadata without token counts (an older engine, or a provider that doesn't report them)", () => {
+    const { input_tokens, output_tokens, ...older } = aiMeta
+    expect([input_tokens, output_tokens]).toEqual([2051, 187])
+    expect(aiMetaSchema.safeParse(older).success).toBe(true)
+    expect(
+      aiMetaSchema.safeParse({ ...aiMeta, input_tokens: null }).success,
+    ).toBe(true)
+    expect(
+      aiMetaSchema.safeParse({ ...aiMeta, output_tokens: -1 }).success,
+    ).toBe(false)
   })
 
   it("maps the engine's error codes, with the provider's wait", async () => {

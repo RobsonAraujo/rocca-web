@@ -117,4 +117,14 @@ export const aiMeta = {
   tier: "free" as const,
   waited_seconds: 12.4,
   elapsed_seconds: 14.6,
+  input_tokens: 2051,
+  output_tokens: 187,
+}
+
+/** What `aiMeta` becomes in the per-user token log. */
+export const aiUsage = {
+  provider: "groq",
+  model: "openai/gpt-oss-120b",
+  inputTokens: 2051,
+  outputTokens: 187,
 }
