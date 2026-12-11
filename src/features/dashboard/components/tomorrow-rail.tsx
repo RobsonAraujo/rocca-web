@@ -6,7 +6,7 @@ import {
   ZapIcon,
 } from "lucide-react"
 
-import { IconTile } from "@/components/product/tone"
+import { IconTile, toneClasses } from "@/components/product/tone"
 import {
   Accordion,
   AccordionContent,
@@ -14,6 +14,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 
 import { dashboardContent } from "../content"
 
@@ -30,7 +31,8 @@ const copy = dashboardContent.tomorrow
 /**
  * 🚩 Static "where Rocca is going" for the demo. Flat ledger trigger (like
  * the rest of the Overview), opens into product previews with a tiny UI
- * demo in each card. See docs/red-flags.md, item 5.
+ * demo in each card. Each moment uses a brand tone. See docs/red-flags.md,
+ * item 5.
  */
 export function TomorrowRail() {
   return (
@@ -108,21 +110,38 @@ function BriefMoment() {
 
 function PlaceMoment() {
   const m = copy.moments.place
+  const tone = toneClasses.brand
   return (
-    <li className="grid gap-0 overflow-hidden rounded-xl border">
+    <li
+      className={cn(
+        "grid gap-0 overflow-hidden rounded-xl ring-1",
+        tone.callout,
+        tone.ring,
+      )}
+    >
       <header className="grid gap-2 p-4 pb-3 sm:p-5 sm:pb-3">
         <div className="flex items-center gap-3">
           <IconTile icon={ZapIcon} tone="brand" size="sm" />
-          <p className="text-sm font-medium">{m.title}</p>
+          <p className={cn("text-sm font-medium", tone.text)}>{m.title}</p>
         </div>
         <p className="text-sm text-pretty text-muted-foreground">{m.body}</p>
       </header>
       <PlaceDemo className="mx-4 mb-3 sm:mx-5" />
-      <div className="grid gap-3 border-t border-border px-4 py-3 sm:px-5">
+      <div
+        className={cn(
+          "grid gap-3 border-t px-4 py-3 sm:px-5",
+          "border-brand/15",
+        )}
+      >
         <ol className="grid gap-2 text-sm">
           {m.steps.map((step, index) => (
             <li key={step} className="flex gap-3">
-              <span className="w-4 shrink-0 font-mono text-eyebrow text-muted-foreground tabular-nums">
+              <span
+                className={cn(
+                  "w-4 shrink-0 font-mono text-eyebrow tabular-nums",
+                  tone.text,
+                )}
+              >
                 {index + 1}
               </span>
               <span className="text-pretty">{step}</span>
@@ -137,17 +156,29 @@ function PlaceMoment() {
 
 function TaxMoment() {
   const m = copy.moments.tax
+  const tone = toneClasses.control
   return (
-    <li className="grid gap-0 overflow-hidden rounded-xl border">
+    <li
+      className={cn(
+        "grid gap-0 overflow-hidden rounded-xl ring-1",
+        tone.callout,
+        tone.ring,
+      )}
+    >
       <header className="grid gap-2 p-4 pb-3 sm:p-5 sm:pb-3">
         <div className="flex items-center gap-3">
           <IconTile icon={ReceiptIcon} tone="control" size="sm" />
-          <p className="text-sm font-medium">{m.title}</p>
+          <p className={cn("text-sm font-medium", tone.text)}>{m.title}</p>
         </div>
         <p className="text-sm text-pretty text-muted-foreground">{m.body}</p>
       </header>
       <TaxDemo className="mx-4 mb-3 sm:mx-5" />
-      <p className="border-t border-border px-4 py-3 text-sm text-pretty text-muted-foreground sm:px-5">
+      <p
+        className={cn(
+          "border-t px-4 py-3 text-sm text-pretty text-muted-foreground sm:px-5",
+          "border-control/15",
+        )}
+      >
         {m.why}
       </p>
     </li>
@@ -156,14 +187,21 @@ function TaxMoment() {
 
 function GoalsMoment() {
   const m = copy.moments.goals
+  const tone = toneClasses.attention
   return (
-    <li className="grid gap-0 overflow-hidden rounded-xl border sm:col-span-2 sm:grid-cols-[minmax(12rem,0.9fr)_minmax(0,1.2fr)]">
-      <GoalsDemo className="border-b border-border sm:border-r sm:border-b-0" />
+    <li
+      className={cn(
+        "grid gap-0 overflow-hidden rounded-xl ring-1 sm:col-span-2 sm:grid-cols-[minmax(12rem,0.9fr)_minmax(0,1.2fr)]",
+        tone.callout,
+        tone.ring,
+      )}
+    >
+      <GoalsDemo className="border-b border-attention/15 sm:border-r sm:border-b-0" />
       <div className="grid gap-3 p-4 sm:p-5">
         <header className="grid gap-2">
           <div className="flex items-center gap-3">
             <IconTile icon={TargetIcon} tone="attention" size="sm" />
-            <p className="text-sm font-medium">{m.title}</p>
+            <p className={cn("text-sm font-medium", tone.text)}>{m.title}</p>
           </div>
           <p className="text-sm text-pretty text-muted-foreground">{m.body}</p>
         </header>
@@ -172,7 +210,12 @@ function GoalsMoment() {
             <p className="font-mono text-sm tabular-nums">{m.saved}</p>
             <p className="text-xs text-muted-foreground">{m.target}</p>
           </div>
-          <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-1 text-xs font-semibold",
+              tone.tile,
+            )}
+          >
             {m.status}
           </span>
         </div>
@@ -185,11 +228,18 @@ function GoalsMoment() {
 
 function BankMoment() {
   const m = copy.bank
+  const tone = toneClasses.learn
   return (
-    <div className="grid gap-3 border-t border-border pt-4">
+    <div
+      className={cn(
+        "grid gap-3 overflow-hidden rounded-xl p-4 ring-1 sm:p-5",
+        tone.callout,
+        tone.ring,
+      )}
+    >
       <div className="flex items-center gap-3">
-        <IconTile icon={LandmarkIcon} tone="brand" size="sm" />
-        <p className="text-sm font-medium">{m.title}</p>
+        <IconTile icon={LandmarkIcon} tone="learn" size="sm" />
+        <p className={cn("text-sm font-medium", tone.text)}>{m.title}</p>
       </div>
       <p className="text-sm text-pretty text-muted-foreground">{m.body}</p>
       <BankDemo />

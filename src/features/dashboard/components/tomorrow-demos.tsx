@@ -1,12 +1,11 @@
 import { CheckIcon, LandmarkIcon, Link2Icon } from "lucide-react"
 
+import { toneClasses } from "@/components/product/tone"
 import { cn } from "@/lib/utils"
 
 import { dashboardContent } from "../content"
 
 const copy = dashboardContent.tomorrow
-
-const frame = "overflow-hidden rounded-xl bg-muted/40 ring-1 ring-foreground/8"
 
 /** Tiny product previews inside each Tomorrow card. Static; no API. */
 
@@ -45,14 +44,22 @@ export function BriefDemo({ className }: { className?: string }) {
 export function PlaceDemo({ className }: { className?: string }) {
   const m = copy.moments.place
   return (
-    <div aria-hidden className={cn(frame, "p-3", className)}>
-      <div className="grid gap-3 rounded-lg bg-card p-3 ring-1 ring-foreground/8">
-        <p className="text-sm font-semibold tracking-tight">{m.demo.heading}</p>
+    <div
+      aria-hidden
+      className={cn(
+        "overflow-hidden rounded-xl bg-brand/[0.08] p-3 ring-1 ring-brand/20",
+        className,
+      )}
+    >
+      <div className="grid gap-3 rounded-lg bg-card p-3 ring-1 ring-brand/15">
+        <p className="text-sm font-semibold tracking-tight text-brand">
+          {m.demo.heading}
+        </p>
         <ul className="grid gap-1.5 text-sm">
           {m.demo.lines.map((line) => (
             <li
               key={line.detail}
-              className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-1.5 first:border-0 first:pt-0"
+              className="flex items-baseline justify-between gap-3 border-t border-brand/10 pt-1.5 first:border-0 first:pt-0"
             >
               <span>
                 <span
@@ -75,7 +82,7 @@ export function PlaceDemo({ className }: { className?: string }) {
           <span className="grid h-9 place-items-center rounded-full bg-brand text-xs font-medium text-brand-foreground">
             {m.byText}
           </span>
-          <span className="grid h-9 place-items-center rounded-full border text-xs font-medium">
+          <span className="grid h-9 place-items-center rounded-full border border-brand/25 bg-brand-50 text-xs font-medium text-brand">
             {m.inApp}
           </span>
         </div>
@@ -87,22 +94,28 @@ export function PlaceDemo({ className }: { className?: string }) {
 export function TaxDemo({ className }: { className?: string }) {
   const m = copy.moments.tax
   return (
-    <div aria-hidden className={cn(frame, "grid gap-2 p-3", className)}>
-      <p className="text-center font-mono text-[0.65rem] text-muted-foreground uppercase">
+    <div
+      aria-hidden
+      className={cn(
+        "grid gap-2 overflow-hidden rounded-xl bg-control/[0.08] p-3 ring-1 ring-control/20",
+        className,
+      )}
+    >
+      <p className="text-center font-mono text-[0.65rem] text-control uppercase">
         {m.trade}
       </p>
       <div className="grid grid-cols-2 gap-2">
-        <div className="grid gap-1 rounded-lg bg-card p-3 ring-2 ring-brand/40">
-          <p className="flex items-center gap-1 font-mono text-[0.65rem] text-brand uppercase">
+        <div className="grid gap-1 rounded-lg bg-card p-3 ring-2 ring-control/35">
+          <p className="flex items-center gap-1 font-mono text-[0.65rem] text-control uppercase">
             <CheckIcon className="size-3" strokeWidth={2.5} />
             {m.demo.pick}
           </p>
           <p className="text-sm font-semibold">{m.account}</p>
-          <p className="text-lg font-medium tracking-tight text-brand tabular-nums">
+          <p className="text-lg font-medium tracking-tight text-control tabular-nums">
             {m.estimate}
           </p>
         </div>
-        <div className="grid gap-1 rounded-lg bg-card/70 p-3 ring-1 ring-foreground/8">
+        <div className="grid gap-1 rounded-lg bg-card/80 p-3 ring-1 ring-foreground/8">
           <p className="font-mono text-[0.65rem] text-muted-foreground uppercase">
             {m.demo.taxable}
           </p>
@@ -121,7 +134,10 @@ export function GoalsDemo({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={cn(frame, "grid justify-items-center gap-3 p-4", className)}
+      className={cn(
+        "grid justify-items-center gap-3 bg-attention/[0.06] p-4",
+        className,
+      )}
     >
       <div className="relative grid size-24 place-items-center">
         <svg viewBox="0 0 96 96" className="size-24 -rotate-90" aria-hidden>
@@ -130,7 +146,7 @@ export function GoalsDemo({ className }: { className?: string }) {
             cy="48"
             r="40"
             fill="none"
-            className="stroke-muted"
+            className="stroke-attention/20"
             strokeWidth="8"
           />
           <circle
@@ -138,13 +154,13 @@ export function GoalsDemo({ className }: { className?: string }) {
             cy="48"
             r="40"
             fill="none"
-            className="stroke-brand"
+            className="stroke-attention"
             strokeWidth="8"
             strokeLinecap="round"
             strokeDasharray={`${0.53 * 2 * Math.PI * 40} ${2 * Math.PI * 40}`}
           />
         </svg>
-        <span className="absolute font-mono text-sm font-semibold tabular-nums">
+        <span className="absolute font-mono text-sm font-semibold text-attention tabular-nums">
           {m.demo.percent}
         </span>
       </div>
@@ -158,17 +174,22 @@ export function GoalsDemo({ className }: { className?: string }) {
 
 export function BankDemo({ className }: { className?: string }) {
   const m = copy.bank.demo
+  const tone = toneClasses.learn
   return (
     <div
       aria-hidden
       className={cn(
-        frame,
-        "flex items-center justify-center gap-2 p-4 sm:gap-3",
+        "flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-learn/[0.08] p-4 ring-1 ring-learn/20 sm:gap-3",
         className,
       )}
     >
       <AccountChip icon={LandmarkIcon} label={m.broker} value={m.brokerValue} />
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+      <span
+        className={cn(
+          "grid size-8 shrink-0 place-items-center rounded-full",
+          tone.tile,
+        )}
+      >
         <Link2Icon className="size-3.5" strokeWidth={2.25} />
         <span className="sr-only">{m.link}</span>
       </span>
@@ -187,8 +208,8 @@ function AccountChip({
   value: string
 }) {
   return (
-    <div className="grid min-w-0 flex-1 gap-1 rounded-lg bg-card p-3 ring-1 ring-foreground/8">
-      <Icon className="size-3.5 text-muted-foreground" aria-hidden />
+    <div className="grid min-w-0 flex-1 gap-1 rounded-lg bg-card p-3 ring-1 ring-learn/15">
+      <Icon className="size-3.5 text-learn" aria-hidden />
       <p className="truncate text-xs text-muted-foreground">{label}</p>
       <p className="font-mono text-sm font-semibold tabular-nums">{value}</p>
     </div>
