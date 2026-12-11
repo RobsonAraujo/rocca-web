@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   aiMeta,
+  checkupFixture,
   recommendationFixture,
 } from "@/features/rebalance/__tests__/test-utils"
 
-import { aiMetaSchema } from "../engine-schemas"
+import { aiMetaSchema, checkupSchema } from "../engine-schemas"
 import { createRoccaEngine } from "../rocca-engine"
 import { EngineError, type EngineInput } from "../types"
 
@@ -45,22 +46,52 @@ function engineAnswering(body: unknown, status = 200) {
 }
 
 describe("createRoccaEngine", () => {
-  it("posts the portfolio with the API key and no AI for a proposal", async () => {
-    const { engine, fetch } = engineAnswering(recommendationFixture())
+  it("posts the portfolio with the API key, and no AI options, for a check-up", async () => {
+    const { engine, fetch } = engineAnswering(checkupFixture())
 
-    const out = await engine.propose(input)
+    const out = await engine.checkup(input)
 
-    expect(out.status).toBe("ok")
+    expect(out).toMatchObject({ status: "ok", level: "needs_attention" })
+    expect(out.insights.map((insight) => insight.code)).toEqual([
+      "risk_above_plan",
+      "concentrated",
+      "high_cash",
+    ])
+    expect(out.recommendation.trades).toHaveLength(5)
     const [url, init] = fetch.mock.calls[0] ?? []
-    expect(url).toBe("http://127.0.0.1:8000/recommendations")
+    expect(url).toBe("http://127.0.0.1:8000/checkup")
     expect(init?.method).toBe("POST")
     expect(new Headers(init?.headers).get("X-API-Key")).toBe(
       "test-key-0123456789",
     )
-    expect(JSON.parse(String(init?.body))).toMatchObject({
-      explain: false,
-      positions: input.positions,
+    const body: unknown = JSON.parse(String(init?.body))
+    expect(body).toEqual(input)
+  })
+
+  it("drops a check-up insight it can't read, and keeps the rest", () => {
+    const parsed = checkupSchema.parse({
+      ...checkupFixture(),
+      insights: [
+        { code: "tax_loss_harvest", severity: "info", params: { x: 1 } },
+        {
+          code: "high_cash",
+          severity: "info",
+          params: { cash_weight: "lots", plan_cash_weight: 0.06 },
+        },
+        { code: "on_plan", severity: "ok" },
+      ],
     })
+    expect(parsed.insights).toEqual([{ code: "on_plan", severity: "ok" }])
+  })
+
+  it("refuses a check-up with an unknown level or no recommendation", () => {
+    const valid = checkupFixture()
+    expect(checkupSchema.safeParse({ ...valid, level: "panic" }).success).toBe(
+      false,
+    )
+    const { recommendation, ...withoutIt } = valid
+    expect(recommendation.status).toBe("ok")
+    expect(checkupSchema.safeParse(withoutIt).success).toBe(false)
   })
 
   it("splits an explained proposal into the numbers and the AI text", async () => {
@@ -119,7 +150,7 @@ describe("createRoccaEngine", () => {
     ] as const
     for (const [body, status, kind] of cases) {
       const { engine } = engineAnswering(body, status)
-      const error = await engine.propose(input).catch((e: unknown) => e)
+      const error = await engine.checkup(input).catch((e: unknown) => e)
       expect(error).toBeInstanceOf(EngineError)
       expect(error).toMatchObject({ kind })
       if (kind === "ai_rate_limited")
@@ -137,20 +168,25 @@ describe("createRoccaEngine", () => {
     const config = { baseUrl: "http://127.0.0.1:8000", apiKey: "k".repeat(16) }
 
     await expect(
-      createRoccaEngine({ ...config, fetch: timeout }).propose(input),
+      createRoccaEngine({ ...config, fetch: timeout }).checkup(input),
     ).rejects.toMatchObject({ kind: "timeout" })
     await expect(
-      createRoccaEngine({ ...config, fetch: down }).propose(input),
+      createRoccaEngine({ ...config, fetch: down }).checkup(input),
     ).rejects.toMatchObject({ kind: "unavailable" })
   })
 
   it("rejects an unexpected response without quoting any of it", async () => {
     const { engine } = engineAnswering({
       status: "ok",
-      trades: [{ ticker: "NVDA", action: "HODL" }],
+      level: "on_track",
+      insights: [],
+      recommendation: {
+        status: "ok",
+        trades: [{ ticker: "NVDA", action: "HODL" }],
+      },
     })
 
-    const error = await engine.propose(input).catch((e: unknown) => e)
+    const error = await engine.checkup(input).catch((e: unknown) => e)
 
     expect(error).toMatchObject({ kind: "invalid_response" })
     expect(String((error as Error).message)).not.toContain("NVDA")

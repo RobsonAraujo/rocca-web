@@ -16,51 +16,49 @@ import {
   type ApiResult,
   HTTP_STATUS,
 } from "./feedback"
-import type { ProposalOutcome } from "./proposal"
+import type { CheckupOutcome } from "./checkup"
 import type { ChatTurn, ExplainStyle } from "./providers/types"
-import { proposalRequestSchema, scopeSchema } from "./schema"
+import { checkupRequestSchema, scopeSchema } from "./schema"
 import {
   type AnswerResult,
   answerFor,
+  checkupFor,
   explainFor,
   type ExplainResult,
-  proposeFor,
   type WithoutUsage,
 } from "./service"
 
 /* What app/ and other features call on the server. Client-safe pieces are in ./index.ts. */
 
 export { PlanPage } from "./components/plan-page"
-export { RebalancePage } from "./components/rebalance-page"
 export {
   getEngineAiTier,
+  getHomeCheckupForCurrentUser,
   getPlanForCurrentUser,
-  getScopeOptionsForCurrentUser,
   isEngineConfigured,
 } from "./page-data"
 
 const LOG = "[rebalance]"
 const MAX_BODY_BYTES = 4 * 1024
 
-/** POST /dashboard/rebalance/run: proposed trades for a scope. No AI. */
-export async function handleProposalRun(request: Request): Promise<Response> {
+/**
+ * POST /dashboard/checkup/run: the check-up for a scope, when the user taps
+ * "Check again" (or "Check my portfolio" with AUTO_CHECKUP off). No AI.
+ */
+export async function handleCheckupRun(request: Request): Promise<Response> {
   await connection()
   const user = await verifySession()
   if (!user) return apiResponse(apiError("signed_out"))
 
-  const body = await readJsonBody(
-    request,
-    proposalRequestSchema,
-    MAX_BODY_BYTES,
-  )
+  const body = await readJsonBody(request, checkupRequestSchema, MAX_BODY_BYTES)
   if (!body) return apiResponse(apiError("invalid"))
 
   try {
     const deps = await getRebalanceDeps()
     if (!deps) return apiResponse(apiError("engine_unavailable"))
-    const result = await proposeFor(user.id, body.scope, deps)
+    const result = await checkupFor(user.id, body.scope, deps)
     if (result.status === "ok" || result.status === "insufficient_data") {
-      return apiResponse<ProposalOutcome>({ status: "ok", data: result })
+      return apiResponse<CheckupOutcome>({ status: "ok", data: result })
     }
     return apiResponse(feedbackForProblem(result))
   } catch (error) {
@@ -162,8 +160,9 @@ function recordTokens(userId: string, usage: AiTokenUsage | null): void {
 let betaLogged = false
 
 /**
- * AI answers send holdings to the AI provider: only for users who turned AI
- * on (a beta exception to SnapTrade rule 3), and within the daily limit.
+ * 🚩 AI answers send holdings to the AI provider: only for users who turned
+ * AI on (a beta exception to SnapTrade rule 3, docs/red-flags.md), and
+ * within the daily limit.
  * The quota is counted before the call, so a request the user stops
  * waiting for still counts.
  */

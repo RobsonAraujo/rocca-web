@@ -103,7 +103,7 @@ describe("toProposal", () => {
 
   it("reads as one verdict and a summary line", () => {
     expect(verdictOf(proposal())).toBe(
-      "This proposal lowers your yearly swing from 30% to 22%",
+      "These moves lower your yearly swing from 30% to 22%",
     )
     expect(summaryOf(proposal())).toBe(
       "5 trades · $8,629 moved · prices as of Dec 8, 2026",

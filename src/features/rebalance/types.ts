@@ -131,12 +131,5 @@ export type Proposal = {
   notes: string[]
 }
 
-/** A short, plain label for the scope, e.g. "All accounts" or "Individual ****8443". */
-export type ScopeOption = {
-  value: ProposalScope
-  label: string
-  valueCents: Cents | null
-}
-
 /** Which AI tier the engine runs on; "unknown" when its health can't be read. */
 export type AiTierStatus = "free" | "paid" | "local" | "none" | "unknown"

@@ -1,15 +1,14 @@
-import type { CSSProperties } from "react"
-
 import { cn } from "@/lib/utils"
 
 import { rebalanceContent } from "../content"
 import { formatShare } from "../format"
 import type { RiskSource } from "../types"
 
+import { BAR_FILLS, ShareBar } from "./share-bar"
+
 const copy = rebalanceContent.sources
 
-/** Validated pair (dataviz validator): labels on every bar carry the values. */
-const fills = { money: "bg-brand-400", risk: "bg-brand" } as const
+const fills = { money: BAR_FILLS.light, risk: BAR_FILLS.strong } as const
 
 /**
  * The signature view: for each holding, its share of the invested money
@@ -53,13 +52,13 @@ export function RiskSources({
                 {source.ticker}
               </span>
               <div aria-hidden className="grid gap-1">
-                <Bar
+                <ShareBar
                   share={source.money / scale}
                   fill={fills.money}
                   label={money}
                   index={index}
                 />
-                <Bar
+                <ShareBar
                   share={source.risk / scale}
                   fill={fills.risk}
                   label={risk}
@@ -70,35 +69,6 @@ export function RiskSources({
           )
         })}
       </ul>
-    </div>
-  )
-}
-
-function Bar({
-  share,
-  fill,
-  label,
-  index,
-}: {
-  share: number
-  fill: string
-  label: string
-  index: number
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <span
-        className={cn("h-2 min-w-0.5 animate-grow-x rounded-r-sm", fill)}
-        style={
-          {
-            width: `${Math.max(share * 85, 0.5)}%`,
-            "--i": index,
-          } as CSSProperties
-        }
-      />
-      <span className="font-mono text-eyebrow text-foreground tabular-nums">
-        {label}
-      </span>
     </div>
   )
 }

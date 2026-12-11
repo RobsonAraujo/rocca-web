@@ -11,10 +11,8 @@ import { askRequestSchema, MAX_QUESTION_LENGTH, MAX_TURNS } from "./schema"
 
 /* What app/ calls on the server. Client-safe pieces are in ./index.ts. */
 
-export {
-  GuideDialogSection,
-  GuideEntrySection,
-} from "./components/guide-sections"
+export { GuideDialogSection } from "./components/guide-sections"
+export { HomeGuideSection } from "./components/home-sections"
 
 /** Room for MAX_TURNS turns of MAX_QUESTION_LENGTH characters, as UTF-8. */
 const MAX_BODY_BYTES = MAX_TURNS * MAX_QUESTION_LENGTH * 4 + 1024

@@ -172,28 +172,6 @@ export const riskProfileContent: Record<
 }
 
 export const rebalanceContent = {
-  metadataTitle: "Rebalance",
-  eyebrow: "Rebalance",
-  title: "Rebalance to your plan",
-  lede: `${name} measures how risky your portfolio is, then proposes trades that bring it back to your plan.`,
-  nothingTraded: "Nothing is traded. You place any orders at your broker.",
-  scopeLabel: "Accounts",
-  allAccounts: "All accounts",
-  paperAccounts: "All paper accounts",
-  run: "Run proposal",
-  runAgain: "Run again",
-  plan: {
-    label: "Your plan",
-    edit: "Edit plan",
-    model: (profile: string) => `${profile} · ${name} picks the mix`,
-    targets: (profile: string, count: number) =>
-      `${profile} · your mix of ${count} ${count === 1 ? "target" : "targets"}`,
-    defaults: "Default plan: Moderate, Rocca picks the mix",
-  },
-  idle: {
-    title: "Ready when you are",
-    body: `${name} reads your accounts live, measures risk over 3 years of prices, and proposes trades to match your plan. It takes a few seconds. Nothing is saved and nothing is traded.`,
-  },
   proposeSteps,
   proposeNotices: [
     { after: 10, text: "Taking longer than usual…" },
@@ -204,9 +182,9 @@ export const rebalanceContent = {
   ],
   verdict: {
     lowers: (from: string, to: string) =>
-      `This proposal lowers your yearly swing from ${from} to ${to}`,
+      `These moves lower your yearly swing from ${from} to ${to}`,
     raises: (from: string, to: string) =>
-      `This proposal raises your yearly swing from ${from} to ${to}, toward your plan`,
+      `These moves raise your yearly swing from ${from} to ${to}, toward your plan`,
     same: (value: string) => `Your yearly swing stays about ${value}`,
     noTrades: "Your portfolio already matches your plan. No trades needed.",
     summary: (trades: number, moved: string) =>
@@ -246,8 +224,8 @@ export const rebalanceContent = {
       `${ticker}: ${money} of your money, ${risk} of your risk`,
   },
   trades: {
-    eyebrow: "Trades",
-    heading: "Proposed trades",
+    eyebrow: "Moves",
+    heading: "Your moves, in order",
     buy: "Buy",
     sell: "Sell",
     shares: (shares: string) => `${shares} sh`,
@@ -262,6 +240,9 @@ export const rebalanceContent = {
     copied: "Trade list copied",
     copyFailed: "Couldn't copy. Select the list and copy it instead.",
     holdsHeading: "Kept as they are",
+    step: (number: number) => `Step ${number}:`,
+    placeIt:
+      "You place each one in your brokerage app. Nothing is traded for you.",
   },
   mix: {
     eyebrow: "Mix",
@@ -271,16 +252,12 @@ export const rebalanceContent = {
     label: (when: string, parts: string) => `${when}: ${parts}`,
   },
   coverage: {
-    title: "Not in this proposal",
+    title: "Not in this check-up",
     notModelled: (items: string) => `Left out: ${items}.`,
     fetching: (tickers: string) =>
-      `We're fetching price history for ${tickers} on our free data plan. This takes a few minutes; run the proposal again to include them.`,
+      `We're fetching price history for ${tickers} on our free data plan. This takes a few minutes; check again to include them.`,
     accountsLeftOut: (count: number) =>
       `${count} ${count === 1 ? "account" : "accounts"} couldn't be read right now and ${count === 1 ? "is" : "are"} left out.`,
-  },
-  insufficient: {
-    title: "Not enough price history yet",
-    body: "We couldn't model any of your holdings yet. If we just started fetching their prices, try again in a few minutes.",
   },
   method: {
     heading: "How this was calculated",
@@ -295,7 +272,7 @@ export const rebalanceContent = {
   take: {
     heading: `${name}'s take`,
     beta: "Beta · AI",
-    ask: "Explain this proposal",
+    ask: "Explain these moves",
     simple: "Explain simply",
     off: `Open Ask ${name} and turn on AI to get a written summary.`,
     flagged:
@@ -304,10 +281,6 @@ export const rebalanceContent = {
       `Answered in ${seconds} s · ${tier} AI tier`,
   },
   disclaimer: PROPOSAL_DISCLAIMER,
-  unavailable: {
-    title: "Proposals are off right now",
-    body: "The proposal engine isn't set up on this server. Your accounts still show on the dashboard.",
-  },
   feedback: {
     signed_out: {
       title: "You're signed out",
@@ -318,7 +291,7 @@ export const rebalanceContent = {
       body: "Refresh the page and try again.",
     },
     engine_unavailable: {
-      title: "Our proposal engine is unavailable",
+      title: "Our check-up engine is unavailable",
       body: "It may be restarting. Try again in a minute.",
     },
     brokerage_unavailable: {
@@ -327,7 +300,7 @@ export const rebalanceContent = {
     },
     not_connected: {
       title: "Connect a brokerage first",
-      body: `${name} needs your holdings to propose anything.`,
+      body: `${name} needs your holdings to check anything.`,
     },
     account_not_found: {
       title: "We can't find that account",
@@ -351,11 +324,11 @@ export const rebalanceContent = {
     },
     ai_rate_limited: {
       title: "Our free AI tier hit its limit for now",
-      body: "Try again in a few minutes. Proposals on the Rebalance page work without AI.",
+      body: "Try again in a few minutes. Your check-up on the Overview works without AI.",
     },
     ai_not_configured: {
       title: "AI isn't set up right now",
-      body: "Proposals on the Rebalance page still work without it.",
+      body: "Your check-up on the Overview still works without it.",
     },
     ai_error: {
       title: "The AI provider had a problem",
@@ -377,7 +350,127 @@ export const rebalanceContent = {
   retryIn: (wait: string) => `The provider asked us to wait ${wait}.`,
   retry: "Try again",
   connect: "Connect a brokerage",
-  goRebalance: "Open Rebalance",
+  goCheckup: "See your check-up",
+} as const
+
+/*
+ * 🚩 The check-up tells the user what to do with their own portfolio: it
+ * reads as personalized advice (Advisers Act). Fine for the demo; before
+ * launch it needs an RIA or a lawyer's OK, or it shows the analysis only
+ * (docs/red-flags.md). Short on purpose: the home is for beginners.
+ */
+export const checkupContent = {
+  title: "Today's check-up",
+  checking: `${name} is checking your portfolio…`,
+  notChecked: "Not checked yet",
+  level: {
+    on_track: "On track",
+    worth_a_look: "Worth a look",
+    needs_attention: "Needs attention",
+  },
+  insights: {
+    label: "What we found",
+    risk_above_plan: {
+      title: "Swings more than your plan",
+      explain: (now: string, plan: string) =>
+        `In a typical year your money moves up or down about ${now}. Your plan aims for about ${plan}.`,
+    },
+    risk_below_plan: {
+      title: "Steadier than your plan",
+      explain: (now: string, plan: string) =>
+        `In a typical year your money moves up or down about ${now}. Your plan allows about ${plan}, for more growth.`,
+    },
+    risk_on_plan: {
+      title: "Risk matches your plan",
+      explain: (now: string, plan: string) =>
+        `In a typical year your money moves up or down about ${now}. Your plan aims for about ${plan}.`,
+    },
+    concentrated: {
+      title: (ticker: string) => `${ticker} is a big bet`,
+      explain: (ticker: string, cap: string, yours: boolean) =>
+        yours
+          ? `Your plan keeps any one holding under ${cap}. ${ticker} is above that.`
+          : `Keeping any one holding under ${cap} means one bad day for it isn't a bad day for you.`,
+    },
+    few_holdings: {
+      title: "Your money sits in few places",
+      explain: (now: string, plan: string) =>
+        `Your risk behaves like ${now} equal holdings. Your plan spreads it like ${plan}.`,
+    },
+    high_cash: {
+      title: (share: string) => `${share} sits in cash`,
+      explain: (plan: string) =>
+        `Cash doesn't swing, but it doesn't grow either. Your plan keeps about ${plan} in cash.`,
+    },
+    on_plan: {
+      title: "Nothing to change today",
+      explain: "Your mix is close to your plan.",
+    },
+    info: (title: string) => `About “${title}”`,
+  },
+  gauge: {
+    label: "Yearly swing",
+    explain:
+      "How much your money typically moves up or down in a year. The shaded band is the range your plan is happy with.",
+    you: "You",
+    plan: "Your plan",
+    summary: (now: string, plan: string, low: string, high: string) =>
+      `Yearly swing: you ${now}, your plan ${plan} (fine from ${low} to ${high})`,
+  },
+  stats: {
+    concentrated: (money: string, risk: string) =>
+      `${money} of your money · ${risk} of your risk`,
+    few_holdings: (now: string, plan: string) =>
+      `Like ${now} holdings · plan ${plan}`,
+    high_cash: (plan: string) => `Plan keeps ${plan}`,
+  },
+  next: {
+    eyebrow: "Do this next",
+    set_plan: {
+      title: "First, set your plan",
+      body: `Tell ${name} how much risk feels right.`,
+      action: "Set my plan",
+    },
+    wait_prices: {
+      title: "Give us a few minutes",
+      body: (tickers: string) => `We're fetching prices for ${tickers}.`,
+    },
+    no_data: {
+      title: "Not enough price history yet",
+      body: "Try again in a few minutes.",
+    },
+    trade: {
+      title: (action: string, shares: string, ticker: string) =>
+        `${action} ${shares} ${ticker}`,
+      amount: (usd: string) => `about ${usd}`,
+    },
+    on_plan: {
+      title: "You're on plan",
+      body: "Nothing to do today.",
+    },
+    why: "Why",
+    seeMoves: (count: number) =>
+      count === 1 ? "See your move" : `See your ${count} moves`,
+  },
+  run: "Check my portfolio",
+  waiting: {
+    title: "Ready for your check-up",
+    body: `${name} reads your accounts live and compares them with your plan. Nothing is saved.`,
+  },
+  off: {
+    title: "Check-ups are off right now",
+    body: "The engine isn't set up on this server. Your accounts still show below.",
+  },
+  checkAgain: "Check again",
+  asOf: (date: string) => `Prices as of ${date}`,
+  footnote: "Beta · Not investment advice",
+  ask: `Ask ${name} about this`,
+  askQuestion: "Walk me through my check-up",
+  sheet: {
+    eyebrow: "Today's check-up",
+    title: "Your moves",
+    close: "Close",
+  },
 } as const
 
 export const planContent = {

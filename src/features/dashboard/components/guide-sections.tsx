@@ -12,7 +12,6 @@ import {
 import { firstName } from "../first-name"
 
 import { GuidePanel } from "./guide-dialog"
-import { GuideEntry } from "./guide-entry"
 
 /**
  * The Ask Rocca dialog's content, with what it reads per request: the
@@ -33,13 +32,4 @@ export async function GuideDialogSection() {
       available={isEngineConfigured()}
     />
   )
-}
-
-/**
- * The Overview card that opens Ask Rocca, told whether a starter can ask
- * right away. Render it inside <Suspense> with GuideEntrySkeleton.
- */
-export async function GuideEntrySection() {
-  const aiOn = await getAiAccessForCurrentUser()
-  return <GuideEntry canAsk={aiOn && isEngineConfigured()} />
 }

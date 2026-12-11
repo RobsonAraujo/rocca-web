@@ -1,9 +1,4 @@
-import {
-  ArrowRightLeftIcon,
-  CompassIcon,
-  LayoutGridIcon,
-  ScaleIcon,
-} from "lucide-react"
+import { ArrowRightLeftIcon, CompassIcon, LayoutGridIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
@@ -35,11 +30,6 @@ const nav = [
     href: routes.dashboard,
     label: copy.nav.overview,
     icon: <LayoutGridIcon />,
-  },
-  {
-    href: routes.rebalance,
-    label: copy.nav.rebalance,
-    icon: <ScaleIcon />,
   },
   {
     href: routes.plan,

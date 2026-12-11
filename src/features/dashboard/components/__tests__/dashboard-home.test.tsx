@@ -20,13 +20,26 @@ describe("DashboardHome", () => {
 
   it("shows the sections it's given, and nothing simulated", () => {
     render(
-      <DashboardHome name="Maya">
+      <DashboardHome
+        name="Maya"
+        guide={<section aria-label="Today's check-up">Check-up</section>}
+      >
         <section aria-label="Portfolio">Real data</section>
       </DashboardHome>,
     )
     expect(
+      screen.getByRole("region", { name: "Today's check-up" }),
+    ).toBeInTheDocument()
+    expect(
       screen.getByRole("region", { name: "Portfolio" }),
     ).toBeInTheDocument()
     expect(screen.queryByText(/simulated/i)).not.toBeInTheDocument()
+  })
+
+  it("says what Rocca is", () => {
+    render(<DashboardHome name="Maya" />)
+    expect(
+      screen.getByText("Your AI portfolio manager · Beta"),
+    ).toBeInTheDocument()
   })
 })

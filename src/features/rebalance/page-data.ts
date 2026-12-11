@@ -7,12 +7,13 @@ import { readPortfolio } from "@/features/brokerage/server"
 import { getCurrentUser } from "@/lib/auth/session"
 import { getServerEnv } from "@/lib/env"
 
-import { feedbackForError, PortfolioReadError } from "./errors"
+import type { CheckupState, HomeCheckupView } from "./checkup"
+import { AUTO_CHECKUP } from "./constants"
+import { feedbackForError, feedbackForProblem } from "./errors"
 import { getPortfolioEngine } from "./providers"
 import { getPlanRepository } from "./repository"
-import { scopeOptions } from "./scope"
-import { planFor } from "./service"
-import type { AiTierStatus, InvestmentPlan, ScopeOption } from "./types"
+import { type HomeCheckup, homeCheckupFor, planFor } from "./service"
+import type { AiTierStatus, InvestmentPlan } from "./types"
 
 /*
  * What the pages render with. Every function reads the session itself.
@@ -34,7 +35,7 @@ export function isEngineConfigured(): boolean {
   if (!configured && !warnedNotConfigured) {
     warnedNotConfigured = true
     console.warn(
-      `${LOG} ROCCA_ENGINE_URL isn't set: Rebalance and Ask Rocca are off. See .env.example.`,
+      `${LOG} ROCCA_ENGINE_URL isn't set: the check-up and Ask Rocca are off. See .env.example.`,
     )
   }
   return configured
@@ -67,27 +68,54 @@ export async function getPlanForCurrentUser(): Promise<InvestmentPlan> {
   return planFor(user.id, { plans: await getPlanRepository() })
 }
 
-export type ScopeState =
-  | { status: "ok"; options: ScopeOption[] }
-  | { status: "not_connected" }
-  | { status: "brokerage_unavailable" }
+let warnedAutoCheckup = false
 
 /**
- * The scope picker's options, from the portfolio read live (values only
- * for the labels; nothing is kept). For rendering, inside <Suspense>.
+ * The home's check-up of every account, and how far along the user is
+ * (connected, plan saved). For rendering, inside <Suspense>: it waits on
+ * the brokerage and the engine. Never throws for them: a failure becomes
+ * a state the home can show.
  */
-export async function getScopeOptionsForCurrentUser(): Promise<ScopeState> {
+export async function getHomeCheckupForCurrentUser(): Promise<HomeCheckupView> {
   await connection()
   const user = await getCurrentUser()
+  if (AUTO_CHECKUP && !warnedAutoCheckup) {
+    warnedAutoCheckup = true
+    console.warn(
+      `${LOG} Demo: the home runs the check-up unprompted (AUTO_CHECKUP). Not allowed by SnapTrade rule 5 until they confirm; see docs/red-flags.md.`,
+    )
+  }
+
+  let home: HomeCheckup
   try {
-    const read = await readPortfolio(user.id)
-    if (read.status === "unavailable")
-      return { status: "brokerage_unavailable" }
-    if (read.status === "not_connected") return { status: "not_connected" }
-    return { status: "ok", options: scopeOptions(read.portfolio) }
+    home = await homeCheckupFor(
+      user.id,
+      { auto: AUTO_CHECKUP },
+      {
+        readPortfolio,
+        plans: await getPlanRepository(),
+        engine: getPortfolioEngine(getServerEnv()),
+      },
+    )
   } catch (error) {
-    // Logs it safely, as for a proposal.
-    feedbackForError(new PortfolioReadError(error), LOG)
-    return { status: "brokerage_unavailable" }
+    // The brokerage read failed: the portfolio section shows the error.
+    feedbackForError(error, LOG)
+    return { status: "unavailable" }
+  }
+  if (home.status !== "connected") return home
+  return { ...home, checkup: checkupStateOf(home.checkup) }
+}
+
+/** The service's run as the browser gets it: problems as feedback codes, logged. */
+function checkupStateOf(
+  run: Extract<HomeCheckup, { status: "connected" }>["checkup"],
+): CheckupState {
+  switch (run.status) {
+    case "problem":
+      return { status: "error", error: feedbackForProblem(run.problem) }
+    case "failed":
+      return { status: "error", error: feedbackForError(run.error, LOG) }
+    default:
+      return run
   }
 }

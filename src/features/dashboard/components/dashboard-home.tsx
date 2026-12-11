@@ -4,61 +4,47 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { dashboardContent as copy } from "../content"
 import { firstName } from "../first-name"
 
-import { GuideEntrySkeleton } from "./guide-entry"
-
-const columns =
-  "grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_24rem]"
-
 /**
- * The signed-in home, portfolio first: a short greeting by first name, so
- * the total below is the largest thing on screen, then whatever sections
- * the page passes in, laid out flat as a ledger, with
- * `aside` (the card that opens Ask Rocca) in a sticky column on wide
- * screens and after the portfolio on phones. Real data only: nothing here
- * is simulated.
+ * The signed-in home, in one column: a short greeting and what Rocca is,
+ * then `guide` (the path and today's check-up) and the portfolio
+ * (`children`). Real data only: nothing here is simulated.
  */
 export function DashboardHome({
   name,
-  aside,
+  guide,
   children,
 }: {
   name: string | null
-  aside?: React.ReactNode
+  guide?: React.ReactNode
   children?: React.ReactNode
 }) {
   return (
-    <div className="grid gap-6 sm:gap-8">
-      <h1 className="animate-rise text-section">
-        {copy.greeting(firstName(name))}
-      </h1>
-      <div className={columns}>
-        <div className="grid min-w-0 content-start gap-12">{children}</div>
-        {aside && (
-          <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-            {aside}
-          </div>
-        )}
-      </div>
+    <div className="grid gap-12">
+      <header className="grid animate-rise gap-1">
+        <h1 className="text-section">{copy.greeting(firstName(name))}</h1>
+        <p className="text-sm text-muted-foreground">{copy.tagline}</p>
+      </header>
+      {guide}
+      <div className="grid min-w-0 content-start gap-12">{children}</div>
     </div>
   )
 }
 
 export function DashboardHomeSkeleton() {
   return (
-    <div className="grid gap-6 sm:gap-8" aria-busy="true" aria-live="polite">
+    <div className="grid gap-12" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading your dashboard…</span>
-      <Skeleton className="h-8 w-52 max-w-full" />
-      <div className={columns}>
-        <div className="grid content-start gap-12">
-          <div className="grid gap-3">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-14 w-72 max-w-full" />
-            <Skeleton className="h-4 w-48" />
-          </div>
-          <GhostWaffle className="animate-pulse" />
-        </div>
-        <GuideEntrySkeleton />
+      <div className="grid gap-2">
+        <Skeleton className="h-8 w-52 max-w-full" />
+        <Skeleton className="h-4 w-60 max-w-full" />
       </div>
+      <Skeleton className="h-8 w-full max-w-xl" />
+      <div className="grid gap-3">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-14 w-72 max-w-full" />
+        <Skeleton className="h-4 w-48" />
+      </div>
+      <GhostWaffle className="animate-pulse" />
     </div>
   )
 }

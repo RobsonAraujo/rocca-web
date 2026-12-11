@@ -1,10 +1,11 @@
 import type { Portfolio } from "@/features/brokerage"
 import type { AiTokenUsage } from "@/lib/rate-limit/token-usage"
 
+import { type CheckupOutcome, toCheckup } from "./checkup"
 import { ALL_ACCOUNTS } from "./constants"
 import { buildEngineInput } from "./engine-input"
 import { PortfolioReadError } from "./errors"
-import { toProposal, type ProposalOutcome } from "./proposal"
+import { toProposal } from "./proposal"
 import type {
   ChatBlock,
   EngineAiMeta,
@@ -75,23 +76,29 @@ type Prepared = {
   context: { leftOut: NotModelled[]; accountsLeftOut: number }
 }
 
-/**
- * Reads the portfolio live and the plan, and builds the engine request for
- * `scope`. An account id outside the user's own portfolio is "not found":
- * the portfolio comes from their own brokerage login, so no one else's
- * account can be named here.
- */
-async function prepare(
+/** The portfolio, read live, and the plan, read together. */
+async function readBoth(
   userId: string,
-  scope: ProposalScope,
-  deps: RebalanceDeps,
-): Promise<InputProblem | Prepared> {
-  const [read, plan] = await Promise.all([
+  deps: Pick<RebalanceDeps, "readPortfolio" | "plans">,
+): Promise<[PortfolioRead, InvestmentPlan]> {
+  return Promise.all([
     deps.readPortfolio(userId).catch((error: unknown) => {
       throw new PortfolioReadError(error)
     }),
     planFor(userId, deps),
   ])
+}
+
+/**
+ * The engine request for `scope`. An account id outside the user's own
+ * portfolio is "not found": the portfolio comes from their own brokerage
+ * login, so no one else's account can be named here.
+ */
+function build(
+  read: PortfolioRead,
+  plan: InvestmentPlan,
+  scope: ProposalScope,
+): InputProblem | Prepared {
   if (read.status === "unavailable") return { status: "brokerage_unavailable" }
   if (read.status === "not_connected") return { status: "not_connected" }
 
@@ -104,18 +111,93 @@ async function prepare(
   }
 }
 
-export type ProposeResult = InputProblem | ProposalOutcome
-
-/** Proposed trades for `scope`. No AI. Engine failures are thrown (`EngineError`). */
-export async function proposeFor(
+async function prepare(
   userId: string,
   scope: ProposalScope,
   deps: RebalanceDeps,
-): Promise<ProposeResult> {
+): Promise<InputProblem | Prepared> {
+  const [read, plan] = await readBoth(userId, deps)
+  return build(read, plan, scope)
+}
+
+export type CheckupResult = InputProblem | CheckupOutcome
+
+/**
+ * The check-up for `scope`: how it compares with the plan, and the moves.
+ * No AI. Engine failures are thrown (`EngineError`).
+ */
+export async function checkupFor(
+  userId: string,
+  scope: ProposalScope,
+  deps: RebalanceDeps,
+): Promise<CheckupResult> {
   const prepared = await prepare(userId, scope, deps)
   if (prepared.status !== "ready") return prepared
-  const out = await deps.engine.propose(prepared.input)
-  return toProposal(out, prepared.context)
+  const out = await deps.engine.checkup(prepared.input)
+  return toCheckup(out, prepared.context)
+}
+
+type HomeCheckupRun =
+  /** The engine isn't set up on this server. */
+  | { status: "off" }
+  /** Runs only when the user asks (AUTO_CHECKUP off). */
+  | { status: "waiting" }
+  | { status: "done"; outcome: CheckupOutcome }
+  /** None of the accounts could be read, or the like. */
+  | { status: "problem"; problem: InputProblem }
+  /** The engine failed: the caller logs and maps `error`. */
+  | { status: "failed"; error: unknown }
+
+/** What the home shows about the check-up before the user does anything. */
+export type HomeCheckup =
+  /** No brokerage on this server: the portfolio section says so. */
+  | { status: "unavailable" }
+  | { status: "not_connected"; planSaved: boolean }
+  | { status: "connected"; planSaved: boolean; checkup: HomeCheckupRun }
+
+/**
+ * The home's check-up of every account. Reads the portfolio once (the
+ * brokerage dedupes it within a render) and the plan; runs the engine only
+ * when it's set up and `auto` is on. A failed brokerage read is thrown
+ * (`PortfolioReadError`); a failed engine call is returned, so the home
+ * still knows how far along the user is.
+ *
+ * 🚩 Running it without being asked breaks SnapTrade rule 5 until they
+ * confirm in writing: a demo exception (docs/red-flags.md).
+ */
+export async function homeCheckupFor(
+  userId: string,
+  options: { auto: boolean },
+  deps: Omit<RebalanceDeps, "engine"> & { engine: PortfolioEngine | null },
+): Promise<HomeCheckup> {
+  const [read, plan] = await readBoth(userId, deps)
+  const planSaved = plan.updatedAt !== null
+  if (read.status === "unavailable") return { status: "unavailable" }
+  if (read.status === "not_connected") {
+    return { status: "not_connected", planSaved }
+  }
+
+  const connected = (checkup: HomeCheckupRun): HomeCheckup => ({
+    status: "connected",
+    planSaved,
+    checkup,
+  })
+  if (!deps.engine) return connected({ status: "off" })
+  if (!options.auto) return connected({ status: "waiting" })
+
+  const prepared = build(read, plan, ALL_ACCOUNTS)
+  if (prepared.status !== "ready") {
+    return connected({ status: "problem", problem: prepared })
+  }
+  try {
+    const out = await deps.engine.checkup(prepared.input)
+    return connected({
+      status: "done",
+      outcome: toCheckup(out, prepared.context),
+    })
+  } catch (error) {
+    return connected({ status: "failed", error })
+  }
 }
 
 /** What the app shows about an AI answer: never the provider's raw details. */

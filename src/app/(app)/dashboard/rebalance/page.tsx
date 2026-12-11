@@ -1,12 +1,8 @@
-import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
-import { rebalanceContent } from "@/features/rebalance"
-import { RebalancePage } from "@/features/rebalance/server"
+import { routes } from "@/config/routes"
 
-export const metadata: Metadata = { title: rebalanceContent.metadataTitle }
-
-// Reads the session, the plan and the accounts, so it streams in behind
-// ./loading.tsx. The proposal itself only runs when the user asks.
+// Rebalance moved into the Overview's check-up; old links land there.
 export default function RebalanceRoute() {
-  return <RebalancePage />
+  redirect(routes.dashboard)
 }

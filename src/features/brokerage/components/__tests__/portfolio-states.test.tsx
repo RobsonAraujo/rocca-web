@@ -31,6 +31,18 @@ describe("PortfolioEmpty", () => {
     expect(screen.getByText(/never sees your brokerage password/)).toBeVisible()
   })
 
+  it("leaves the steps to the page when it already shows the way", () => {
+    render(<PortfolioEmpty steps={false} />)
+
+    expect(
+      screen.getByRole("heading", {
+        name: "See all your investments in one place",
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("list")).not.toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
   it("waits for SnapTrade instead, right after connecting", () => {
     render(<PortfolioEmpty waitingFor={{ since: null }} />)
 

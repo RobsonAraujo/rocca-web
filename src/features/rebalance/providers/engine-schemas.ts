@@ -100,6 +100,71 @@ export const chatReplySchema = z.object({
   recommendation: recommendationSchema,
 })
 
+const severitySchema = z.enum(["attention", "info", "ok"])
+
+/** The insights the app has words for (rocca-engine/engine/checkup.py). */
+const knownInsightSchema = z.discriminatedUnion("code", [
+  z.object({
+    code: z.enum(["risk_above_plan", "risk_below_plan", "risk_on_plan"]),
+    severity: severitySchema,
+    params: z.object({
+      current_vol: fraction.nonnegative(),
+      plan_vol: fraction.positive(),
+    }),
+  }),
+  z.object({
+    code: z.literal("concentrated"),
+    severity: severitySchema,
+    params: z.object({
+      ticker: z.string().min(1),
+      weight: fraction.nonnegative(),
+      risk_share: fraction.nonnegative(),
+      cap: fraction.nonnegative(),
+      cap_is_yours: z.boolean(),
+    }),
+  }),
+  z.object({
+    code: z.literal("few_holdings"),
+    severity: severitySchema,
+    params: z.object({
+      effective_n: z.number().finite().nonnegative(),
+      plan_effective_n: z.number().finite().nonnegative(),
+    }),
+  }),
+  z.object({
+    code: z.literal("high_cash"),
+    severity: severitySchema,
+    params: z.object({
+      cash_weight: fraction.nonnegative(),
+      plan_cash_weight: fraction.nonnegative(),
+    }),
+  }),
+  z.object({ code: z.literal("on_plan"), severity: severitySchema }),
+])
+
+/**
+ * Insights we can't read (a new engine code, a bad number) are dropped one
+ * by one: the rest of the check-up still shows, never a raw code.
+ */
+const insightsSchema = z
+  .array(z.unknown())
+  .default([])
+  .transform((items) =>
+    items.flatMap((item) => {
+      const parsed = knownInsightSchema.safeParse(item)
+      return parsed.success ? [parsed.data] : []
+    }),
+  )
+
+/** POST /checkup: a short read of the portfolio, with the full recommendation. */
+export const checkupSchema = z.object({
+  status: z.string(),
+  /** Null when `status` isn't "ok". */
+  level: z.enum(["on_track", "worth_a_look", "needs_attention"]).nullish(),
+  insights: insightsSchema,
+  recommendation: recommendationSchema,
+})
+
 export const healthSchema = z.object({
   ai_tier: z.enum(["free", "paid", "local", "none"]),
 })
@@ -113,5 +178,7 @@ export type EngineRecommendation = z.infer<typeof recommendationSchema>
 export type EngineExplanation = z.infer<typeof explanationSchema>
 export type EngineChatReply = z.infer<typeof chatReplySchema>
 export type EngineHealth = z.infer<typeof healthSchema>
+export type EngineCheckup = z.infer<typeof checkupSchema>
+export type EngineInsight = z.infer<typeof knownInsightSchema>
 export type EngineAiMeta = z.infer<typeof aiMetaSchema>
 export type ChatBlock = (typeof CHAT_BLOCKS)[number]

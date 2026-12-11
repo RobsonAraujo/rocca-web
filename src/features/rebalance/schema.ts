@@ -129,4 +129,4 @@ export const scopeSchema = z.union([
   z.string().trim().min(1).max(128),
 ])
 
-export const proposalRequestSchema = z.object({ scope: scopeSchema })
+export const checkupRequestSchema = z.object({ scope: scopeSchema })

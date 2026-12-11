@@ -9,7 +9,6 @@ export const dashboardContent = {
     navLabel: "Main",
     nav: {
       overview: "Overview",
-      rebalance: "Rebalance",
       plan: "Plan",
       connect: "Connect",
     },
@@ -17,6 +16,31 @@ export const dashboardContent = {
     modeDescription: `${name} can read your accounts. It can't trade or move money.`,
   },
   greeting: (name: string | null) => (name ? `Welcome, ${name}` : "Welcome"),
+  // 🚩 Positioning: "portfolio manager" reads as investment advice, which
+  // needs an RIA before launch (docs/red-flags.md). Our words, not a copy
+  // of anyone's tagline.
+  tagline: `Your AI portfolio manager · Beta`,
+  // 🚩 Promises proactive phone alerts (SnapTrade rule 5, texting consent)
+  // and a manager of all your money (RIA): docs/red-flags.md, item 5.
+  soon: {
+    badge: "Coming soon",
+    label: "Coming soon",
+    phone: `${name} will message your phone when something needs a look.`,
+    bank: `${name} will look after all your money, not just investments: connect your bank too.`,
+  },
+  /** The home's four steps, one at a time. Labels stay short: they sit in a row. */
+  path: {
+    label: "Your path",
+    steps: {
+      connect: "Connect",
+      plan: "Set your plan",
+      checkup: "Check-up",
+      move: "Your move",
+    },
+    done: "done",
+    connect: "Connect a brokerage",
+    plan: "Set my plan",
+  },
   // The agent's chat surface. It states what's true today and invents no
   // advice: answers come from the engine's numbers and only run when the
   // user asks (docs/snaptrade-rules.md, rule 5). AI is a beta exception to
@@ -41,12 +65,6 @@ export const dashboardContent = {
       answering: "Answering",
       remove: (title: string) => `Delete “${title}”`,
     },
-    /** The Overview card that opens the chat. */
-    entry: {
-      prompt: `Ask ${name} about your money…`,
-      note: `Plain-English answers from your accounts. ${name} can't trade or move money.`,
-      startersLabel: "Questions to start with",
-    },
     mode: "Read-only",
     modeLabel: "Mode: read-only",
     greeting: "What do you want to know about your money?",
@@ -62,14 +80,12 @@ export const dashboardContent = {
         { action: "Move", what: "Transfers and withdrawals", on: false },
       ],
       ai: {
-        action: "AI",
-        what: "Reads your holdings to answer",
+        label: "AI · Beta",
         switchLabel: "AI answers (beta)",
         infoLabel: "About AI answers",
         info: "Beta test only. Turning this on sends your holdings to our AI provider. We're waiting on SnapTrade's written approval before launch.",
       },
     },
-    betaBadge: "Beta · AI test",
     turnedOn: "AI answers on (beta)",
     turnedOff: "AI answers off",
     switchFailed: "We couldn't change AI answers. Try again.",
@@ -78,7 +94,7 @@ export const dashboardContent = {
       firstName
         ? `Hi ${firstName} — ask me about your accounts in plain English. I answer from your live holdings and the model's numbers, and I can't trade.`
         : `Ask me about your accounts in plain English. I answer from your live holdings and the model's numbers, and I can't trade.`,
-    aiOff: "Turn on AI below to ask questions (beta).",
+    aiOff: "Turn on AI at the top to ask questions (beta).",
     unavailable: "Answers are off on this server right now.",
     inputLabel: "Your question",
     placeholder: `Ask ${name} about your accounts…`,
@@ -91,16 +107,17 @@ export const dashboardContent = {
     footnote: `Beta · ${name} answers from your accounts · Not investment advice`,
     conversationLabel: "Conversation",
     you: "You",
+    startersLabel: "Questions to start with",
     starters: [
       "How risky is my portfolio?",
       "What's driving my risk?",
-      "Rebalance me to my plan",
+      "What should I do first?",
       "What's in my accounts?",
     ],
     /** When the engine's checks flag the AI's wording. */
     fallbackAnswer:
       "I couldn't word that answer safely, so I'm not showing it. The numbers below come straight from the model.",
-    seeProposal: "See the full proposal",
+    seeProposal: "See your check-up",
     stopped: "Stopped waiting. The question still counts toward today's limit.",
     answeredIn: (seconds: number, tier: string) =>
       `Answered in ${seconds} s · ${tier} AI tier`,

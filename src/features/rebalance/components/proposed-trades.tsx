@@ -1,6 +1,7 @@
 import { ExternalLinkIcon } from "lucide-react"
 
 import { eyebrowClass } from "@/components/product/section-heading"
+import { StepMarker } from "@/components/product/step-marker"
 import {
   Accordion,
   AccordionContent,
@@ -22,14 +23,17 @@ const copy = rebalanceContent.trades
  * The proposed orders, biggest first as the engine sends them. Each row
  * opens to show why (reason labels), the share of the portfolio now, in the
  * plan and after, and the headlines the model read. `compact` is a plain
- * list without the details (for chat answers).
+ * list without the details (for chat answers); `numbered` shows each order
+ * as a step ("1", "2"…), the order to place them in.
  */
 export function ProposedTrades({
   trades,
   compact = false,
+  numbered = false,
 }: {
   trades: readonly ProposedTrade[]
   compact?: boolean
+  numbered?: boolean
 }) {
   if (compact) {
     return (
@@ -48,13 +52,19 @@ export function ProposedTrades({
       multiple
       className="divide-y divide-border/70 border-y border-border/70"
     >
-      {trades.map((trade) => (
+      {trades.map((trade, index) => (
         <AccordionItem
           key={trade.ticker}
           value={trade.ticker}
           className="not-last:border-b-0"
         >
           <AccordionTrigger className="items-center gap-3 py-3 hover:no-underline">
+            {numbered && (
+              <>
+                <StepMarker index={index} className="size-6" />
+                <span className="sr-only">{copy.step(index + 1)}</span>
+              </>
+            )}
             <TradeLine trade={trade} />
           </AccordionTrigger>
           <AccordionContent className="grid gap-4 pb-4">

@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 
 import { dashboardContent } from "../content"
 
-import { AiAccessProvider, AiBetaBadge } from "./ai-access"
+import { AiAccessProvider, AiSwitch } from "./ai-access"
 import { GuideChat } from "./guide-chat"
 import { quiet } from "./guide-composer"
 import { GuideHistory } from "./guide-history"
@@ -76,7 +76,7 @@ export function GuidePanel({
   return (
     <AiAccessProvider initial={aiOn}>
       <GuideHeader>
-        <AiBetaBadge />
+        <AiSwitch />
         <Badge
           aria-label={copy.modeLabel}
           className="h-6 gap-2 bg-lichen/15 px-2.5 font-mono text-lichen uppercase max-sm:hidden"

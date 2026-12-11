@@ -21,8 +21,8 @@ const column = "mx-auto w-full max-w-3xl px-4 sm:px-6"
 /**
  * The body of the Ask Rocca dialog: the conversation scrolls on its own,
  * and the question field stays pinned at the bottom, so asking never
- * means scrolling. It opens with what Rocca can do (the AI switch
- * included) and questions to start with.
+ * means scrolling. A new chat opens with a hello, what Rocca can do and
+ * questions to start with; once asked, they make way for the conversation.
  */
 export function GuideChat({
   firstName,
@@ -57,11 +57,15 @@ export function GuideChat({
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-5"
       >
         <div className={`${column} grid gap-4`}>
-          <p className="rounded-2xl rounded-tl-md bg-forest-raised px-4 py-3 text-sm leading-relaxed text-pretty">
-            {copy.intro(firstName)}
-            {note && <span className="mt-1 block text-lichen">{note}</span>}
-          </p>
-          <GuidePermissions />
+          {turns.length === 0 && (
+            <>
+              <p className="rounded-2xl rounded-tl-md bg-forest-raised px-4 py-3 text-sm leading-relaxed text-pretty">
+                {copy.intro(firstName)}
+              </p>
+              <GuidePermissions />
+            </>
+          )}
+          {note && <p className="px-1 text-sm text-lichen">{note}</p>}
 
           <ol
             role="log"
@@ -82,7 +86,7 @@ export function GuideChat({
 
           {turns.length === 0 && (
             <ul
-              aria-label={copy.entry.startersLabel}
+              aria-label={copy.startersLabel}
               className="grid gap-2 sm:grid-cols-2"
             >
               {guideStarters.map(({ question, Icon }) => (

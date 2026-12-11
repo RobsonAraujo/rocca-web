@@ -22,12 +22,15 @@ const rise = (index: number) => ({ "--i": index }) as CSSProperties
  * drawn as the same flat ledger the portfolio will fill: an ink-ruled
  * heading, empty squares where the money will show, then ruled steps.
  * Right after connecting, SnapTrade may not list the new connection yet, so
- * `waitingFor` shows the sync notice instead.
+ * `waitingFor` shows the sync notice instead. `steps={false}` leaves out
+ * the steps and the button, for a page that already shows the way.
  */
 export function PortfolioEmpty({
   waitingFor = null,
+  steps: showSteps = true,
 }: {
   waitingFor?: { since: string | null } | null
+  steps?: boolean
 }) {
   if (waitingFor) {
     return (
@@ -58,6 +61,19 @@ export function PortfolioEmpty({
         <GhostWaffle />
       </div>
 
+      {showSteps && <EmptySteps steps={steps} />}
+    </section>
+  )
+}
+
+function EmptySteps({
+  steps,
+}: {
+  steps: readonly { label: string; done: boolean }[]
+}) {
+  const copy = brokerageContent.empty
+  return (
+    <>
       <div className="grid animate-rise gap-3" style={rise(2)}>
         <h3 className="font-mono text-eyebrow text-muted-foreground uppercase">
           {copy.stepsTitle}
@@ -105,7 +121,7 @@ export function PortfolioEmpty({
           <ArrowRightIcon aria-hidden />
         </Link>
       </div>
-    </section>
+    </>
   )
 }
 

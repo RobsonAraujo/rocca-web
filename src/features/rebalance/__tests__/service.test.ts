@@ -5,10 +5,11 @@ import type { EngineAiMeta } from "../providers/engine-schemas"
 import { EngineError, type PortfolioEngine } from "../providers/types"
 import {
   answerFor,
+  checkupFor,
   DEFAULT_PLAN,
   explainFor,
+  homeCheckupFor,
   planFor,
-  proposeFor,
   savePlan,
 } from "../service"
 
@@ -23,8 +24,8 @@ import {
   testUserId,
 } from "./test-utils"
 
-describe("proposeFor", () => {
-  it("runs the engine on the user's plan and returns a proposal", async () => {
+describe("checkupFor", () => {
+  it("runs the engine on the user's plan and returns the check-up", async () => {
     const deps = testDeps()
     await savePlan(
       testUserId,
@@ -32,21 +33,24 @@ describe("proposeFor", () => {
       deps,
     )
 
-    const result = await proposeFor(testUserId, "all", deps)
+    const result = await checkupFor(testUserId, "all", deps)
 
     expect(result.status).toBe("ok")
-    const [input] = deps.engine.propose.mock.calls[0] ?? []
+    if (result.status !== "ok") return
+    expect(result.checkup.level).toBe("needs_attention")
+    expect(result.checkup.proposal.trades).toHaveLength(5)
+    const [input] = deps.engine.checkup.mock.calls[0] ?? []
     expect(input?.preferences.risk_profile).toBe("conservative")
   })
 
   it("says so when no brokerage is connected or connections are off", async () => {
     await expect(
-      proposeFor(testUserId, "all", testDeps({ status: "not_connected" })),
+      checkupFor(testUserId, "all", testDeps({ status: "not_connected" })),
     ).resolves.toEqual({
       status: "not_connected",
     })
     await expect(
-      proposeFor(testUserId, "all", testDeps({ status: "unavailable" })),
+      checkupFor(testUserId, "all", testDeps({ status: "unavailable" })),
     ).resolves.toEqual({
       status: "brokerage_unavailable",
     })
@@ -58,31 +62,113 @@ describe("proposeFor", () => {
       portfolio: portfolio([account({ id: "mine" })]),
     })
 
-    await expect(proposeFor(testUserId, "not-mine", deps)).resolves.toEqual({
+    await expect(checkupFor(testUserId, "not-mine", deps)).resolves.toEqual({
       status: "account_not_found",
     })
-    expect(deps.engine.propose).not.toHaveBeenCalled()
+    expect(deps.engine.checkup).not.toHaveBeenCalled()
   })
 
   it("wraps a failed portfolio read, and lets engine errors through", async () => {
     const failing = testDeps(async () => {
       throw new Error("SnapTrade listAccounts failed with HTTP 500")
     })
-    await expect(proposeFor(testUserId, "all", failing)).rejects.toBeInstanceOf(
+    await expect(checkupFor(testUserId, "all", failing)).rejects.toBeInstanceOf(
       PortfolioReadError,
     )
 
     const engine = fakeEngine({
-      propose: async () => {
+      checkup: async () => {
         throw new EngineError(
           "prices_missing",
-          "Engine propose failed with HTTP 409",
+          "Engine checkup failed with HTTP 409",
         )
       },
     })
     await expect(
-      proposeFor(testUserId, "all", testDeps(undefined, engine)),
+      checkupFor(testUserId, "all", testDeps(undefined, engine)),
     ).rejects.toMatchObject({ kind: "prices_missing" })
+  })
+})
+
+describe("homeCheckupFor", () => {
+  it("checks every account once, with the portfolio read once", async () => {
+    const read = vi.fn(async () => ({
+      status: "ok" as const,
+      portfolio: portfolio(),
+    }))
+    const deps = testDeps(read)
+
+    const home = await homeCheckupFor(testUserId, { auto: true }, deps)
+
+    expect(home).toMatchObject({
+      status: "connected",
+      planSaved: false,
+      checkup: { status: "done", outcome: { status: "ok" } },
+    })
+    expect(read).toHaveBeenCalledTimes(1)
+    expect(deps.engine.checkup).toHaveBeenCalledTimes(1)
+  })
+
+  it("knows when the plan was saved", async () => {
+    const deps = testDeps()
+    await savePlan(testUserId, DEFAULT_PLAN, deps)
+
+    await expect(
+      homeCheckupFor(testUserId, { auto: true }, deps),
+    ).resolves.toMatchObject({ status: "connected", planSaved: true })
+  })
+
+  it("doesn't run the engine unless it's on and allowed to", async () => {
+    const deps = testDeps()
+
+    await expect(
+      homeCheckupFor(testUserId, { auto: false }, deps),
+    ).resolves.toMatchObject({ checkup: { status: "waiting" } })
+    await expect(
+      homeCheckupFor(testUserId, { auto: true }, { ...deps, engine: null }),
+    ).resolves.toMatchObject({ checkup: { status: "off" } })
+    expect(deps.engine.checkup).not.toHaveBeenCalled()
+  })
+
+  it("says where the user is when there's nothing to check", async () => {
+    const notConnected = testDeps({ status: "not_connected" })
+    await expect(
+      homeCheckupFor(testUserId, { auto: true }, notConnected),
+    ).resolves.toEqual({ status: "not_connected", planSaved: false })
+    await expect(
+      homeCheckupFor(
+        testUserId,
+        { auto: true },
+        testDeps({ status: "unavailable" }),
+      ),
+    ).resolves.toEqual({ status: "unavailable" })
+    expect(notConnected.engine.checkup).not.toHaveBeenCalled()
+  })
+
+  it("returns an engine failure instead of throwing it", async () => {
+    const error = new EngineError("timeout", "Engine checkup: timed out")
+    const engine = fakeEngine({
+      checkup: async () => {
+        throw error
+      },
+    })
+
+    await expect(
+      homeCheckupFor(testUserId, { auto: true }, testDeps(undefined, engine)),
+    ).resolves.toEqual({
+      status: "connected",
+      planSaved: false,
+      checkup: { status: "failed", error },
+    })
+  })
+
+  it("lets a failed portfolio read through", async () => {
+    const failing = testDeps(async () => {
+      throw new Error("SnapTrade listAccounts failed with HTTP 500")
+    })
+    await expect(
+      homeCheckupFor(testUserId, { auto: true }, failing),
+    ).rejects.toBeInstanceOf(PortfolioReadError)
   })
 })
 

@@ -93,7 +93,7 @@ export function GuideTurn({
           )}
           {turn.proposal && (
             <ChatLink
-              href={routes.rebalance}
+              href={routes.dashboard}
               className="inline-flex items-center gap-1 text-sm font-medium text-lichen underline-offset-4 hover:underline"
             >
               {copy.seeProposal}
@@ -151,10 +151,10 @@ function ErrorBubble({
         {(error.code === "ai_rate_limited" ||
           error.code === "ai_not_configured") && (
           <ChatLink
-            href={routes.rebalance}
+            href={routes.dashboard}
             className="text-sm font-medium text-lichen underline-offset-4 hover:underline"
           >
-            {rebalanceContent.goRebalance}
+            {rebalanceContent.goCheckup}
           </ChatLink>
         )}
       </div>

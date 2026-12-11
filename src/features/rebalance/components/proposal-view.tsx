@@ -15,9 +15,10 @@ import { RiskShift } from "./risk-shift"
 import { RiskSources } from "./risk-sources"
 
 /**
- * A proposal, in reading order: the verdict, how the risk changes, where
- * it comes from, the trades, the mix, what was left out, then how it was
- * worked out. `take` is the optional AI summary, placed after the verdict.
+ * A check-up's moves and the numbers behind them, in reading order: the
+ * verdict, the moves as numbered steps, then how the risk changes, where it
+ * comes from, the mix, what was left out, and how it was worked out. `take`
+ * is the optional AI summary, placed after the moves.
  */
 export function ProposalView({
   proposal,
@@ -27,13 +28,23 @@ export function ProposalView({
   take?: React.ReactNode
 }) {
   return (
-    <div className="grid gap-12">
-      <header className="grid animate-rise gap-2">
-        <p className="max-w-[28ch] text-section text-balance">
-          {verdictOf(proposal)}
-        </p>
+    <div className="grid gap-10">
+      <header className="grid gap-2">
+        <p className="text-card-title text-balance">{verdictOf(proposal)}</p>
         <p className="text-sm text-muted-foreground">{summaryOf(proposal)}</p>
       </header>
+
+      {proposal.trades.length > 0 && (
+        <section className="grid gap-4">
+          <SectionHeading
+            eyebrow={copy.trades.eyebrow}
+            title={copy.trades.heading}
+            action={<CopyTradeList proposal={proposal} />}
+          />
+          <ProposedTrades trades={proposal.trades} numbered />
+          <p className="text-sm text-muted-foreground">{copy.trades.placeIt}</p>
+        </section>
+      )}
 
       {take}
 
@@ -50,17 +61,6 @@ export function ProposalView({
         />
         <RiskSources sources={proposal.riskSources} />
       </section>
-
-      {proposal.trades.length > 0 && (
-        <section className="grid gap-5">
-          <SectionHeading
-            eyebrow={copy.trades.eyebrow}
-            title={copy.trades.heading}
-            action={<CopyTradeList proposal={proposal} />}
-          />
-          <ProposedTrades trades={proposal.trades} />
-        </section>
-      )}
 
       <section className="grid gap-5">
         <SectionHeading eyebrow={copy.mix.eyebrow} title={copy.mix.heading} />

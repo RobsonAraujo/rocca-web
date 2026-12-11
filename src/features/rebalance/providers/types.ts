@@ -1,5 +1,6 @@
 import type {
   EngineChatReply,
+  EngineCheckup,
   EngineExplanation,
   EngineHealth,
   EngineRecommendation,
@@ -41,8 +42,11 @@ export type ExplainStyle = "standard" | "simple"
 export type ChatTurn = { role: "user" | "assistant"; content: string }
 
 export interface PortfolioEngine {
-  /** Proposed trades and risk, no AI. Fast (a few seconds). */
-  propose(input: EngineInput): Promise<EngineRecommendation>
+  /**
+   * A check-up (level and insights) with the proposed trades and risk. No
+   * AI. Fast (a few seconds).
+   */
+  checkup(input: EngineInput): Promise<EngineCheckup>
   /** An AI summary of a fresh proposal. Up to a minute and a half. */
   explain(
     input: EngineInput,

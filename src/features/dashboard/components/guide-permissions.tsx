@@ -4,13 +4,12 @@ import { cn } from "@/lib/utils"
 
 import { dashboardContent } from "../content"
 
-import { AiPermissionRow } from "./ai-access"
-
 const copy = dashboardContent.guide
 
 /**
  * The agent's permissions as a ruled list: the action in mono, what it
- * covers, and whether it's on. Reading is on; AI is the user's switch.
+ * covers, and whether it's on. Only reading is on; the AI switch sits in
+ * the chat's header.
  */
 export function GuidePermissions() {
   const { label, on, off, rows } = copy.permissions
@@ -45,7 +44,6 @@ export function GuidePermissions() {
           </span>
         </li>
       ))}
-      <AiPermissionRow />
     </ul>
   )
 }

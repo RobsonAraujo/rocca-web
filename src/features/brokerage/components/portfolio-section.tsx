@@ -20,14 +20,17 @@ import { PortfolioView } from "./portfolio-view"
  * on the provider. A failure shows a notice here instead of breaking the page.
  * `searchParams` says the user just came back from connecting, when SnapTrade
  * may not list the new connection yet. `aside` sits beside the portfolio
- * once there is one (see PortfolioView).
+ * once there is one (see PortfolioView). `emptySteps={false}`: with no
+ * brokerage yet, leave the next steps to the page.
  */
 export async function PortfolioSection({
   searchParams,
   aside,
+  emptySteps = true,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
   aside?: React.ReactNode
+  emptySteps?: boolean
 }) {
   const justConnected =
     (await searchParams)[CONNECT_RESULT_PARAM] === "connected"
@@ -50,6 +53,7 @@ export async function PortfolioSection({
     return (
       <PortfolioEmpty
         waitingFor={justConnected ? { since: state.eventsVersion } : null}
+        steps={emptySteps}
       />
     )
   }

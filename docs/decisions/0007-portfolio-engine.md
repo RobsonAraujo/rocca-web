@@ -1,6 +1,6 @@
 # 0007: The portfolio engine (rocca-engine) behind the dashboard
 
-- Status: accepted
+- Status: accepted. Points 3 and 5 amended by [0008](0008-home-checkup.md): the Rebalance page is now the Overview's check-up, which runs as the page opens (a demo exception).
 - Date: 2026-12-10
 
 ## Context

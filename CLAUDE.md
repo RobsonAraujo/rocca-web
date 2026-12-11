@@ -119,6 +119,7 @@ Other common files: `schema.ts` (Zod, shared by client and server), `types.ts`, 
 - Copy lives in the feature's `content.ts` (or `data.ts`), not loose in JSX. Brand, title and URL only in `config/site.ts`.
 - Simulated data is labeled "Simulated" in the UI. Never show simulated data without that label.
 - Rocca is not a registered investment adviser yet. Don't write copy that promises returns, guarantees results or reads like personalized advice. The legal text and disclaimers are placeholders: don't make them up, ask.
+  - **(demo exception)** The home's positioning ("Your AI portfolio manager") and the check-up's "Do this next" break this on purpose, marked 🚩 in the code ([red-flags.md](docs/red-flags.md), items 3 and 4). Don't widen them without the owner's decision.
 
 ## Next.js
 
@@ -168,12 +169,13 @@ There's no real money in the code yet, but these rules apply from the first line
 
 ## Brokerage data (SnapTrade terms)
 
-Breaking SnapTrade's terms can switch off connections for every user. Read [docs/snaptrade-rules.md](docs/snaptrade-rules.md) before touching brokerage code. If a task would break one of these rules, stop and say so:
+Breaking SnapTrade's terms can switch off connections for every user. Read [docs/snaptrade-rules.md](docs/snaptrade-rules.md) before touching brokerage code. If a task would break one of these rules, stop and say so. What the demo already breaks on purpose is in [docs/red-flags.md](docs/red-flags.md): a new rule break the owner approves goes there too, marked 🚩 in the code, and the owner is reminded of the list before any deploy or launch.
 
 - **Never persist** positions, prices or market values (SnapTrade's "Market Data"): no snapshots, history, server cache or training data. The portfolio is read live. Storing it needs SnapTrade's written authorization, a Privacy Policy update and user consent first.
 - **Never send brokerage data to a third party** (LLM providers, analytics, error tracking) without written consent from the user **and** SnapTrade. Keep it out of prompts, logs and events.
   - **(beta exception)** AI answers ("Ask Rocca", "Rocca's take") send holdings to the engine's AI provider for users who turn on the AI switch, before SnapTrade's OK ([rule 3](docs/snaptrade-rules.md#3-we-dont-share-data-with-third-parties-ai-providers-included--), [ADR 0007](docs/decisions/0007-portfolio-engine.md)). Don't widen it (no new fields, features or users without the switch). Remind the owner before launch, and whenever a task touches AI or brokerage data.
 - **Analysis is pull-based:** while the app is read-only, portfolio analysis and suggestions run only when the user asks. No proactive alerts until SnapTrade confirms in writing.
+  - **(demo exception)** The Overview's check-up runs as the page opens (`AUTO_CHECKUP`, [red-flags.md](docs/red-flags.md), item 2). Nothing else may run unprompted.
 - **No connection without consent:** the server starts the Connection Portal only after a stored acceptance of SnapTrade's End User Terms (unchecked checkbox + separate "Agree and Continue" button).
 - **Never log SnapTrade request URLs:** the `userSecret` travels in the query string. Log the status, error code and `x-request-id` only.
 

@@ -3,6 +3,21 @@ export const RISK_PROFILES = ["conservative", "moderate", "aggressive"] as const
 /** The scope value for every account the dashboard adds up. */
 export const ALL_ACCOUNTS = "all"
 
+/**
+ * 🚩 Demo exception (docs/red-flags.md): the home runs the check-up as it
+ * opens, before the user asks. SnapTrade rule 5 allows analysis only on
+ * request until they confirm in writing. Set to false before launch without
+ * that confirmation: the home then shows a one-tap "Check my portfolio".
+ */
+export const AUTO_CHECKUP: boolean = true
+
+/**
+ * The swing band the check-up calls "on plan", as a share of the plan's
+ * swing. Mirrors RISK_BELOW_RATIO / RISK_ABOVE_RATIO in rocca-engine's
+ * engine/checkup.py: change both together.
+ */
+export const PLAN_SWING_BAND = { low: 0.6, high: 1.25 } as const
+
 /** Why the engine trades or holds an asset (rocca-engine, portfolio_model.py). */
 export const REASON_CODES = [
   "locked_by_user",

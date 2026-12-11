@@ -5,9 +5,9 @@ import { createContext, useContext, useState, useTransition } from "react"
 import { toast } from "sonner"
 
 import { InfoTip } from "@/components/product/info-tip"
-import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { setAiAccessAction } from "@/features/account"
+import { cn } from "@/lib/utils"
 
 import { dashboardContent } from "../content"
 
@@ -68,44 +68,36 @@ export function useAiAccess(): AiAccess {
 }
 
 /**
- * The AI row of "What Rocca can do": a switch, off by default, and an (i)
- * that says plainly it's a beta test pending SnapTrade's approval.
+ * The AI answers switch, pinned in the chat's header: off by default, with
+ * an (i) that says plainly it's a beta test pending SnapTrade's approval.
  */
-export function AiPermissionRow() {
+export function AiSwitch() {
   const { enabled, pending, setEnabled } = useAiAccess()
-  const row = copy.permissions.ai
+  const ai = copy.permissions.ai
   return (
-    <li className="flex items-center gap-3 border-t border-forest-foreground/15 py-2">
-      <span className="w-12 shrink-0 font-mono text-eyebrow text-forest-muted uppercase">
-        {row.action}
+    <div className="flex items-center gap-1.5">
+      <span
+        aria-hidden
+        className={cn(
+          "font-mono text-eyebrow uppercase",
+          enabled ? "text-lichen" : "text-forest-muted",
+        )}
+      >
+        {ai.label}
       </span>
-      <span className="flex min-w-0 flex-1 items-center gap-1">
-        <span className="truncate">{row.what}</span>
-        <InfoTip
-          label={row.infoLabel}
-          className="text-forest-muted hover:text-lichen data-popup-open:text-lichen"
-        >
-          {row.info}
-        </InfoTip>
-      </span>
+      <InfoTip
+        label={ai.infoLabel}
+        className="text-forest-muted hover:text-lichen data-popup-open:text-lichen"
+      >
+        {ai.info}
+      </InfoTip>
       <Switch
         checked={enabled}
         onCheckedChange={setEnabled}
         disabled={pending}
-        aria-label={row.switchLabel}
+        aria-label={ai.switchLabel}
         className="data-checked:bg-lichen data-unchecked:bg-forest-foreground/25"
       />
-    </li>
-  )
-}
-
-/** A reminder in the card's header while AI answers are on: it's a test. */
-export function AiBetaBadge() {
-  const { enabled } = useAiAccess()
-  if (!enabled) return null
-  return (
-    <Badge className="h-6 border border-lichen/40 bg-transparent px-2.5 font-mono text-lichen uppercase">
-      {copy.betaBadge}
-    </Badge>
+    </div>
   )
 }

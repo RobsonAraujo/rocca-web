@@ -1,8 +1,8 @@
 import { formatShare } from "@/features/brokerage"
 import { formatMoneyRounded, formatQuantity, formatUsd } from "@/lib/money"
 
-import { rebalanceContent as copy, riskProfileContent } from "./content"
-import type { InvestmentPlan, Proposal } from "./types"
+import { rebalanceContent as copy } from "./content"
+import type { Proposal } from "./types"
 
 export { formatShare }
 
@@ -55,13 +55,4 @@ export function tradeListText(proposal: Proposal): string {
         `${trade.action} ${formatQuantity(trade.shares)} ${trade.ticker} (~${formatUsd(trade.amountCents)})`,
     )
     .join("\n")
-}
-
-/** "Moderate · your mix of 3 targets", for the plan line above a proposal. */
-export function planSummaryOf(plan: InvestmentPlan): string {
-  if (plan.updatedAt === null) return copy.plan.defaults
-  const profile = riskProfileContent[plan.riskProfile].label
-  return plan.mode === "targets"
-    ? copy.plan.targets(profile, plan.targets.length)
-    : copy.plan.model(profile)
 }

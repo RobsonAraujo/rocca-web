@@ -6,6 +6,8 @@ import { vi } from "vitest"
 import type { AccountWithHoldings, Portfolio } from "@/features/brokerage"
 
 import {
+  checkupSchema,
+  type EngineCheckup,
   type EngineRecommendation,
   recommendationSchema,
 } from "../providers/engine-schemas"
@@ -21,6 +23,44 @@ export function recommendationFixture(): EngineRecommendation {
     readFileSync(join(__dirname, "fixtures", "recommendation.json"), "utf8"),
   )
   return recommendationSchema.parse(json)
+}
+
+/**
+ * The engine's check-up of that same sample: two things that need
+ * attention and one worth knowing, with the recommendation inside.
+ */
+export function checkupFixture(
+  overrides: Record<string, unknown> = {},
+): EngineCheckup {
+  return checkupSchema.parse({
+    status: "ok",
+    level: "needs_attention",
+    insights: [
+      {
+        code: "risk_above_plan",
+        severity: "attention",
+        params: { current_vol: 0.3003, plan_vol: 0.2163 },
+      },
+      {
+        code: "concentrated",
+        severity: "attention",
+        params: {
+          ticker: "NVDA",
+          weight: 0.3019,
+          risk_share: 0.4153,
+          cap: 0.25,
+          cap_is_yours: true,
+        },
+      },
+      {
+        code: "high_cash",
+        severity: "info",
+        params: { cash_weight: 0.2251, plan_cash_weight: 0.0649 },
+      },
+    ],
+    recommendation: recommendationFixture(),
+    ...overrides,
+  })
 }
 
 export function account(
@@ -86,8 +126,8 @@ export function portfolio(
 /** An engine whose every method is a spy; `overrides` sets what they do. */
 export function fakeEngine(overrides: Partial<PortfolioEngine> = {}) {
   return {
-    propose: vi.fn<PortfolioEngine["propose"]>(
-      overrides.propose ?? (async () => recommendationFixture()),
+    checkup: vi.fn<PortfolioEngine["checkup"]>(
+      overrides.checkup ?? (async () => checkupFixture()),
     ),
     explain: vi.fn<PortfolioEngine["explain"]>(overrides.explain),
     chat: vi.fn<PortfolioEngine["chat"]>(overrides.chat),

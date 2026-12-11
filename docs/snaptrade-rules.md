@@ -1,10 +1,12 @@
 # SnapTrade: the rules we must follow
 
-Last reviewed: November 28, 2026.
+Last reviewed: December 11, 2026.
 
 This is our plain-language reading of SnapTrade's [Developer Terms of Use](https://snaptrade.com/developer-terms-of-use) (updated May 22, 2026), [End User Terms](https://snaptrade.com/terms-and-conditions) (January 8, 2025), [Compliance Policy](https://snaptrade.com/compliance-policy) (September 19, 2024) and [API docs](https://docs.snaptrade.com). It is not legal advice. When a rule is unclear, we ask SnapTrade in writing and record the answer in [Open questions](#open-questions-for-snaptrade).
 
 Read this before changing anything that touches brokerage data. The technical decision is in [ADR 0002](decisions/0002-brokerage-connections-with-snaptrade.md).
+
+🚩 The demo breaks some of these rules on purpose. Every such break is listed, with what unlocks it, in [red-flags.md](red-flags.md).
 
 ## In short
 
@@ -14,13 +16,14 @@ Read this before changing anything that touches brokerage data. The technical de
 
 ## Status legend
 
-| Mark | Meaning                                                       |
-| ---- | ------------------------------------------------------------- |
-| ✅   | We follow it today                                            |
-| 🛠️   | Being built                                                   |
-| ⏳   | Needed before launch                                          |
-| ⛔   | Not allowed yet. The rule says what has to happen first       |
-| 🧪   | Beta exception: on for testing, must be settled before launch |
+| Mark | Meaning                                                          |
+| ---- | ---------------------------------------------------------------- |
+| ✅   | We follow it today                                               |
+| 🛠️   | Being built                                                      |
+| ⏳   | Needed before launch                                             |
+| ⛔   | Not allowed yet. The rule says what has to happen first          |
+| 🧪   | Beta exception: on for testing, must be settled before launch    |
+| 🚩   | Broken on purpose for the demo: see [red-flags.md](red-flags.md) |
 
 ## The rules
 
@@ -57,25 +60,30 @@ Until then, brokerage data stays out of prompts, analytics events, logs and erro
 
 🧪 **Beta exception (since 2026-12-10).** The repo owner decided to test AI answers during the closed beta, before SnapTrade's written OK. This breaks the rule above on purpose and has to be settled before launch ([ADR 0007](decisions/0007-portfolio-engine.md)).
 
-- **What's on.** "Ask Rocca" on the dashboard and "Rocca's take" on the Rebalance page. They send the user's holdings, weights, risk figures and proposed trades to the AI provider set in `rocca-engine` (Groq, OpenRouter, Anthropic or another). No name, email or account number.
+- **What's on.** "Ask Rocca" on every page and "Rocca's take" in the check-up's moves. They send the user's holdings, weights, risk figures and proposed trades to the AI provider set in `rocca-engine` (Groq, OpenRouter, Anthropic or another). No name, email or account number.
 - **For whom.** Only users who turn on "AI answers (beta)" on the dashboard. It's off by default, and its info icon says it's a test waiting on SnapTrade's approval. The server checks the switch on every request and allows 50 requests per user per day.
 - **How to turn it off.**
   - For one user: the switch, or set `profiles.ai_access` to false.
-  - For everyone: remove the AI key from the engine's env (it then answers `ai_not_configured`), or remove `ROCCA_ENGINE_URL` from the web's env (this also turns off the Rebalance page).
+  - For everyone: remove the AI key from the engine's env (it then answers `ai_not_configured`), or remove `ROCCA_ENGINE_URL` from the web's env (this also turns off the check-up).
 - **Reminders.** The server logs `[guide] Beta: AI on; SnapTrade rule 3 approval pending` once per process, and the items are in [Before launch](#before-launch).
 - **Provider.** Read the provider's data terms before real users' data goes to it: free tiers can allow more use of prompts than paid ones. For the beta, prefer a paid tier whose terms say it doesn't train on API data (for example `ANTHROPIC_API_KEY` in the engine).
 
-The Rebalance page without AI doesn't break this rule: the engine is our own service and keeps nothing about the user.
+The check-up without AI doesn't break this rule: the engine is our own service and keeps nothing about the user.
 
 ### 4. We never sell data ✅
 
 **What it says.** We may not "sell, license, or purchase any data obtained from SnapTrade".
 
-### 5. Analysis only when the user asks ✅ ⛔
+### 5. Analysis only when the user asks ⛔ 🚩
 
 **What it says.** In a read-only app like ours, trade suggestions and portfolio analysis must be "pull-based": they happen because the user asked for them.
 
-**What we do.** Nothing in Rocca analyzes a portfolio on its own. The Rebalance page runs a proposal only when the user presses "Run proposal", and "Ask Rocca" answers only a question the user sent.
+**What we do.**
+
+- 🚩 **Demo exception (since 2026-12-11).** The Overview runs a check-up of every account when it opens, before the user asks. This breaks the rule on purpose ([red-flags.md, item 2](red-flags.md#2-the-check-up-runs-as-the-home-opens)).
+  - The fix is one line: `AUTO_CHECKUP = false` in `src/features/rebalance/constants.ts`.
+  - The home then waits for the user to tap "Check my portfolio".
+- "Check again" and "Ask Rocca" run only when the user asks.
 
 ⛔ **Proactive AI alerts or unprompted suggestions** about a user's portfolio need two things first:
 
@@ -178,7 +186,7 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 - Let users connect brokerages read-only, through SnapTrade's portal, after they accept SnapTrade's terms (`/dashboard/brokerages/connect`).
 - Show accounts, cash and positions on the dashboard, read live, with the time SnapTrade last updated them, plus a total of the real US-dollar accounts.
 - Show masked account numbers. SnapTrade only ever gives us the last four digits.
-- Propose a rebalance toward the user's plan, on request, with nothing stored (`/dashboard/rebalance`, `/dashboard/plan`).
+- A check-up against the user's plan, with nothing stored: how it compares and the moves that would bring it back (the Overview, `/dashboard/plan`). 🚩 For the demo it runs as the home opens (rule 5).
 - 🧪 Beta only: AI answers about the user's portfolio, for users who turn them on (see rule 3).
 - Let users reconnect a broken connection and disconnect any connection.
 - Build and test for free with the test key: a simulated "SANDBOX" brokerage plus up to 5 real connections.
@@ -213,7 +221,8 @@ Trading through SnapTrade works at E*TRADE, Webull, Public and tastytrade. Robin
 - [ ] 🧪 A versioned record of each user's AI consent, append-only like `brokerage_consents`. Today the switch keeps only its current value and when it changed.
 - [ ] 🧪 A paid AI tier whose terms say it doesn't train on our prompts.
 - [ ] The final disclaimer on proposals and AI answers, reviewed (today a placeholder in `rebalance/content.ts`).
-- [ ] A rate limit on proposals (`/dashboard/rebalance/run`). Today only AI requests have one, 50 per user per day ([ADR 0007](decisions/0007-portfolio-engine.md)).
+- [ ] Every item in [red-flags.md](red-flags.md) is unlocked in writing or fixed.
+- [ ] A rate limit on check-ups, per user: on `/dashboard/checkup/run`, and on the engine call each home visit makes while `AUTO_CHECKUP` is on. Today only AI requests have one, 50 per user per day ([ADR 0007](decisions/0007-portfolio-engine.md)).
 - [ ] `rocca-engine` deployed on its production host with its own `ROCCA_ENGINE_API_KEY` (not the local one), and the same key plus its https `ROCCA_ENGINE_URL` in the web's production env.
 
 ## Runbooks
@@ -251,7 +260,7 @@ Not sent yet. Record each answer here with the date and who answered.
 
 1. Does a short-lived server cache of a user's portfolio count as storing Market Data?
 2. Does sending a user's portfolio to an LLM provider that processes it only on our behalf count as sharing with a third party? What consent do you need from us?
-3. Are proactive alerts (for example, "your portfolio is 40% in one stock") allowed for a read-only app under the pull-based rule?
+3. Are proactive alerts (for example, "your portfolio is 40% in one stock") allowed for a read-only app under the pull-based rule? Does a check-up that runs when the user opens the app count as "asked for"? And would a message to the user (a text) when something changes be allowed?
 4. Can our limit of 250 requests per minute be raised, and to what?
 5. Can we see your SOC 2 Type II report? What do you commit to telling us if SnapTrade has an incident?
 6. Does a retried webhook keep its original `eventTimestamp`? (We accept events up to 24 hours old so retries aren't dropped.)

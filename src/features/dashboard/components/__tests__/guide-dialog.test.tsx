@@ -130,18 +130,19 @@ describe("GuideDialog", () => {
 
     const guide = await openGuide(user)
     expect(guide).toHaveTextContent("Read-only")
-    const [read, trade, move, ai] = within(
+    const [read, trade, move, ...rest] = within(
       within(guide).getByRole("list", { name: "What Rocca can do" }),
     ).getAllByRole("listitem")
+    expect(rest).toHaveLength(0)
     expect(read).toHaveTextContent(/^Read.*Accounts, positions and cash.*On$/)
     expect(trade).toHaveTextContent(/^Trade.*Place orders.*Off$/)
     expect(move).toHaveTextContent(/^Move.*Transfers and withdrawals.*Off$/)
-    expect(ai).toHaveTextContent(/^AI.*Reads your holdings to answer/)
+    // AI is the user's switch, pinned in the header.
     expect(
-      within(ai!).getByRole("switch", { name: "AI answers (beta)" }),
+      within(guide).getByRole("switch", { name: "AI answers (beta)" }),
     ).not.toBeChecked()
     expect(
-      within(ai!).getByRole("button", { name: "About AI answers" }),
+      within(guide).getByRole("button", { name: "About AI answers" }),
     ).toBeInTheDocument()
   })
 
@@ -161,7 +162,9 @@ describe("GuideDialog", () => {
     renderGuide({ available: true })
 
     const guide = await openGuide(user)
-    expect(guide).toHaveTextContent("Turn on AI below to ask questions (beta).")
+    expect(guide).toHaveTextContent(
+      "Turn on AI at the top to ask questions (beta).",
+    )
     expect(guide).toHaveTextContent("Not investment advice")
     expect(
       within(guide).getByRole("textbox", { name: "Your question" }),
@@ -170,7 +173,6 @@ describe("GuideDialog", () => {
     expect(
       within(guide).getByRole("button", { name: "How risky is my portfolio?" }),
     ).toBeDisabled()
-    expect(within(guide).queryByText("Beta · AI test")).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -226,7 +228,9 @@ describe("GuideDialog", () => {
     renderGuide({ available: true, aiOn: true, aiTier: "free" })
     const guide = await openGuide(user)
 
-    expect(within(guide).getByText("Beta · AI test")).toBeInTheDocument()
+    expect(
+      within(guide).getByRole("switch", { name: "AI answers (beta)" }),
+    ).toBeChecked()
     expect(
       within(guide).getByText(/free AI tier · answers can take up to a minute/),
     ).toBeInTheDocument()
@@ -243,9 +247,20 @@ describe("GuideDialog", () => {
     ).toBeInTheDocument()
     expect(within(log).getByText("NVDA drives most of it")).toBeInTheDocument()
     expect(within(log).getByText("Yearly swing")).toBeInTheDocument()
+    // Once asked, the hello, the permissions and the starters make way.
+    expect(within(guide).queryByText(/ask me about your accounts/i)).toBeNull()
     expect(
-      within(log).getByRole("link", { name: /See the full proposal/ }),
-    ).toHaveAttribute("href", "/dashboard/rebalance")
+      within(guide).queryByRole("list", { name: "What Rocca can do" }),
+    ).toBeNull()
+    expect(
+      within(guide).queryByRole("list", { name: "Questions to start with" }),
+    ).toBeNull()
+    expect(
+      within(guide).getByRole("switch", { name: "AI answers (beta)" }),
+    ).toBeInTheDocument()
+    expect(
+      within(log).getByRole("link", { name: /See your check-up/ }),
+    ).toHaveAttribute("href", "/dashboard")
     expect(requestBody()).toEqual({
       url: "/dashboard/guide/ask",
       body: {

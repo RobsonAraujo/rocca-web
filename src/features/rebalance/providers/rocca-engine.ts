@@ -4,6 +4,7 @@ import type { z } from "zod"
 
 import {
   chatReplySchema,
+  checkupSchema,
   errorBodySchema,
   explanationSchema,
   healthSchema,
@@ -16,7 +17,7 @@ import {
 } from "./types"
 
 /** No AI: the engine answers in a few seconds, more on a cold start. */
-const PROPOSE_TIMEOUT_MS = 30_000
+const CHECKUP_TIMEOUT_MS = 30_000
 /**
  * With AI. The engine gives an AI call about 75 s in all (free tiers make
  * us wait our turn); this leaves room for it to answer before we give up.
@@ -116,10 +117,10 @@ export function createRoccaEngine(config: RoccaEngineConfig): PortfolioEngine {
   }
 
   return {
-    propose(input) {
-      return call("propose", "/recommendations", recommendationSchema, {
-        body: { ...input, explain: false },
-        timeoutMs: PROPOSE_TIMEOUT_MS,
+    checkup(input) {
+      return call("checkup", "/checkup", checkupSchema, {
+        body: input,
+        timeoutMs: CHECKUP_TIMEOUT_MS,
       })
     },
 

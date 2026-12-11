@@ -10,10 +10,11 @@ import { getAiQuota, getAiTokenLog } from "@/lib/rate-limit"
 
 import { getRebalanceDeps } from "../dependencies"
 import type { EngineAiMeta } from "../providers/engine-schemas"
+import { EngineError } from "../providers/types"
 import {
   answerQuestion,
+  handleCheckupRun,
   handleProposalExplain,
-  handleProposalRun,
 } from "../server"
 
 import {
@@ -70,9 +71,9 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("handleProposalRun", () => {
-  it("returns a proposal for the signed-in user, never cached", async () => {
-    const response = await handleProposalRun(post({ scope: "all" }))
+describe("handleCheckupRun", () => {
+  it("returns the check-up for the signed-in user, never cached", async () => {
+    const response = await handleCheckupRun(post({ scope: "all" }))
 
     expect(response.status).toBe(200)
     expect(response.headers.get("Cache-Control")).toBe("private, no-store")
@@ -86,7 +87,7 @@ describe("handleProposalRun", () => {
   it("refuses without a session, before reading anything", async () => {
     vi.mocked(verifySession).mockResolvedValue(null)
 
-    const response = await handleProposalRun(post({ scope: "all" }))
+    const response = await handleCheckupRun(post({ scope: "all" }))
 
     expect(response.status).toBe(401)
     await expect(response.json()).resolves.toEqual({
@@ -103,7 +104,7 @@ describe("handleProposalRun", () => {
       { scope: "" },
       { scope: "x".repeat(5000) },
     ]) {
-      const response = await handleProposalRun(post(body))
+      const response = await handleCheckupRun(post(body))
       expect(response.status).toBe(400)
       expect(await response.text()).not.toContain("xxxx")
     }
@@ -111,7 +112,7 @@ describe("handleProposalRun", () => {
 
   it("says the engine is unavailable when it isn't configured", async () => {
     vi.mocked(getRebalanceDeps).mockResolvedValue(null)
-    const response = await handleProposalRun(post({ scope: "all" }))
+    const response = await handleCheckupRun(post({ scope: "all" }))
     expect(response.status).toBe(503)
     await expect(response.json()).resolves.toMatchObject({
       code: "engine_unavailable",
@@ -119,12 +120,34 @@ describe("handleProposalRun", () => {
   })
 
   it("answers 404 for an account that isn't the user's", async () => {
-    const response = await handleProposalRun(
+    const response = await handleCheckupRun(
       post({ scope: "someone-elses-account" }),
     )
     expect(response.status).toBe(404)
     await expect(response.json()).resolves.toMatchObject({
       code: "account_not_found",
+    })
+  })
+
+  it("tells the client only a code when the engine fails", async () => {
+    vi.mocked(getRebalanceDeps).mockResolvedValue(
+      testDeps(
+        undefined,
+        fakeEngine({
+          checkup: async () => {
+            throw new EngineError("unavailable", "Engine checkup: no response")
+          },
+        }),
+      ),
+    )
+
+    const response = await handleCheckupRun(post({ scope: "all" }))
+
+    expect(response.status).toBe(503)
+    await expect(response.json()).resolves.toEqual({
+      status: "error",
+      code: "engine_unavailable",
+      retryAfterSeconds: null,
     })
   })
 })
