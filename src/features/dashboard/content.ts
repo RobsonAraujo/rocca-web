@@ -20,13 +20,67 @@ export const dashboardContent = {
   // needs an RIA before launch (docs/red-flags.md). Our words, not a copy
   // of anyone's tagline.
   tagline: `Your AI portfolio manager · Beta`,
-  // 🚩 Promises proactive phone alerts (SnapTrade rule 5, texting consent)
-  // and a manager of all your money (RIA): docs/red-flags.md, item 5.
-  soon: {
+  // 🚩 Promises an always-on manager (alerts, tax, goals, bank, confirm-
+  // and-place): SnapTrade rule 5, TCPA, RIA — docs/red-flags.md, item 5.
+  // Static product previews only; nothing here calls an API.
+  tomorrow: {
     badge: "Coming soon",
-    label: "Coming soon",
-    phone: `${name} will message your phone when something needs a look.`,
-    bank: `${name} will look after all your money, not just investments: connect your bank too.`,
+    eyebrow: "Tomorrow",
+    /** Closed accordion trigger: only people who want the roadmap open it. */
+    trigger: "See where we're going",
+    title: "Where Rocca is going",
+    lede: `Today ${name} reads your accounts and proposes moves. Next it stays with you — briefs, places with your OK, picks the tax-smart account, and tracks the goals that money is for.`,
+    label: "See where we're going",
+    moments: {
+      brief: {
+        title: "Morning brief",
+        body: "A short check-in when something in your portfolio needs a look — on your phone or in the app. Not a feed: one clear ping.",
+        message: "Cash is 68%. Three moves ready when you are.",
+        details: [
+          "Compared your accounts with your plan overnight",
+          "Cash sat idle above your target",
+          "Biggest move: buy BND to lower concentration",
+        ],
+        note: `You choose when ${name} may text. Nothing runs from a brief alone.`,
+      },
+      place: {
+        title: "Confirm & place",
+        body: `After you review the moves, ${name} places them at your broker — only after you confirm, in the app or by text.`,
+        steps: [
+          "You review the ordered list of buys and sells",
+          `${name} sends a confirm request (app or text)`,
+          "Orders go to your brokerage in your name",
+        ],
+        byText: "Confirm by text",
+        inApp: "Confirm in app",
+        note: "Read-only until you turn trading on. Step-up confirmation every time.",
+      },
+      tax: {
+        title: "Tax-smart account",
+        body: `Same move, different account: ${name} prefers the place that keeps more of the gain when it can.`,
+        trade: "Buy 36 VTI",
+        account: "Roth IRA",
+        estimate: "Est. tax $0",
+        comparison: "vs. ~$765 in taxable brokerage",
+        why: "Long-term buys that fit go in tax-advantaged accounts first when you have room.",
+      },
+      goals: {
+        title: "Goals",
+        body: `Your plan isn't only risk — it's what the money is for. ${name} tracks progress and sizes moves with that in mind.`,
+        goal: "House down payment",
+        when: "2030",
+        status: "On track",
+        saved: "$42,000 saved",
+        target: "$80,000 target",
+        progress: "About halfway there",
+        pace: "At this pace, you're ~6 months ahead of the schedule.",
+      },
+    },
+    bank: {
+      title: "All your money",
+      body: `${name} will look past brokerage alone: connect your bank so cash, bills and investments sit in one picture.`,
+      note: `Your money stays at your bank and broker. ${name} reads; it never holds it.`,
+    },
   },
   /** The home's four steps, one at a time. Labels stay short: they sit in a row. */
   path: {

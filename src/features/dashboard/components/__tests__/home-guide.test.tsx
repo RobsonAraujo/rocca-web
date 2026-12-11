@@ -36,7 +36,7 @@ describe("HomeGuide", () => {
     expect(screen.queryByText("Today's check-up")).not.toBeInTheDocument()
   })
 
-  it("once the check-up has run, the path makes way for a coming-soon note", () => {
+  it("once the check-up has run, the path makes way for where Rocca is going", () => {
     renderGuide({
       status: "connected",
       planSaved: true,
@@ -49,9 +49,13 @@ describe("HomeGuide", () => {
     expect(
       screen.queryByRole("region", { name: "Your path" }),
     ).not.toBeInTheDocument()
-    const soon = screen.getByRole("list", { name: "Coming soon" })
-    expect(soon).toHaveTextContent(/will message your phone/)
-    expect(soon).toHaveTextContent(/connect your bank too/)
+    const tomorrow = screen.getByRole("region", {
+      name: "See where we're going",
+    })
+    expect(
+      within(tomorrow).getByRole("button", { name: /See where we're going/ }),
+    ).toBeInTheDocument()
+    expect(tomorrow).not.toHaveTextContent(/Morning brief/)
   })
 
   it("opens a new chat about the check-up without sending anything", async () => {

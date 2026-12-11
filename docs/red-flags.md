@@ -57,18 +57,18 @@ SnapTrade's rules are in [snaptrade-rules.md](snaptrade-rules.md). This list is 
 - **Unlocked by.** RIA registration, or a lawyer's written opinion on how the product may present them.
 - **Fix.** Show the analysis only: risk against the plan, where the risk comes from, and the mix. Remove "Do this next" and the moves. The final disclaimer also needs review: today it's a placeholder (`PROPOSAL_DISCLAIMER`).
 
-## 5. "Coming soon": phone alerts and all your money
+## 5. "Coming soon": Tomorrow rail (alerts, tax, goals, bank)
 
-- **What and where.** Once the path is done, the home says "Rocca will message your phone when something needs a look" and "Rocca will look after all your money, not just investments: connect your bank too".
-  - The copy is `soon` in `src/features/dashboard/content.ts`, marked 🚩.
-- **Breaks.** It promises proactive alerts, which [rule 5](snaptrade-rules.md) doesn't allow until SnapTrade confirms in writing. Texting users also needs their opt-in consent (TCPA in the US). Looking after "all your money" is the same adviser question as item 3, and a bank connection needs its own aggregator and terms.
-- **Unlocked by.** SnapTrade's written OK, a consent flow for messages, RIA (item 3), and both features on the launch roadmap.
-- **Fix.** Remove `SoonNote` from `home-guide.tsx`.
+- **What and where.** Once the path is done, the home shows "Where Rocca is going": morning brief (phone), confirm & place, tax-smart account, goals, and bank.
+  - The copy is `tomorrow` in `src/features/dashboard/content.ts`, and `TomorrowRail` in `src/features/dashboard/components/tomorrow-rail.tsx`, marked 🚩. Static only; no API.
+- **Breaks.** Proactive alerts ([rule 5](snaptrade-rules.md)), texting consent (TCPA), tax advice and goals as adviser work (item 3), bank connection (own aggregator and terms).
+- **Unlocked by.** SnapTrade's written OK, a consent flow for messages, RIA (item 3), tax/goals product decisions, and bank on the launch roadmap.
+- **Fix.** Remove `TomorrowRail` from `home-guide.tsx`.
 
 ## 6. "Coming soon": placing trades for the user
 
-- **What and where.** "Your moves" opens with a disabled "Place these trades for me" button, marked "Coming soon": "Soon Rocca will place them in your brokerage once you confirm".
-  - The copy is `sheet.placeForMe` and `sheet.soonNote` in `src/features/rebalance/content.ts`, and `PlaceForMe` in `src/features/rebalance/components/moves-sheet.tsx`, both marked 🚩. It sends nothing.
+- **What and where.** "Your moves" shows a disabled "Place these trades for me" button and a static see → place → confirm loop: "Soon Rocca will place them in your brokerage once you confirm".
+  - The copy is `sheet.placeForMe`, `sheet.soonNote` and `sheet.loop` in `src/features/rebalance/content.ts`, and `PlaceForMe` in `src/features/rebalance/components/moves-sheet.tsx`, marked 🚩. It sends nothing.
 - **Breaks.** It promises order execution. Placing trades on advice is the adviser question of items 3 and 4, and the connections are read-only today (SnapTrade, ADR 0002). CLAUDE.md requires step-up MFA, explicit confirmation, an idempotency key and an audit log for any order.
 - **Unlocked by.** RIA (or a broker-dealer partner), SnapTrade trading access, and the order safeguards above on the launch roadmap.
 - **Fix.** Remove `PlaceForMe` from `moves-sheet.tsx`.

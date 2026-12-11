@@ -113,6 +113,12 @@ describe("CheckupCard", () => {
     expect(
       within(sheet).getByText(/You place each one in your brokerage app/),
     ).toBeInTheDocument()
+    expect(within(sheet).getByText("See moves")).toBeInTheDocument()
+    expect(within(sheet).getByText("Place for you")).toBeInTheDocument()
+    expect(within(sheet).getByText("Confirm with you")).toBeInTheDocument()
+    expect(
+      within(sheet).getByText(/Nothing runs until you say yes/),
+    ).toBeInTheDocument()
     expect(
       within(sheet).getByText(
         "These moves lower your yearly swing from 30% to 22%",

@@ -475,6 +475,14 @@ export const checkupContent = {
     placeForMe: "Place these trades for me",
     soon: "Coming soon",
     soonNote: `Soon ${name} will place them in your brokerage once you confirm. For now, you place them yourself.`,
+    // 🚩 Same promise as placeForMe: the confirm loop is a static preview.
+    loop: {
+      label: "How placing will work",
+      see: "See moves",
+      place: "Place for you",
+      confirm: "Confirm with you",
+      note: `Nothing runs until you say yes. ${name} will ask in the app or by text.`,
+    },
   },
 } as const
 

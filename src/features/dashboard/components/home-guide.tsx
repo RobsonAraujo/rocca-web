@@ -18,7 +18,7 @@ import { dashboardContent } from "../content"
 import { checkupProgressOf, pathFor, pathIsOpen } from "../path"
 
 import { GuideAskButton } from "./guide-ask-button"
-import { SoonNote } from "./soon-note"
+import { TomorrowRail } from "./tomorrow-rail"
 import { YourPath } from "./your-path"
 
 const copy = dashboardContent.path
@@ -77,7 +77,7 @@ function ConnectedGuide({
 
   return (
     <div className="grid gap-8">
-      {!pathIsOpen(steps) && <SoonNote />}
+      {!pathIsOpen(steps) && <TomorrowRail />}
       <YourPath
         steps={steps}
         action={
