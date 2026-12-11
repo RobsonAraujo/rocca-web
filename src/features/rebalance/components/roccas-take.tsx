@@ -40,15 +40,18 @@ type TakeState =
 /**
  * "Rocca's take": an AI summary of the proposal, on request (it costs a
  * question from the daily allowance and up to a minute on a free tier).
- * Shown only when the engine's checks pass; the numbers above never
- * depend on it.
+ * Always shown next to the moves; when AI is off it says how to turn it
+ * on. Runs only when the user asks; the numbers above never depend on it.
  */
 export function RoccasTake({
   scope,
   aiTier,
+  enabled = true,
 }: {
   scope: string
   aiTier: AiTierStatus
+  /** False when the user hasn't turned AI on in Ask Rocca. */
+  enabled?: boolean
 }) {
   const [state, setState] = useState<TakeState>({ status: "idle" })
   // On by default: Rocca is for people new to investing.
@@ -84,52 +87,58 @@ export function RoccasTake({
         </Badge>
       </div>
 
-      {state.status === "idle" && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            onClick={explain}
-            className="press rounded-full bg-lichen text-forest hover:bg-lichen/90"
-          >
-            {copy.ask}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-pressed={simple}
-            onClick={() => setSimple((on) => !on)}
-            className={cn(
-              "rounded-full text-forest-muted hover:bg-forest-foreground/10 hover:text-forest-foreground",
-              simple && "bg-forest-foreground/10 text-forest-foreground",
-            )}
-          >
-            <GraduationCapIcon aria-hidden />
-            {copy.simple}
-          </Button>
-        </div>
-      )}
+      {!enabled ? (
+        <p className="text-sm text-forest-muted">{copy.off}</p>
+      ) : (
+        <>
+          {state.status === "idle" && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                onClick={explain}
+                className="press rounded-full bg-lichen text-forest hover:bg-lichen/90"
+              >
+                {copy.ask}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-pressed={simple}
+                onClick={() => setSimple((on) => !on)}
+                className={cn(
+                  "rounded-full text-forest-muted hover:bg-forest-foreground/10 hover:text-forest-foreground",
+                  simple && "bg-forest-foreground/10 text-forest-foreground",
+                )}
+              >
+                <GraduationCapIcon aria-hidden />
+                {copy.simple}
+              </Button>
+            </div>
+          )}
 
-      {state.status === "running" && (
-        <WorkingSteps
-          surface="forest"
-          steps={aiSteps}
-          notices={aiTier === "free" ? aiNotices.free : aiNotices.other}
-          startedAt={state.startedAt}
-          onStop={abort}
-          stopNote={STOP_AI_NOTE}
-        />
-      )}
+          {state.status === "running" && (
+            <WorkingSteps
+              surface="forest"
+              steps={aiSteps}
+              notices={aiTier === "free" ? aiNotices.free : aiNotices.other}
+              startedAt={state.startedAt}
+              onStop={abort}
+              stopNote={STOP_AI_NOTE}
+            />
+          )}
 
-      {state.status === "done" && <TakeResult data={state.data} />}
+          {state.status === "done" && <TakeResult data={state.data} />}
 
-      {state.status === "error" && (
-        <div className="rounded-lg bg-card text-foreground">
-          <FeedbackNotice error={state.error} onRetry={explain} />
-        </div>
-      )}
+          {state.status === "error" && (
+            <div className="rounded-lg bg-card text-foreground">
+              <FeedbackNotice error={state.error} onRetry={explain} />
+            </div>
+          )}
 
-      {aiTier === "free" && state.status !== "done" && (
-        <p className="text-xs text-forest-muted">{FREE_TIER_NOTE}</p>
+          {aiTier === "free" && state.status !== "done" && (
+            <p className="text-xs text-forest-muted">{FREE_TIER_NOTE}</p>
+          )}
+        </>
       )}
     </section>
   )

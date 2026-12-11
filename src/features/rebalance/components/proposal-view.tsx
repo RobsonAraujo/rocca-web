@@ -16,16 +16,19 @@ import { RiskSources } from "./risk-sources"
 
 /**
  * A check-up's moves and the numbers behind them, in reading order: the
- * verdict, the moves as numbered steps, then how the risk changes, where it
- * comes from, the mix, what was left out, and how it was worked out. `take`
- * is the optional AI summary, placed after the moves.
+ * verdict, the moves as numbered steps, the optional AI explain (`take`)
+ * right under them so it stays with the list, then how to place them,
+ * risk, sources, mix, what was left out, and how it was worked out.
+ * `afterMoves` is e.g. a coming-soon "place for me".
  */
 export function ProposalView({
   proposal,
   take,
+  afterMoves,
 }: {
   proposal: Proposal
   take?: React.ReactNode
+  afterMoves?: React.ReactNode
 }) {
   return (
     <div className="grid gap-10">
@@ -42,11 +45,14 @@ export function ProposalView({
             action={<CopyTradeList proposal={proposal} />}
           />
           <ProposedTrades trades={proposal.trades} numbered />
+          {take}
           <p className="text-sm text-muted-foreground">{copy.trades.placeIt}</p>
+          {afterMoves}
         </section>
       )}
 
-      {take}
+      {/* Explain still shows when there are no trades (coverage-only). */}
+      {proposal.trades.length === 0 && take}
 
       <section className="grid gap-5">
         <SectionHeading eyebrow={copy.risk.eyebrow} title={copy.risk.heading} />

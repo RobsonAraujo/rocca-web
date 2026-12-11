@@ -78,11 +78,13 @@ describe("nextStepFor", () => {
     expect(nextStepFor(settled(), false)).toEqual({ kind: "set_plan" })
   })
 
-  it("waits for prices still downloading before suggesting moves", () => {
-    const outcome = toCheckup(checkupFixture(), context)
-    expect(nextStepFor(outcome, true)).toEqual({
-      kind: "wait_prices",
-      tickers: ["MSFT"],
+  it("suggests the biggest move even when some tickers are still fetching", () => {
+    // Fixture leaves MSFT in coverage.fetching; the proposal already has trades.
+    const step = nextStepFor(toCheckup(checkupFixture(), context), true)
+    expect(step).toMatchObject({
+      kind: "trade",
+      count: 5,
+      trade: { ticker: "VOO", action: "BUY" },
     })
   })
 
@@ -98,6 +100,30 @@ describe("nextStepFor", () => {
   it("says there's nothing to do when there are no moves", () => {
     expect(nextStepFor(settled({ trades: [] }), true)).toEqual({
       kind: "on_plan",
+    })
+  })
+
+  it("waits for prices when there are no moves yet and some are downloading", () => {
+    expect(
+      nextStepFor(
+        settled({ trades: [], coverage: { fetching: ["FXAIX", "SPAXX"] } }),
+        true,
+      ),
+    ).toEqual({ kind: "wait_prices", tickers: ["FXAIX", "SPAXX"] })
+  })
+
+  it("waits for prices when nothing could be checked and some are downloading", () => {
+    const outcome: CheckupOutcome = {
+      status: "insufficient_data",
+      coverage: {
+        notModelled: [{ ticker: "ZZZ", reason: "no_prices" }],
+        fetching: ["ZZZ"],
+        accountsLeftOut: 0,
+      },
+    }
+    expect(nextStepFor(outcome, true)).toEqual({
+      kind: "wait_prices",
+      tickers: ["ZZZ"],
     })
   })
 

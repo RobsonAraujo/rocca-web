@@ -118,8 +118,12 @@ describe("CheckupCard", () => {
         "These moves lower your yearly swing from 30% to 22%",
       ),
     ).toBeInTheDocument()
+    const take = within(sheet).getByRole("region", { name: "Rocca's take" })
     expect(
-      within(sheet).queryByRole("region", { name: "Rocca's take" }),
+      within(take).getByText(/turn on AI to get a written summary/),
+    ).toBeInTheDocument()
+    expect(
+      within(take).queryByRole("button", { name: "Explain these moves" }),
     ).not.toBeInTheDocument()
   })
 

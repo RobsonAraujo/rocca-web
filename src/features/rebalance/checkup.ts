@@ -162,30 +162,37 @@ function toInsight(insight: EngineInsight): CheckupInsight {
 
 /**
  * What to do first, in this order: save a plan (until then the check-up
- * follows the defaults), wait for prices still downloading (the moves would
- * change), make the biggest move, or nothing at all.
+ * follows the defaults), the biggest move when we already have one, wait for
+ * prices still downloading only when they block a usable proposal, or
+ * nothing at all. Tickers still fetching while a proposal exists are a
+ * coverage notice on the moves sheet, not a hard stop (e.g. FXAIX / SPAXX
+ * can sit in `fetching` + `no_prices` forever on the free data plan).
  */
 export function nextStepFor(
   outcome: CheckupOutcome,
   planSaved: boolean,
 ): NextStep {
   if (!planSaved) return { kind: "set_plan" }
-  const coverage =
-    outcome.status === "ok"
-      ? outcome.checkup.proposal.coverage
-      : outcome.coverage
-  if (coverage.fetching.length > 0) {
-    return { kind: "wait_prices", tickers: coverage.fetching }
-  }
-  if (outcome.status !== "ok") return { kind: "no_data" }
 
-  const { trades } = outcome.checkup.proposal
-  const biggest = trades.reduce<ProposedTrade | undefined>(
-    (best, trade) =>
-      !best || trade.amountCents > best.amountCents ? trade : best,
-    undefined,
-  )
-  return biggest
-    ? { kind: "trade", trade: biggest, count: trades.length }
-    : { kind: "on_plan" }
+  if (outcome.status === "ok") {
+    const { trades, coverage } = outcome.checkup.proposal
+    const biggest = trades.reduce<ProposedTrade | undefined>(
+      (best, trade) =>
+        !best || trade.amountCents > best.amountCents ? trade : best,
+      undefined,
+    )
+    if (biggest) {
+      return { kind: "trade", trade: biggest, count: trades.length }
+    }
+    // No moves yet, but prices still downloading: waiting may unlock some.
+    if (coverage.fetching.length > 0) {
+      return { kind: "wait_prices", tickers: coverage.fetching }
+    }
+    return { kind: "on_plan" }
+  }
+
+  if (outcome.coverage.fetching.length > 0) {
+    return { kind: "wait_prices", tickers: outcome.coverage.fetching }
+  }
+  return { kind: "no_data" }
 }

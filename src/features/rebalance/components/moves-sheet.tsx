@@ -17,8 +17,9 @@ const copy = checkupContent.sheet
 
 /**
  * Every move of the check-up and the numbers behind them, in a panel over
- * the home. "Rocca's take" (AI, beta) is there only for users who turned AI
- * on, and only runs when they ask; `runId` starts it over for each check-up.
+ * the home. "Rocca's take" always sits under the list; with AI on it runs
+ * only when the user asks, otherwise it says how to turn AI on. `runId`
+ * starts the take over for each check-up.
  */
 export function MovesSheet({
   proposal,
@@ -43,13 +44,16 @@ export function MovesSheet({
       open={open}
       onOpenChange={onOpenChange}
     >
-      {proposal.trades.length > 0 && <PlaceForMe />}
       <ProposalView
         proposal={proposal}
+        afterMoves={proposal.trades.length > 0 ? <PlaceForMe /> : null}
         take={
-          aiOn ? (
-            <RoccasTake key={runId} scope={ALL_ACCOUNTS} aiTier={aiTier} />
-          ) : null
+          <RoccasTake
+            key={runId}
+            scope={ALL_ACCOUNTS}
+            aiTier={aiTier}
+            enabled={aiOn}
+          />
         }
       />
     </SideSheet>
