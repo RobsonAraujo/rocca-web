@@ -515,7 +515,11 @@ export const planContent = {
     lockedPlaceholder: "Add a ticker, e.g. AAPL",
     lockedAdd: "Add",
     lockedRemove: (ticker: string) => `Stop locking ${ticker}`,
-    lockedHint: "Rocca won't propose buying or selling these.",
+    lockedHint: "Rocca won't buy or sell these.",
+    lockedCaution:
+      "Only add one if you're sure. Rocca already weighs every holding for you.",
+    heldLabel: "From your portfolio",
+    heldAdd: (ticker: string) => `Never trade ${ticker}`,
   },
   save: "Save plan",
   saving: "Saving…",

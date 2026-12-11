@@ -1,7 +1,7 @@
 "use client"
 
-import { LockIcon, XIcon } from "lucide-react"
-import { useState } from "react"
+import { InfoIcon, LockIcon, PlusIcon, XIcon } from "lucide-react"
+import { Suspense, use, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
@@ -45,6 +45,7 @@ export function PlanRules({
   onUntargetedChange,
   showUntargeted,
   locked,
+  held,
   onLockedChange,
   errors,
 }: {
@@ -55,6 +56,8 @@ export function PlanRules({
   /** Only matters with a target mix. */
   showUntargeted: boolean
   locked: readonly string[]
+  /** The tickers the user holds: one tap locks one, no typing. */
+  held?: Promise<readonly string[]>
   onLockedChange: (locked: string[]) => void
   errors: Record<string, string>
 }) {
@@ -137,6 +140,20 @@ export function PlanRules({
           {copy.locked}
         </label>
         <p className="text-xs text-muted-foreground">{copy.lockedHint}</p>
+        <p className="flex max-w-prose items-start gap-2 rounded-lg bg-learn/10 px-3 py-2 text-sm text-learn">
+          <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {copy.lockedCaution}
+        </p>
+        {held && (
+          <Suspense fallback={null}>
+            <HeldPicks
+              held={held}
+              locked={locked}
+              full={locked.length >= MAX_LOCKED}
+              onPick={(ticker) => onLockedChange([...locked, ticker])}
+            />
+          </Suspense>
+        )}
         <div className="flex max-w-sm gap-2">
           <Input
             id="plan-locked"
@@ -188,6 +205,45 @@ export function PlanRules({
           </ul>
         )}
       </div>
+    </div>
+  )
+}
+
+/** The user's own tickers as tap-to-lock chips, so nobody has to type one right. */
+function HeldPicks({
+  held,
+  locked,
+  full,
+  onPick,
+}: {
+  held: Promise<readonly string[]>
+  locked: readonly string[]
+  full: boolean
+  onPick: (ticker: string) => void
+}) {
+  const picks = use(held).filter((ticker) => !locked.includes(ticker))
+  if (picks.length === 0) return null
+  return (
+    <div className="grid gap-1.5">
+      <p id="plan-held" className="text-xs text-muted-foreground">
+        {copy.heldLabel}
+      </p>
+      <ul aria-labelledby="plan-held" className="flex flex-wrap gap-2">
+        {picks.map((ticker) => (
+          <li key={ticker}>
+            <button
+              type="button"
+              aria-label={copy.heldAdd(ticker)}
+              disabled={full}
+              onClick={() => onPick(ticker)}
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border px-3 font-mono text-sm transition-colors hover:border-control/40 hover:bg-control/10 hover:text-control focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <PlusIcon aria-hidden className="size-3.5" />
+              {ticker}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

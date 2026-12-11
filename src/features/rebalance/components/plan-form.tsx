@@ -56,7 +56,14 @@ function inputFrom(draft: Draft): unknown {
  * mistakes show up at once; the server validates again (it's a public
  * endpoint) and RLS keeps the write to the user's own row.
  */
-export function PlanForm({ plan }: { plan: InvestmentPlan }) {
+export function PlanForm({
+  plan,
+  held,
+}: {
+  plan: InvestmentPlan
+  /** The tickers the user holds, as picks for "Never trade". */
+  held?: Promise<readonly string[]>
+}) {
   const counter = useRef(plan.targets.length)
   const newId = () => `target-${(counter.current += 1)}`
   const [draft, setDraft] = useState<Draft>(() => draftFrom(plan))
@@ -104,7 +111,7 @@ export function PlanForm({ plan }: { plan: InvestmentPlan }) {
               <FieldLabel
                 key={profile}
                 htmlFor={`risk-${profile}`}
-                className="rounded-xl"
+                className="cursor-pointer rounded-xl"
               >
                 <Field orientation="horizontal">
                   <FieldContent>
@@ -135,7 +142,7 @@ export function PlanForm({ plan }: { plan: InvestmentPlan }) {
             <FieldLabel
               key={mode}
               htmlFor={`mode-${mode}`}
-              className="rounded-xl"
+              className="cursor-pointer rounded-xl"
             >
               <Field orientation="horizontal">
                 <FieldContent>
@@ -176,6 +183,7 @@ export function PlanForm({ plan }: { plan: InvestmentPlan }) {
           onUntargetedChange={(value) => set("untargetedHoldings", value)}
           showUntargeted={draft.mode === "targets"}
           locked={draft.locked}
+          held={held}
           onLockedChange={(locked) => set("locked", locked)}
           errors={errors}
         />

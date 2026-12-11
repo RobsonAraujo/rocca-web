@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -71,5 +71,34 @@ describe("PlanForm", () => {
       await screen.findByText("Targets add up to more than 100%."),
     ).toBeInTheDocument()
     expect(savePlanAction).not.toHaveBeenCalled()
+  })
+
+  it("locks a held ticker with one tap, and warns to add only what you're sure of", async () => {
+    savePlanAction.mockResolvedValue({ status: "saved", plan: DEFAULT_PLAN })
+    const user = userEvent.setup()
+    // One promise, as the server passes it: a new one each render would
+    // suspend again.
+    const held = Promise.resolve(["NVDA", "VOO"])
+    await act(async () => {
+      render(<PlanForm plan={DEFAULT_PLAN} held={held} />)
+    })
+
+    expect(screen.getByText(/Only add one if you're sure/)).toBeInTheDocument()
+    await user.click(
+      await screen.findByRole("button", { name: "Never trade NVDA" }),
+    )
+    expect(
+      screen.queryByRole("button", { name: "Never trade NVDA" }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Stop locking NVDA" }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Save plan" }))
+    await waitFor(() =>
+      expect(savePlanAction).toHaveBeenCalledWith(
+        expect.objectContaining({ locked: ["NVDA"] }),
+      ),
+    )
   })
 })

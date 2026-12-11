@@ -1,12 +1,17 @@
 import { eyebrowClass } from "@/components/product/section-heading"
 
 import { planContent as copy } from "../content"
-import { getPlanForCurrentUser } from "../page-data"
+import {
+  getHeldTickersForCurrentUser,
+  getPlanForCurrentUser,
+} from "../page-data"
 
 import { PlanForm } from "./plan-form"
 
 /** The plan editor's page: the saved plan, or the defaults. */
 export async function PlanPage() {
+  // Not awaited: the form shows at once and the picks stream in.
+  const held = getHeldTickersForCurrentUser()
   const plan = await getPlanForCurrentUser()
   return (
     <div className="grid max-w-3xl gap-8">
@@ -17,7 +22,7 @@ export async function PlanPage() {
           {copy.lede}
         </p>
       </header>
-      <PlanForm plan={plan} />
+      <PlanForm plan={plan} held={held} />
     </div>
   )
 }

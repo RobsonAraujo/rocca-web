@@ -10,6 +10,7 @@ import { getServerEnv } from "@/lib/env"
 import type { CheckupState, HomeCheckupView } from "./checkup"
 import { AUTO_CHECKUP } from "./constants"
 import { feedbackForError, feedbackForProblem } from "./errors"
+import { heldTickersOf } from "./held-tickers"
 import { getPortfolioEngine } from "./providers"
 import { getPlanRepository } from "./repository"
 import { type HomeCheckup, homeCheckupFor, planFor } from "./service"
@@ -58,6 +59,26 @@ export async function getEngineAiTier(): Promise<AiTierStatus> {
       name: error instanceof Error ? error.name : typeof error,
     })
     return "unknown"
+  }
+}
+
+/**
+ * The tickers the signed-in user holds, for the plan's "Never trade" picks.
+ * Read live like the rest of the portfolio; on any trouble there are just
+ * no picks, and the field still takes a typed ticker.
+ */
+export async function getHeldTickersForCurrentUser(): Promise<string[]> {
+  await connection()
+  const user = await getCurrentUser()
+  if (!user) return []
+  try {
+    const read = await readPortfolio(user.id)
+    return read.status === "ok" ? heldTickersOf(read.portfolio) : []
+  } catch (error) {
+    console.warn(`${LOG} Couldn't read holdings for the plan's picks`, {
+      name: error instanceof Error ? error.name : typeof error,
+    })
+    return []
   }
 }
 
