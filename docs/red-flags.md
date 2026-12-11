@@ -65,6 +65,14 @@ SnapTrade's rules are in [snaptrade-rules.md](snaptrade-rules.md). This list is 
 - **Unlocked by.** SnapTrade's written OK, a consent flow for messages, RIA (item 3), and both features on the launch roadmap.
 - **Fix.** Remove `SoonNote` from `home-guide.tsx`.
 
+## 6. "Coming soon": placing trades for the user
+
+- **What and where.** "Your moves" opens with a disabled "Place these trades for me" button, marked "Coming soon": "Soon Rocca will place them in your brokerage once you confirm".
+  - The copy is `sheet.placeForMe` and `sheet.soonNote` in `src/features/rebalance/content.ts`, and `PlaceForMe` in `src/features/rebalance/components/moves-sheet.tsx`, both marked 🚩. It sends nothing.
+- **Breaks.** It promises order execution. Placing trades on advice is the adviser question of items 3 and 4, and the connections are read-only today (SnapTrade, ADR 0002). CLAUDE.md requires step-up MFA, explicit confirmation, an idempotency key and an audit log for any order.
+- **Unlocked by.** RIA (or a broker-dealer partner), SnapTrade trading access, and the order safeguards above on the launch roadmap.
+- **Fix.** Remove `PlaceForMe` from `moves-sheet.tsx`.
+
 ## Before launch
 
 - [ ] Every item above is unlocked in writing or fixed.

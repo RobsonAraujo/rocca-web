@@ -470,6 +470,11 @@ export const checkupContent = {
     eyebrow: "Today's check-up",
     title: "Your moves",
     close: "Close",
+    // 🚩 Promises placing orders for the user, which needs RIA, a trading
+    // connection and step-up MFA first (docs/red-flags.md, item 6).
+    placeForMe: "Place these trades for me",
+    soon: "Coming soon",
+    soonNote: `Soon ${name} will place them in your brokerage once you confirm. For now, you place them yourself.`,
   },
 } as const
 

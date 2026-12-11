@@ -1,6 +1,10 @@
 "use client"
 
+import { ZapIcon } from "lucide-react"
+
 import { SideSheet } from "@/components/product/side-sheet"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 
 import { ALL_ACCOUNTS } from "../constants"
 import { checkupContent } from "../content"
@@ -39,6 +43,7 @@ export function MovesSheet({
       open={open}
       onOpenChange={onOpenChange}
     >
+      {proposal.trades.length > 0 && <PlaceForMe />}
       <ProposalView
         proposal={proposal}
         take={
@@ -48,5 +53,22 @@ export function MovesSheet({
         }
       />
     </SideSheet>
+  )
+}
+
+/**
+ * 🚩 A preview of placing the moves for the user: shown, never enabled.
+ * Nothing here sends an order; the app is read-only.
+ */
+function PlaceForMe() {
+  return (
+    <div className="grid gap-2">
+      <Button size="lg" disabled className="h-12 w-full gap-2">
+        <ZapIcon aria-hidden />
+        {copy.placeForMe}
+        <Badge variant="secondary">{copy.soon}</Badge>
+      </Button>
+      <p className="text-xs text-muted-foreground">{copy.soonNote}</p>
+    </div>
   )
 }

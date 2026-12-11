@@ -103,6 +103,12 @@ describe("CheckupCard", () => {
     await user.click(screen.getByRole("button", { name: "See your 5 moves" }))
 
     const sheet = await screen.findByRole("dialog", { name: "Your moves" })
+    // Placing them for you is only a preview: shown, never usable.
+    expect(
+      within(sheet).getByRole("button", {
+        name: /Place these trades for me.*Coming soon/,
+      }),
+    ).toBeDisabled()
     expect(within(sheet).getByText("Step 1:")).toBeInTheDocument()
     expect(
       within(sheet).getByText(/You place each one in your brokerage app/),
