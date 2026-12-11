@@ -42,6 +42,11 @@ export const dashboardContent = {
           "Biggest move: buy BND to lower concentration",
         ],
         note: `You choose when ${name} may text. Nothing runs from a brief alone.`,
+        demo: {
+          from: name,
+          time: "7:42 AM",
+          reply: "See moves",
+        },
       },
       place: {
         title: "Confirm & place",
@@ -54,6 +59,14 @@ export const dashboardContent = {
         byText: "Confirm by text",
         inApp: "Confirm in app",
         note: "Read-only until you turn trading on. Step-up confirmation every time.",
+        demo: {
+          heading: "Place 3 moves?",
+          lines: [
+            { side: "Buy", detail: "206 BND", amount: "$14,650" },
+            { side: "Buy", detail: "36 VTI", amount: "$12,832" },
+            { side: "Sell", detail: "5 TSLA", amount: "$1,431" },
+          ],
+        },
       },
       tax: {
         title: "Tax-smart account",
@@ -63,6 +76,11 @@ export const dashboardContent = {
         estimate: "Est. tax $0",
         comparison: "vs. ~$765 in taxable brokerage",
         why: "Long-term buys that fit go in tax-advantaged accounts first when you have room.",
+        demo: {
+          pick: "Rocca picks",
+          taxable: "Taxable",
+          taxableTax: "~$765 tax",
+        },
       },
       goals: {
         title: "Goals",
@@ -74,12 +92,22 @@ export const dashboardContent = {
         target: "$80,000 target",
         progress: "About halfway there",
         pace: "At this pace, you're ~6 months ahead of the schedule.",
+        demo: {
+          percent: "53%",
+        },
       },
     },
     bank: {
       title: "All your money",
       body: `${name} will look past brokerage alone: connect your bank so cash, bills and investments sit in one picture.`,
       note: `Your money stays at your bank and broker. ${name} reads; it never holds it.`,
+      demo: {
+        broker: "Brokerage",
+        brokerValue: "$54,746",
+        bank: "Bank",
+        bankValue: "$12,400",
+        link: "Linked",
+      },
     },
   },
   /** The home's four steps, one at a time. Labels stay short: they sit in a row. */
