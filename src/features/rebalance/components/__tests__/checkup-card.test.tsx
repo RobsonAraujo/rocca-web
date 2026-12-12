@@ -72,6 +72,7 @@ describe("CheckupCard", () => {
         name: "Yearly swing: you 30%, your plan 22% (fine from 13% to 27%)",
       }),
     ).toBeInTheDocument()
+    expect(gauge).toHaveTextContent("8 pts above your plan")
     expect(gauge).toHaveTextContent(
       /above what your plan is fine with \(up to about 27%\)/,
     )

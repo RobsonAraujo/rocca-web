@@ -421,8 +421,10 @@ export const checkupContent = {
       "How much your money typically moves up or down in a year, compared with what your plan aims for.",
     you: "You",
     plan: "Your plan",
-    fineRange: (low: string, high: string) =>
-      `Your plan is fine from about ${low} to ${high}.`,
+    /** One-line story under the bars: how far you are from the plan. */
+    deltaAbove: (pts: string) => `${pts} pts above your plan`,
+    deltaBelow: (pts: string) => `${pts} pts below your plan`,
+    deltaEven: "About even with your plan",
     aboveBand: (high: string) =>
       `That's above what your plan is fine with (up to about ${high}).`,
     belowBand: (low: string) =>

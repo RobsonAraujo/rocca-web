@@ -45,9 +45,8 @@ function isRisk(insight: CheckupInsight): insight is RiskInsight {
 }
 
 /**
- * What the check-up found: the yearly swing in plain words, two clear bars
- * (you vs your plan), whether you're in the fine range, then every other
- * finding as a compact chip below it.
+ * What the check-up found: a yearly-swing verdict (plain words, you-vs-plan
+ * bars, a one-line delta), then every other finding as a compact chip below it.
  */
 export function CheckupInsights({
   insights,
@@ -74,6 +73,7 @@ export function CheckupInsights({
 
 function RiskGauge({ insight }: { insight: RiskInsight }) {
   const text = copy[insight.code]
+  const tone = toneClasses[TONE[insight.severity]]
   const now = formatShare(insight.now)
   const plan = formatShare(insight.plan)
   const low = formatShare(insight.plan * PLAN_SWING_BAND.low)
@@ -84,6 +84,13 @@ function RiskGauge({ insight }: { insight: RiskInsight }) {
       : insight.code === "risk_below_plan"
         ? gauge.belowBand(low)
         : gauge.inBand(low, high)
+  const pts = Math.round(Math.abs(insight.now - insight.plan) * 100)
+  const delta =
+    pts === 0
+      ? gauge.deltaEven
+      : insight.now > insight.plan
+        ? gauge.deltaAbove(String(pts))
+        : gauge.deltaBelow(String(pts))
   // Same scale for both bars so lengths compare directly.
   const scale = Math.max(insight.now, insight.plan, 0.01)
 
@@ -94,7 +101,12 @@ function RiskGauge({ insight }: { insight: RiskInsight }) {
     >
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:gap-6">
         <div className="grid gap-1.5">
-          <p className="flex items-center gap-1.5 font-mono text-eyebrow text-muted-foreground uppercase">
+          <p
+            className={cn(
+              "flex items-center gap-1.5 font-mono text-eyebrow uppercase",
+              tone.text,
+            )}
+          >
             {gauge.label}
             <InfoTip label={copy.info(gauge.label)}>{gauge.explain}</InfoTip>
           </p>
@@ -112,14 +124,7 @@ function RiskGauge({ insight }: { insight: RiskInsight }) {
           </p>
         </div>
         <div className="grid justify-items-start gap-0.5 sm:justify-items-end">
-          <p
-            className={cn(
-              "text-display tabular-nums",
-              toneClasses[TONE[insight.severity]].text,
-            )}
-          >
-            {now}
-          </p>
+          <p className={cn("text-display tabular-nums", tone.text)}>{now}</p>
           <p className="max-w-40 text-xs text-pretty text-muted-foreground sm:text-right">
             {gauge.unit}
           </p>
@@ -136,7 +141,7 @@ function RiskGauge({ insight }: { insight: RiskInsight }) {
           value={now}
           share={insight.now / scale}
           fill={YOU_BAR[insight.severity]}
-          valueClass={toneClasses[TONE[insight.severity]].text}
+          valueClass={tone.text}
           index={0}
         />
         <SwingBar
@@ -149,7 +154,12 @@ function RiskGauge({ insight }: { insight: RiskInsight }) {
         />
       </div>
 
-      <p className="text-sm text-pretty text-muted-foreground">{band}</p>
+      <div className="grid gap-1 border-t pt-3">
+        <p className={cn("text-sm font-semibold tabular-nums", tone.text)}>
+          {delta}
+        </p>
+        <p className="text-sm text-pretty text-muted-foreground">{band}</p>
+      </div>
     </section>
   )
 }
