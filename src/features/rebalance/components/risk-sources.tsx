@@ -8,12 +8,13 @@ import { BAR_FILLS, ShareBar } from "./share-bar"
 
 const copy = rebalanceContent.sources
 
-const fills = { money: BAR_FILLS.light, risk: BAR_FILLS.strong } as const
+const fills = { money: BAR_FILLS.money, risk: BAR_FILLS.risk } as const
 
 /**
  * The signature view: for each holding, its share of the invested money
  * next to its share of the risk, as paired horizontal bars on one scale.
- * A holding whose risk bar is far longer than its money bar is where the
+ * Money is brand; risk is attention, so a long risk bar stands out. A
+ * holding whose risk bar is far longer than its money bar is where the
  * swings come from. Every bar carries its value as text, so color is never
  * the only cue; each row reads as one sentence for screen readers.
  */

@@ -249,7 +249,12 @@ export const rebalanceContent = {
     heading: "Your mix, before and after",
     before: "Now",
     after: "After trades",
+    /** Short column header under the bars. */
+    afterShort: "After",
+    holding: "Holding",
     label: (when: string, parts: string) => `${when}: ${parts}`,
+    row: (holding: string, before: string, after: string) =>
+      `${holding}: now ${before}, after ${after}`,
   },
   coverage: {
     title: "Not in this check-up",

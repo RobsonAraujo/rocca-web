@@ -29,8 +29,9 @@ const CASH = "hatch text-foreground"
 
 /**
  * The mix before and after the trades as two stacked bars on the same
- * order, with a legend of the holdings. Small holdings past the fifth share
- * one lighter shade; the legend still names them.
+ * order, then a table of holdings with clear Now / After columns (not a
+ * dense "0% → 28%" string). Small holdings past the fifth share one
+ * lighter shade; the table still names them.
  */
 export function MixShift({
   mix,
@@ -75,23 +76,75 @@ export function MixShift({
     <div className="grid gap-4">
       {bar("before", copy.before)}
       {bar("after", copy.after)}
-      <ul
-        aria-hidden
-        className={cn(
-          "grid gap-x-6 gap-y-1.5 text-sm",
-          compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3",
-        )}
-      >
-        {rows.map((row) => (
-          <li key={row.label} className="flex items-center gap-2">
-            <span className={cn("size-2.5 shrink-0 rounded-[2px]", row.fill)} />
-            <span className="font-mono">{row.label}</span>
-            <span className="ml-auto font-mono text-eyebrow text-muted-foreground tabular-nums">
-              {formatShare(row.before)} → {formatShare(row.after)}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <table className="w-full text-sm">
+        <caption className="sr-only">{copy.heading}</caption>
+        <thead>
+          <tr className="border-b font-mono text-eyebrow text-muted-foreground uppercase">
+            <th scope="col" className="py-2 pr-3 text-left font-normal">
+              {copy.holding}
+            </th>
+            <th
+              scope="col"
+              className="w-16 py-2 pl-2 text-right font-normal tabular-nums sm:w-20"
+            >
+              {copy.before}
+            </th>
+            <th
+              scope="col"
+              className="w-16 py-2 pl-2 text-right font-normal tabular-nums sm:w-20"
+            >
+              {copy.afterShort}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const before = formatShare(row.before)
+            const after = formatShare(row.after)
+            const changed = before !== after
+            return (
+              <tr
+                key={row.label}
+                className={cn(
+                  "border-b border-border/70 last:border-0",
+                  !changed && "text-muted-foreground",
+                )}
+              >
+                <th scope="row" className="py-2.5 pr-3 text-left font-normal">
+                  <span className="inline-flex items-center gap-2">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-2.5 shrink-0 rounded-[2px]",
+                        row.fill,
+                      )}
+                    />
+                    <span className="font-mono">{row.label}</span>
+                  </span>
+                  <span className="sr-only">
+                    {copy.row(row.label, before, after)}
+                  </span>
+                </th>
+                <td
+                  aria-hidden
+                  className="py-2.5 pl-2 text-right font-mono text-muted-foreground tabular-nums"
+                >
+                  {before}
+                </td>
+                <td
+                  aria-hidden
+                  className={cn(
+                    "py-2.5 pl-2 text-right font-mono tabular-nums",
+                    changed && "font-semibold text-foreground",
+                  )}
+                >
+                  {after}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }

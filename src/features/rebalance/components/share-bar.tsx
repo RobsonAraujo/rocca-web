@@ -2,8 +2,15 @@ import type { CSSProperties } from "react"
 
 import { cn } from "@/lib/utils"
 
-/** Validated pair (dataviz validator): labels on every bar carry the values. */
-export const BAR_FILLS = { light: "bg-brand-400", strong: "bg-brand" } as const
+/**
+ * Validated pair (dataviz validator): labels on every bar carry the values.
+ * Money stays on brand; risk uses attention so the two series read apart
+ * (both green was hard to scan).
+ */
+export const BAR_FILLS = {
+  money: "bg-brand-400",
+  risk: "bg-attention",
+} as const
 
 /**
  * One thin horizontal bar with its value as text at the end, so color is
