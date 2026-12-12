@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import {
   BanknoteIcon,
   CircleCheckIcon,
@@ -26,7 +27,8 @@ const TONE: Record<InsightSeverity, Tone> = {
   ok: "brand",
 }
 
-const MARKER: Record<InsightSeverity, string> = {
+/** Bar fill for "you", keyed by severity (full names for Tailwind). */
+const YOU_BAR: Record<InsightSeverity, string> = {
   attention: "bg-attention",
   info: "bg-learn",
   ok: "bg-brand",
@@ -43,8 +45,9 @@ function isRisk(insight: CheckupInsight): insight is RiskInsight {
 }
 
 /**
- * What the check-up found: the yearly swing as a gauge (you against your
- * plan's band), and every other finding as a compact chip below it.
+ * What the check-up found: the yearly swing in plain words, two clear bars
+ * (you vs your plan), whether you're in the fine range, then every other
+ * finding as a compact chip below it.
  */
 export function CheckupInsights({
   insights,
@@ -73,17 +76,23 @@ function RiskGauge({ insight }: { insight: RiskInsight }) {
   const text = copy[insight.code]
   const now = formatShare(insight.now)
   const plan = formatShare(insight.plan)
-  const low = insight.plan * PLAN_SWING_BAND.low
-  const high = insight.plan * PLAN_SWING_BAND.high
-  const scale = Math.max(insight.now, high, 0.01) * 1.2
-  const at = (value: number) => Math.min(Math.max(value / scale, 0), 1)
+  const low = formatShare(insight.plan * PLAN_SWING_BAND.low)
+  const high = formatShare(insight.plan * PLAN_SWING_BAND.high)
+  const band =
+    insight.code === "risk_above_plan"
+      ? gauge.aboveBand(high)
+      : insight.code === "risk_below_plan"
+        ? gauge.belowBand(low)
+        : gauge.inBand(low, high)
+  // Same scale for both bars so lengths compare directly.
+  const scale = Math.max(insight.now, insight.plan, 0.01)
 
   return (
     <section
       aria-labelledby="risk-gauge-title"
       className="grid gap-5 rounded-xl border p-5"
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:gap-6">
         <div className="grid gap-1.5">
           <p className="flex items-center gap-1.5 font-mono text-eyebrow text-muted-foreground uppercase">
             {gauge.label}
@@ -98,86 +107,94 @@ function RiskGauge({ insight }: { insight: RiskInsight }) {
               {text.explain(now, plan)}
             </InfoTip>
           </h3>
+          <p className="max-w-prose text-sm text-pretty text-muted-foreground">
+            {text.explain(now, plan)}
+          </p>
         </div>
-        <p
-          aria-hidden
-          className={cn(
-            "text-display tabular-nums",
-            toneClasses[TONE[insight.severity]].text,
-          )}
-        >
-          {now}
-        </p>
+        <div className="grid justify-items-start gap-0.5 sm:justify-items-end">
+          <p
+            className={cn(
+              "text-display tabular-nums",
+              toneClasses[TONE[insight.severity]].text,
+            )}
+          >
+            {now}
+          </p>
+          <p className="max-w-40 text-xs text-pretty text-muted-foreground sm:text-right">
+            {gauge.unit}
+          </p>
+        </div>
       </div>
 
       <div
         role="img"
-        aria-label={gauge.summary(
-          now,
-          plan,
-          formatShare(low),
-          formatShare(high),
-        )}
-        className="relative h-16"
+        aria-label={gauge.summary(now, plan, low, high)}
+        className="grid gap-3"
       >
-        <GaugeLabel at={at(insight.now)} className="top-0 font-medium">
-          {gauge.you} {now}
-        </GaugeLabel>
-        <div className="absolute inset-x-0 top-7 h-3 rounded-full bg-muted">
-          <div
-            className="absolute inset-y-0 rounded-full bg-brand/15"
-            style={{
-              left: `${at(low) * 100}%`,
-              width: `${(at(high) - at(low)) * 100}%`,
-            }}
-          />
-          <div
-            className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-brand"
-            style={{ left: `${at(insight.plan) * 100}%` }}
-          />
-          <div
-            className={cn(
-              "absolute top-1/2 size-5 -translate-1/2 rounded-full ring-4 ring-background",
-              MARKER[insight.severity],
-            )}
-            style={{ left: `${at(insight.now) * 100}%` }}
-          />
-        </div>
-        <GaugeLabel
-          at={at(insight.plan)}
-          className="bottom-0 text-muted-foreground"
-        >
-          {gauge.plan} {plan}
-        </GaugeLabel>
+        <SwingBar
+          label={gauge.you}
+          value={now}
+          share={insight.now / scale}
+          fill={YOU_BAR[insight.severity]}
+          valueClass={toneClasses[TONE[insight.severity]].text}
+          index={0}
+        />
+        <SwingBar
+          label={gauge.plan}
+          value={plan}
+          share={insight.plan / scale}
+          fill="bg-foreground/20"
+          valueClass="text-muted-foreground"
+          index={1}
+        />
       </div>
+
+      <p className="text-sm text-pretty text-muted-foreground">{band}</p>
     </section>
   )
 }
 
-/** A label pinned to a point on the track that never runs off its ends. */
-function GaugeLabel({
-  at,
-  className,
-  children,
+/** One labeled bar: name, track, fill, and the percent at the end. */
+function SwingBar({
+  label,
+  value,
+  share,
+  fill,
+  valueClass,
+  index,
 }: {
-  at: number
-  className?: string
-  children: React.ReactNode
+  label: string
+  value: string
+  share: number
+  fill: string
+  valueClass: string
+  index: number
 }) {
-  const align =
-    at < 0.15 ? "" : at > 0.85 ? "-translate-x-full" : "-translate-x-1/2"
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "absolute text-xs whitespace-nowrap tabular-nums",
-        align,
-        className,
-      )}
-      style={{ left: `${at * 100}%` }}
-    >
-      {children}
-    </span>
+    <div className="grid grid-cols-[5rem_minmax(0,1fr)_3.25rem] items-center gap-3">
+      <span className="font-mono text-eyebrow text-muted-foreground uppercase">
+        {label}
+      </span>
+      <div className="h-3.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full animate-grow-x rounded-full", fill)}
+          style={
+            {
+              width: `${Math.max(share * 100, 2)}%`,
+              "--i": index,
+            } as CSSProperties
+          }
+        />
+      </div>
+      <span
+        className={cn(
+          "text-right font-mono text-sm font-semibold tabular-nums",
+          valueClass,
+        )}
+      >
+        {value}
+      </span>
+    </div>
   )
 }
 

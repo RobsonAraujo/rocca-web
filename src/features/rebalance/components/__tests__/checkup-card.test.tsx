@@ -65,11 +65,16 @@ describe("CheckupCard", () => {
     const gauge = screen.getByRole("region", {
       name: /Swings more than your plan/,
     })
+    expect(gauge).toHaveTextContent(/up or down about 30%/)
+    expect(gauge).toHaveTextContent(/aims for about 22%/)
     expect(
       within(gauge).getByRole("img", {
         name: "Yearly swing: you 30%, your plan 22% (fine from 13% to 27%)",
       }),
     ).toBeInTheDocument()
+    expect(gauge).toHaveTextContent(
+      /above what your plan is fine with \(up to about 27%\)/,
+    )
     expect(
       within(gauge).getByRole("button", {
         name: "About “Swings more than your plan”",

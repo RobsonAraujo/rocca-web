@@ -415,10 +415,20 @@ export const checkupContent = {
   },
   gauge: {
     label: "Yearly swing",
+    /** Shown under the big number so 8% isn't a naked figure. */
+    unit: "up or down in a typical year",
     explain:
-      "How much your money typically moves up or down in a year. The shaded band is the range your plan is happy with.",
+      "How much your money typically moves up or down in a year, compared with what your plan aims for.",
     you: "You",
     plan: "Your plan",
+    fineRange: (low: string, high: string) =>
+      `Your plan is fine from about ${low} to ${high}.`,
+    aboveBand: (high: string) =>
+      `That's above what your plan is fine with (up to about ${high}).`,
+    belowBand: (low: string) =>
+      `That's below what your plan is fine with (from about ${low}).`,
+    inBand: (low: string, high: string) =>
+      `That's inside what your plan is fine with (${low} to ${high}).`,
     summary: (now: string, plan: string, low: string, high: string) =>
       `Yearly swing: you ${now}, your plan ${plan} (fine from ${low} to ${high})`,
   },
