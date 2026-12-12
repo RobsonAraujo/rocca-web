@@ -54,7 +54,7 @@ describe("HomeGuide", () => {
     })
     expect(
       within(tomorrow).getByRole("button", { name: /See where we're going/ }),
-    ).toBeInTheDocument()
+    ).toHaveAttribute("aria-expanded", "false")
     expect(tomorrow).not.toHaveTextContent(/Morning brief/)
   })
 

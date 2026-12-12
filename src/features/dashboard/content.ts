@@ -22,93 +22,33 @@ export const dashboardContent = {
   tagline: `Your AI portfolio manager · Beta`,
   // 🚩 Promises an always-on manager (alerts, tax, goals, bank, confirm-
   // and-place): SnapTrade rule 5, TCPA, RIA — docs/red-flags.md, item 5.
-  // Static product previews only; nothing here calls an API.
+  // Short titles + one line each; nothing here calls an API.
   tomorrow: {
     badge: "Coming soon",
-    eyebrow: "Tomorrow",
-    /** Closed accordion trigger: only people who want the roadmap open it. */
-    trigger: "See where we're going",
-    title: "Where Rocca is going",
-    lede: `Today ${name} reads your accounts and proposes moves. Next it stays with you — briefs, places with your OK, picks the tax-smart account, and tracks the goals that money is for.`,
     label: "See where we're going",
-    moments: {
-      brief: {
+    title: "See where we're going",
+    items: [
+      {
         title: "Morning brief",
-        body: "A short check-in when something in your portfolio needs a look — on your phone or in the app. Not a feed: one clear ping.",
-        message: "Cash is 68%. Three moves ready when you are.",
-        details: [
-          "Compared your accounts with your plan overnight",
-          "Cash sat idle above your target",
-          "Biggest move: buy BND to lower concentration",
-        ],
-        note: `You choose when ${name} may text. Nothing runs from a brief alone.`,
-        demo: {
-          from: name,
-          time: "7:42 AM",
-          reply: "See moves",
-        },
+        body: `A short message when something in your portfolio needs a look, by text or in the app. You choose when ${name} may message you.`,
       },
-      place: {
+      {
         title: "Confirm & place",
-        body: `After you review the moves, ${name} places them at your broker — only after you confirm, in the app or by text.`,
-        steps: [
-          "You review the ordered list of buys and sells",
-          `${name} sends a confirm request (app or text)`,
-          "Orders go to your brokerage in your name",
-        ],
-        byText: "Confirm by text",
-        inApp: "Confirm in app",
-        note: "Read-only until you turn trading on. Step-up confirmation every time.",
-        demo: {
-          heading: "Place 3 moves?",
-          lines: [
-            { side: "Buy", detail: "206 BND", amount: "$14,650" },
-            { side: "Buy", detail: "36 VTI", amount: "$12,832" },
-            { side: "Sell", detail: "5 TSLA", amount: "$1,431" },
-          ],
-        },
+        body: `${name} places the moves at your broker after you confirm.`,
       },
-      tax: {
+      {
         title: "Tax-smart account",
-        body: `Same move, different account: ${name} prefers the place that keeps more of the gain when it can.`,
-        trade: "Buy 36 VTI",
-        account: "Roth IRA",
-        estimate: "Est. tax $0",
-        comparison: "vs. ~$765 in taxable brokerage",
-        why: "Long-term buys that fit go in tax-advantaged accounts first when you have room.",
-        demo: {
-          pick: "Rocca picks",
-          taxable: "Taxable",
-          taxableTax: "~$765 tax",
-        },
+        body: "Same move, different account: prefers the place that keeps more when it can.",
       },
-      goals: {
+      {
         title: "Goals",
-        body: `Your plan isn't only risk — it's what the money is for. ${name} tracks progress and sizes moves with that in mind.`,
-        goal: "House down payment",
-        when: "2030",
-        status: "On track",
-        saved: "$42,000 saved",
-        target: "$80,000 target",
-        progress: "About halfway there",
-        pace: "At this pace, you're ~6 months ahead of the schedule.",
-        demo: {
-          percent: "53%",
-        },
+        body: "Track what the money is for, and size moves with that in mind.",
       },
-    },
-    bank: {
-      title: "All your money",
-      body: `${name} will look past brokerage alone: connect your bank so cash, bills and investments sit in one picture.`,
-      note: `Your money stays at your bank and broker. ${name} reads; it never holds it.`,
-      demo: {
-        broker: "Brokerage",
-        brokerValue: "$54,746",
-        bank: "Bank",
-        bankValue: "$12,400",
-        link: "Linked",
+      {
+        title: "All your money",
+        body: "Brokerage and bank in one picture. Your money stays where it is.",
       },
-    },
+    ],
   },
   /** The home's four steps, one at a time. Labels stay short: they sit in a row. */
   path: {

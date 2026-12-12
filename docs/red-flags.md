@@ -59,8 +59,8 @@ SnapTrade's rules are in [snaptrade-rules.md](snaptrade-rules.md). This list is 
 
 ## 5. "Coming soon": Tomorrow rail (alerts, tax, goals, bank)
 
-- **What and where.** Once the path is done, the home shows "Where Rocca is going": morning brief (phone), confirm & place, tax-smart account, goals, and bank.
-  - The copy is `tomorrow` in `src/features/dashboard/content.ts`, and `TomorrowRail` in `src/features/dashboard/components/tomorrow-rail.tsx`, marked 🚩. Static only; no API.
+- **What and where.** Once the path is done, the home shows "See where we're going": a short coming-soon list (morning brief, confirm & place, tax-smart account, goals, all your money).
+  - The copy is `tomorrow` in `src/features/dashboard/content.ts`, and `TomorrowRail` in `src/features/dashboard/components/tomorrow-rail.tsx`, marked 🚩. Titles only; no API.
 - **Breaks.** Proactive alerts ([rule 5](snaptrade-rules.md)), texting consent (TCPA), tax advice and goals as adviser work (item 3), bank connection (own aggregator and terms).
 - **Unlocked by.** SnapTrade's written OK, a consent flow for messages, RIA (item 3), tax/goals product decisions, and bank on the launch roadmap.
 - **Fix.** Remove `TomorrowRail` from `home-guide.tsx`.
